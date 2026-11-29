@@ -23,7 +23,10 @@ echo === 1/3 Building Android app ===
 powershell -ExecutionPolicy Bypass -File "%~dp0build-apk.ps1"
 
 echo.
-echo === 2/3 Deploying website ===
+echo === 2/3 Deploying website (incl. the iPhone home-screen app at /app) ===
+REM keep the installable iPhone web app identical to the phone app
+robocopy "%~dp0www" "%~dp0website\app" /MIR /NFL /NDL /NJH /NJS /NP >nul
+if errorlevel 8 echo Copying the phone app into website\app FAILED.
 pushd "%~dp0website"
 call firebase deploy --only hosting
 popd
