@@ -15,8 +15,6 @@ if not exist ".git" (
   git init -b main
   git remote add origin https://github.com/Luk139/compound.git
 )
-git config user.name >nul 2>nul || git config user.name "Lukas Fey"
-git config user.email >nul 2>nul || git config user.email "feydrummer130@gmail.com"
 
 echo.
 echo === 1/3 Building Android app ===
@@ -33,10 +31,18 @@ popd
 
 echo.
 echo === 3/3 Uploading to GitHub (the Mac gets it from there) ===
+git config user.email >nul 2>nul
+if errorlevel 1 (
+  echo Git doesn't know who you are yet, so nothing was uploaded. Run once:
+  echo   git config --global user.name "Your Name"
+  echo   git config --global user.email "you@example.com"
+  goto :done
+)
 git add -A
 git commit -q -m "Update %date% %time%" || echo Nothing new to upload.
 git push -u origin main
 
+:done
 echo.
 echo All done. You can close this window.
 pause

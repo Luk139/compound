@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds Compound and installs it straight onto the iPhone (no SideStore needed).
 # 1. pulls the latest code from GitHub (into this repo folder)
-# 2. copies the web app (www) into the Xcode project at ~/Documents/workout-tracker_3
+# 2. copies the web app (www) into the Xcode project (ios/ in this repo, or COMPOUND_IOS_DIR)
 # 3. builds it, signed with your Apple ID in Xcode (widgets included)
 # 4. installs it on the iPhone if it's connected by cable (or paired over Wi-Fi in Xcode);
 #    otherwise packs Compound.ipa on the Desktop as before
@@ -11,13 +11,20 @@
 main() {
   set -e
   REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  APP=~/Documents/workout-tracker_3
+  # Where the Xcode project (the ios/ folder) lives: COMPOUND_IOS_DIR if set, else ios/ inside
+  # this repo, else the older separate folder ~/Documents/workout-tracker_3
+  if [ -n "$COMPOUND_IOS_DIR" ]; then APP="$COMPOUND_IOS_DIR"
+  elif [ -d "$REPO/ios/App" ]; then APP="$REPO"
+  else APP=~/Documents/workout-tracker_3; fi
+  if [ ! -d "$APP/ios/App" ]; then
+    echo "No Xcode project found. Create it once first, see README.md > iPhone (iOS)."; exit 1
+  fi
 
   echo "== 1/4 Getting the latest version from GitHub"
   git -C "$REPO" pull --ff-only
 
   echo "== 2/4 Copying the app into the Xcode project"
-  rsync -a --delete "$REPO/www/" "$APP/www/"
+  if [ "$APP" != "$REPO" ]; then rsync -a --delete "$REPO/www/" "$APP/www/"; fi
   cd "$APP"
   npx cap copy ios
 

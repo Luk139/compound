@@ -11,3 +11,5 @@ website/.firebase/
 *.apk
 *.ipa
 .DS_Store
+ios/App/App/GoogleService-Info.plist
+ios/App/build/
