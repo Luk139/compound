@@ -263,8 +263,6 @@ html.ios .cal-nav h2{ display:block !important; order:-1; flex:1; font-size:22px
 .td-wk-row.dragging .td-grip{ cursor:grabbing; color:var(--habit); }
 
 /* rest day of an "N times per week" habit: target reached, this day doesn't count */
-.hb-c.rest{ color:var(--g-dim); cursor:pointer; }
-.hb-c.rest svg{ width:15px; height:15px; }
 
 /* tracking: per-exercise menu + add-exercise presets */
 .tr-ex-head{ align-items:center; }

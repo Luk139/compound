@@ -2922,7 +2922,8 @@ function wRing(pct, color = 'var(--habit)', size = 22, w = 3.5) {
 }
 const W_X = '<svg viewBox="0 0 24 24"><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 function wCirc(state, color = 'var(--habit)', attrs = '') {
-  return `<span class="w-circ ${state}" style="--c:${color}" ${attrs}${state === 'rest' ? ' title="Rest day: weekly target reached"' : ''}>${state === 'done' ? W_CHECK : state === 'rest' ? W_X : ''}</span>`;
+  if (state === 'rest') state = 'nd rest'; // rest day of a weekly habit looks like a not-due day
+  return `<span class="w-circ ${state}" style="--c:${color}" ${attrs}${state === 'nd rest' ? ' title="Rest day: weekly target reached"' : ''}>${state === 'done' ? W_CHECK : ''}</span>`;
 }
 function wFmt(ds, year = false) {
   if (!ds) return '';

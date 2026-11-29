@@ -139,7 +139,8 @@ function habitMeta(h) {
 /** One habit circle: done (filled + check), due but open (ring), not due (dot), future (faint ring). */
 export function habitCircle(state, extraAttrs = '') {
   if (state === 'done') return `<span class="hb-c on" ${extraAttrs}>${CHECK_SVG}</span>`;
-  if (state === 'rest') return `<span class="hb-c rest" ${extraAttrs} aria-label="Rest day"><svg viewBox="0 0 24 24"><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>`;
+  // rest day of a weekly habit: looks exactly like a "not due" day (the dot, like D3K2)
+  if (state === 'rest') return `<span class="hb-c nd rest" ${extraAttrs} aria-label="Rest day"><i></i></span>`;
   if (state === 'nd') return `<span class="hb-c nd" ${extraAttrs}><i></i></span>`;
   if (state === 'fut') return `<span class="hb-c fut" ${extraAttrs}></span>`;
   return `<span class="hb-c due" ${extraAttrs}></span>`;

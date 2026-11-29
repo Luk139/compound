@@ -336,5 +336,3 @@
 .w-unit{ display:flex; align-items:center; gap:5px; color:var(--text-dim); font-size:12.5px; white-space:nowrap; }
 .w-qbar .w-unit input[type=number]{ width:78px; }
 /* rest day of an "N times per week" habit */
-.w-circ.rest{ border-color:transparent; color:rgba(255,255,255,.32); }
-.w-circ.rest svg{ width:14px; height:14px; }
