@@ -16,6 +16,7 @@
  */
 
 import { sanitizeColor } from '../models/colors.js';
+import { normalizeFoodNotes } from './syncMerge.js';
 
 const STORAGE_KEY = 'ironlog_data_v1';
 
@@ -62,7 +63,7 @@ function seedData() {
     },
   };
 
-  return { exercises, workouts, plans, sessions: {}, runs: {}, runTemplates: {}, programs: {}, habits: {}, habitLogs: {}, foodNotes: {}, weightEntries: {}, journalEntries: {}, journalNotes: {}, draft: null, pinnedProgramId: null, pinnedPlanId: null };
+  return { exercises, workouts, plans, sessions: {}, runs: {}, runTemplates: {}, programs: {}, habits: {}, habitLogs: {}, foodNotes: {}, weightEntries: {}, journalEntries: {}, journalNotes: {}, journalTrash: {}, draft: null, pinnedProgramId: null, pinnedPlanId: null };
 }
 
 /**
@@ -118,6 +119,8 @@ function load() {
       });
       if (!parsed.journalEntries) parsed.journalEntries = {}; // migrate older saves that predate the journal feature
       if (!parsed.journalNotes) parsed.journalNotes = {};
+      if (!parsed.journalTrash) parsed.journalTrash = {}; // Recently Deleted (Nov 2026)
+      normalizeFoodNotes(parsed); // one food note per day: combines older per-meal website entries (Nov 2026)
       return parsed;
     }
   } catch (e) { console.error('load failed', e); }

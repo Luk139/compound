@@ -97,8 +97,9 @@ export function renderExerciseDetail(id) {
 export function openExerciseFormModal(ex) {
   const isEdit = !!ex;
   const root = openModal(`
-    <h2>${isEdit ? 'Rename Exercise' : 'New Exercise'}</h2>
+    <h2>${isEdit ? 'Edit Exercise' : 'New Exercise'}</h2>
     <div class="field"><label>Name</label><input type="text" id="exName" placeholder="e.g. Bulgarian Split Squat" value="${isEdit ? esc(ex.name) : ''}" /></div>
+    <div class="field"><label>Muscle group (optional)</label><select id="exMuscle"><option value="">None</option>${ExerciseRepo.MUSCLES.map(m => `<option ${isEdit && ex.muscle === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
     <div class="modal-actions">
       <button class="btn secondary" id="cancelBtn">Cancel</button>
       <button class="btn primary" id="saveBtn">${isEdit ? 'Save' : 'Create'}</button>
@@ -108,7 +109,8 @@ export function openExerciseFormModal(ex) {
   root.querySelector('#saveBtn').onclick = () => {
     const name = root.querySelector('#exName').value.trim();
     if (!name) { toast('Give the exercise a name'); return; }
-    if (isEdit) ExerciseRepo.renameExercise(ex.id, name); else ExerciseRepo.createExercise(name);
+    const muscle = root.querySelector('#exMuscle').value || null;
+    if (isEdit) ExerciseRepo.renameExercise(ex.id, name, muscle); else ExerciseRepo.createExercise(name, muscle);
     closeModal(); requestRender();
   };
   setTimeout(() => root.querySelector('#exName').focus(), 50);

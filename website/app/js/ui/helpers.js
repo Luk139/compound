@@ -10,6 +10,7 @@
  * ------------------------------------------------------------------
  */
 
+import { nav, tabHistory, canGoBack, goBack } from '../state/navigation.js';
 import { $title, $addBtn, $modalRoot, $toastRoot } from './dom.js';
 import { listExercises } from '../data/exerciseRepository.js';
 import { VALID_COLORS } from '../models/colors.js';
@@ -74,12 +75,20 @@ export function emptyState(title, sub) {
 
 // ---------------- toast ----------------
 
-export function toast(msg) {
+export function toast(msg, action = null) {
   const el = document.createElement('div');
   el.className = 'toast';
   el.textContent = msg;
+  if (action) {
+    // optional button, e.g. { label: 'Undo', onClick } - stays up longer so there's time to tap it
+    const b = document.createElement('button');
+    b.className = 'toast-action';
+    b.textContent = action.label;
+    b.onclick = () => { el.remove(); action.onClick(); };
+    el.appendChild(b);
+  }
   $toastRoot.appendChild(el);
-  setTimeout(() => el.remove(), 1800);
+  setTimeout(() => el.remove(), action ? 5000 : 1800);
 }
 
 /**
@@ -133,7 +142,27 @@ export function openModal(html) {
   $modalRoot.innerHTML = `<div class="modal-backdrop" style="position:absolute;inset:0;"></div><div class="modal-sheet">${html}</div>`;
   $modalRoot.hidden = false;
   $modalRoot.querySelector('.modal-backdrop').addEventListener('click', closeModal);
+  if (document.documentElement.classList.contains('ios')) moveActionsIntoSheetHeader($modalRoot.querySelector('.modal-sheet'));
   return $modalRoot;
+}
+
+/** iPhone sheets: "Cancel · Title · Save" at the top instead of two buttons at the bottom.
+ *  Only for the usual Cancel + primary pair; the same buttons (and their handlers) are moved. */
+function moveActionsIntoSheetHeader(sheet) {
+  const h2 = sheet.querySelector(':scope > h2');
+  const actions = sheet.querySelector(':scope > .modal-actions');
+  if (!h2 || !actions) return;
+  const btns = [...actions.querySelectorAll(':scope > button')];
+  if (btns.length !== 2 || !btns[1].classList.contains('primary')) return;
+  const [left, right] = btns;
+  left.className = 'sheet-btn';
+  right.className = 'sheet-btn strong';
+  right.textContent = right.textContent.trim();
+  const head = document.createElement('div');
+  head.className = 'sheet-head';
+  head.append(left, h2, right);
+  sheet.prepend(head);
+  actions.remove();
 }
 
 /** The one delete / remove / discard button used everywhere: trash icon, plus the label when
@@ -165,8 +194,27 @@ export function confirmModal(title, message, confirmLabel, safe = false) {
 
 // ---------------- top bar ----------------
 
+/** iPhone large title ("Habits" big at the top, moves into the bar when you scroll).
+ *  Call right after setTopbar() and put the returned markup at the top of the screen.
+ *  On Android it returns nothing and the normal bar title stays. */
+export function largeTitle(title, sub = '') {
+  if (!document.documentElement.classList.contains('ios')) return '';
+  $title.dataset.large = title;
+  $title.textContent = '';
+  return `<div class="large-title"><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`;
+}
+
+// Remembers each screen's title so the iPhone back button can say where it goes ("‹ Home").
+const titleMemory = {};
+const TAB_TITLES = { today: 'Today', home: 'Home', workouts: 'Workouts', runs: 'Runs', calendar: 'Calendar' };
+
 export function setTopbar({ title, back, action }) {
   $title.textContent = title;
+  delete $title.dataset.large;
+  const ios = document.documentElement.classList.contains('ios');
+  titleMemory[`${nav.tab}:${nav.stack.length}`] = title;
+  // On iPhone every screen you can leave gets a back button, even the sections opened from Home
+  if (!back && ios && canGoBack()) back = goBack;
   // back button
   let $back = document.getElementById('backBtn');
   if (back) {
@@ -174,9 +222,18 @@ export function setTopbar({ title, back, action }) {
       $back = document.createElement('button');
       $back.id = 'backBtn';
       $back.className = 'icon-btn ghost';
-      $back.innerHTML = icon('back');
       $back.style.marginRight = '8px';
       $title.parentElement.insertBefore($back, $title);
+    }
+    if (ios) {
+      let label = nav.stack.length > 0
+        ? titleMemory[`${nav.tab}:${nav.stack.length - 1}`]
+        : (titleMemory[`${tabHistory[tabHistory.length - 2]}:0`] || TAB_TITLES[tabHistory[tabHistory.length - 2]]);
+      if (!label || label.length > 12) label = 'Back';
+      $back.innerHTML = icon('back') + `<span>${esc(label)}</span>`;
+      $back.setAttribute('aria-label', `Back to ${label}`);
+    } else {
+      $back.innerHTML = icon('back');
     }
     $back.onclick = back;
     $back.style.display = '';

@@ -16,6 +16,7 @@
 
 import { uid, persist, getData, replaceData, seedData, todayStr, migrateIntervalHistory } from './storage.js';
 import { sanitizeColor } from '../models/colors.js';
+import { normalizeFoodNotes } from './syncMerge.js';
 
 export function all() {
   return getData();
@@ -27,7 +28,7 @@ export function reset() {
 }
 
 /** Full backup restore - replaces everything currently in the app. Destructive by design. */
-export function restore(newData) {
+export function restore(newData, { keepDraft = false } = {}) {
   const data = {
     exercises: (newData && newData.exercises) || {},
     workouts: (newData && newData.workouts) || {},
@@ -50,7 +51,9 @@ export function restore(newData) {
     journalTrash: (newData && newData.journalTrash) || {}, // Recently Deleted journal entries, kept 30 days
     pinnedProgramId: (newData && newData.pinnedProgramId) || null,
     pinnedPlanId: (newData && newData.pinnedPlanId) || null,
-    draft: null, // never resume someone else's in-progress workout after a restore
+    // never resume someone else's in-progress workout after a restore; a sync merge passes
+    // keepDraft so this phone's own running workout survives a change made on another device
+    draft: keepDraft ? ((newData && newData.draft) || null) : null,
   };
   replaceData(data);
   // apply the same migrations storage.js's load() does, in case this is an older-format backup
@@ -62,6 +65,7 @@ export function restore(newData) {
   Object.values(data.programs).forEach(p => { if (p.startDate === undefined) p.startDate = null; });
   Object.values(data.habits).forEach(h => { if (h.intervalDays === undefined) h.intervalDays = null; });
   migrateIntervalHistory(data);
+  normalizeFoodNotes(data); // one food note per day (combines older per-meal website entries)
   Object.values(data.plans).forEach(p => {
     if (!p.runTemplateIds) p.runTemplateIds = [];
     if (p.goal === undefined) p.goal = '';

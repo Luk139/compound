@@ -195,3 +195,11 @@ html.ios .card[data-open] .btn-row :is([data-edit],[data-del]){ display:none; }
 html.ios .habit-today-row{ min-height:42px !important; }
 html.ios .card[data-open]:has(.btn-row){ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:12px; }
 html.ios .card[data-open] .btn-row{ margin-top:0; }
+
+/* ---------- back button: "‹ Home", title stays centered ---------- */
+html.ios .topbar{ position:relative; }
+html.ios .topbar h1{ position:absolute; left:96px; right:96px; bottom:0; height:var(--bar-h); line-height:var(--bar-h); margin:0; text-align:center; pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.ios #backBtn{ width:auto; max-width:120px; height:40px; padding:0 6px 0 0; margin:0 !important; display:flex; align-items:center; gap:0; font-size:16px; font-weight:400; color:var(--accent-text); background:none; }
+html.ios #backBtn svg{ width:24px; height:24px; stroke-width:2.2; flex:none; }
+html.ios #backBtn span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.ios .topbar-actions{ margin-left:auto; }

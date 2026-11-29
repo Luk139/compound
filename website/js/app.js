@@ -13,6 +13,7 @@ import { Chip, ProgressBar, NumberBadge, Card, CardHeader, BackBar, infoToggle }
 import { CHALLENGES, getChallenge, challengeContents } from './challenges.js';
 import * as PP from './programProgress.js';
 import * as AI from './macroAI.js';
+import { normalizeFoodNotes, mergeFoodNote } from './syncMerge.js';
 
 // Registering this is one of the things Chrome/Edge check for before offering to install the
 // site as a PWA - see sw.js for why it deliberately doesn't cache anything yet.
@@ -190,9 +191,11 @@ watchAuthState(async (user) => {
   // with no page refresh or button press needed.
   if (unwatchBackup) unwatchBackup();
   let firstBackupLoad = true;
-  unwatchBackup = watchBackup(user.uid, (newBackup) => {
+  unwatchBackup = watchBackup(user.uid, (newBackup, needsPush) => {
     backup = newBackup;
     migrateIntervalHistory(backup);
+    const combined = backup ? normalizeFoodNotes(backup) : false; // one food note per day
+    if (needsPush || combined) saveAndPush(); // this tab has something the cloud copy doesn't have yet
     if (!backup) {
       $content.innerHTML = `<p class="loading">No synced data found for this account yet. Open the phone app, sign in with the same Google account, and use Settings → "Sync to cloud" first.</p>`;
       return;
@@ -202,7 +205,7 @@ watchAuthState(async (user) => {
       checkForTrackingDraft();
     }
     render();
-  });
+  }, () => backup);
 });
 
 /** Generates a new id for a locally-created record, matching the phone app's id shape closely enough. */
@@ -317,7 +320,9 @@ async function saveAndPush() {
   if (inPreviewMode) return;
   if (!currentUid) return;
   try {
-    await pushBackup(currentUid, backup);
+    const merged = await pushBackup(currentUid, backup);
+    // another device wrote meanwhile: its changes were merged in, show them
+    if (merged && merged !== backup) { backup = merged; render(); }
   } catch (e) {
     console.error('Failed to save to cloud:', e);
   }
@@ -434,7 +439,11 @@ $content.addEventListener('click', (e) => {
     }
     else if (kind === 'add-weight') openWeightFormModal(null);
     else if (kind === 'edit-weight') openWeightFormModal(id);
-    else if (kind === 'add-food') openCreatePage('food');
+    else if (kind === 'add-food') {
+      // one note per day: open today's note if there is one, like the phone
+      const ex = Object.values(backup.foodNotes || {}).find(n => n.date === localToday());
+      if (ex) { detailView = { type: 'food', id: ex.id, editing: true }; render(); } else openCreatePage('food');
+    }
     else if (kind === 'edit-food') openDetailPage('food', id);
     else if (kind === 'cal-prev') { calendarMonth--; if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; } render(); }
     else if (kind === 'cal-next') { calendarMonth++; if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; } render(); }
@@ -1106,7 +1115,7 @@ function saveProgramFromForm() {
 function wireDetailView() {
   const { type, id, editing } = detailView;
   document.querySelectorAll('[data-action="detail-back"]').forEach(b => b.onclick = closeDetailPage);
-  document.querySelectorAll('[data-action="detail-cancel"]').forEach(b => b.onclick = () => { editingItemOrder = null; editingWeeks = null; detailView = id ? { type, id, editing: false } : null; render(); });
+  document.querySelectorAll('[data-action="detail-cancel"]').forEach(b => b.onclick = () => { editingItemOrder = null; editingWeeks = null; wFoodOpened = null; detailView = id ? { type, id, editing: false } : null; render(); });
   document.querySelectorAll('[data-action="detail-edit"]').forEach(b => b.onclick = () => { detailView.editing = true; render(); });
 
   if (type === 'tracking') {
@@ -1413,6 +1422,7 @@ function saveHabitFromForm() {
 
 function renderFoodPage(id, editing) {
   const n = id ? backup.foodNotes[id] : { date: new Date().toISOString().slice(0, 10), text: '', calories: null, protein: null, carbs: null, fat: null };
+  if (editing && id && (!wFoodOpened || wFoodOpened.id !== id)) wFoodOpened = JSON.parse(JSON.stringify(n)); // to merge in changes from the phone made while editing
   if (editing) {
     return `
       ${BackBar('Food')}
@@ -1453,6 +1463,7 @@ function renderFoodPage(id, editing) {
   `;
 }
 
+let wFoodOpened = null;
 function saveFoodFromForm() {
   const text = document.getElementById('fnText').value.trim();
   if (!text) return;
@@ -1460,13 +1471,18 @@ function saveFoodFromForm() {
   const num = (v) => (v === '' ? null : Number(v));
   const id = detailView.id || newId();
   if (!backup.foodNotes) backup.foodNotes = {};
-  backup.foodNotes[id] = {
+  let edited = {
     id, date, text,
     calories: num(document.getElementById('fnCal').value),
     protein: num(document.getElementById('fnProtein').value),
     carbs: num(document.getElementById('fnCarbs').value),
     fat: num(document.getElementById('fnFat').value),
   };
+  const now = backup.foodNotes[id];
+  if (wFoodOpened && wFoodOpened.id === id && now && JSON.stringify(now) !== JSON.stringify(wFoodOpened)) edited = mergeFoodNote(wFoodOpened, edited, now);
+  wFoodOpened = null;
+  backup.foodNotes[id] = edited;
+  normalizeFoodNotes(backup); // moved onto a day that already has a note: combine them
   saveAndPush();
   detailView = null;
   render();
@@ -3641,11 +3657,20 @@ function wQuickFood(dateOverride) {
   const text = document.getElementById('fqText').value.trim();
   if (!text) { document.getElementById('fqText').focus(); return; }
   const num = id => { const el = document.getElementById(id); const v = el ? el.value : ''; return v === '' ? null : Number(v); };
-  const id = newId();
   if (!backup.foodNotes) backup.foodNotes = {};
-  backup.foodNotes[id] = { id, date: dateOverride || document.getElementById('fqDate').value || localToday(), text, calories: num('fqKcal'), protein: num('fqProt'), carbs: num('fqCarbs'), fat: num('fqFat') };
+  const date = dateOverride || document.getElementById('fqDate').value || localToday();
+  const add = { calories: num('fqKcal'), protein: num('fqProt'), carbs: num('fqCarbs'), fat: num('fqFat') };
+  // one note per day, same as the phone: append a line to that day's note and add the numbers up
+  const ex = Object.values(backup.foodNotes).find(n => n.date === date);
+  if (ex) {
+    ex.text = [String(ex.text || '').trim(), text].filter(Boolean).join('\n');
+    Object.keys(add).forEach(k => { if (add[k] != null) ex[k] = (Number(ex[k]) || 0) + add[k]; });
+  } else {
+    const id = newId();
+    backup.foodNotes[id] = { id, date, text, ...add };
+  }
   saveAndPush(); render();
-  wToast('Added');
+  wToast(ex ? 'Added to that day\'s note' : 'Added');
 }
 
 // ---------------------------------------------------------------- Journal (bin)

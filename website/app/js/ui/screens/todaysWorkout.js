@@ -11,9 +11,10 @@
  * ------------------------------------------------------------------
  */
 
-import { currentWeekColorVar } from './habits.js';
 import { $app } from '../dom.js';
-import { icon, esc, setTopbar, emptyState, confirmModal, toast } from '../helpers.js';
+import { icon, esc, setTopbar, emptyState, confirmModal, toast, largeTitle } from '../helpers.js';
+import { habitCircle, currentWeekColorVar } from './habits.js';
+import * as ExerciseRepo from '../../data/exerciseRepository.js';
 import { switchTab, push } from '../../state/navigation.js';
 import * as ProgramRepo from '../../data/programRepository.js';
 import { requestRender } from '../../state/renderBus.js';
@@ -23,6 +24,7 @@ import * as HabitRepo from '../../data/habitRepository.js';
 import * as FoodNoteRepo from '../../data/foodNoteRepository.js';
 import * as SessionRepo from '../../data/sessionRepository.js';
 import * as RunRepo from '../../data/runRepository.js';
+import * as PlanRepo from '../../data/planRepository.js';
 import { startWorkout, workoutProgress } from './track.js';
 import { trackStateBox } from '../../state/trackState.js';
 import { startRunTemplate } from './runs.js';
@@ -38,112 +40,173 @@ export function renderTodaysWorkout() {
   const today = todayStr();
   const result = computeTodaysWorkout();
   const habits = HabitRepo.listHabits();
-  // A habit that isn't due today (an interval habit mid-cycle, like a supplement taken every
-  // 5 days) shouldn't count against the day's completion, or look like a missed daily habit -
-  // matches the same habitDueStatus()-based filtering already used on the full Habits screen.
-  const dueHabits = habits.filter(h => !h.intervalDays || HabitRepo.habitDueStatus(h.id, today).dueToday);
+  // A habit that isn't due today (an interval habit mid-cycle) doesn't count against the day
+  const dueHabits = habits.filter(h => HabitRepo.habitDueStatus(h.id, today).dueToday || HabitRepo.isHabitDoneOnDate(h.id, today));
   const habitsDoneToday = dueHabits.filter(h => HabitRepo.isHabitDoneOnDate(h.id, today)).length;
   const foodNotesToday = FoodNoteRepo.foodNotesByDate(today);
   const workoutDone = workoutLoggedToday();
-
   const doneCount = (workoutDone ? 1 : 0) + habitsDoneToday + (foodNotesToday.length ? 1 : 0);
   const totalCount = 1 + dueHabits.length + 1;
-  const summaryLabel = doneCount === totalCount ? "Today's all done" : doneCount === 0 ? 'Nothing logged yet today' : 'Solid start today';
-  const summaryDetail = [
-    workoutDone ? 'Workout logged' : 'No workout yet',
-    dueHabits.length ? `${habitsDoneToday}/${dueHabits.length} habits` : null,
-    foodNotesToday.length ? 'Food logged' : 'No food logged',
-  ].filter(Boolean).join(' - ');
+  const dateLabel = new Date(today + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  const habitsLabel = dueHabits.length ? `Habits · ${habitsDoneToday} of ${dueHabits.length}` : 'Habits';
   $app.innerHTML = `
-    ${renderCompletionCard(doneCount, totalCount, today, {
+    ${largeTitle('Today', dateLabel)}
+    ${renderCompletionCard(doneCount, totalCount, dateLabel, {
       workout: workoutDone, habitsDone: habitsDoneToday, habitsDue: dueHabits.length, food: foodNotesToday.length,
     })}
     ${renderWorkoutSection(result)}
-    <div class="section-label">${habitsLabel}</div>
+    <div class="g-label">Habits${dueHabits.length ? ` · ${habitsDoneToday} of ${dueHabits.length}` : ''}<span class="g-label-right"><button type="button" class="g-link" id="seeHabitsLink">All Habits</button></span></div>
     ${renderHabitsSection(habits, today)}
-    <div class="section-label">Food</div>
+    ${renderWeekSection(result)}
+    <div class="g-label">Food<span class="g-label-right"><button type="button" class="g-link" id="seeFoodLink">Food Log</button></span></div>
     ${renderFoodSection(foodNotesToday)}
   `;
 
   wireWorkoutSection();
+  wireWeekReorder(result);
   wireHabitsSection(today);
   wireFoodSection();
 }
 
-function renderCompletionCard(done, total, today, st) {
+function renderCompletionCard(done, total, dateLabel, st) {
   const pct = total ? Math.round((done / total) * 100) : 0;
-  const r = 19, c = 2 * Math.PI * r, dash = (pct / 100) * c;
-  const d = new Date(today + 'T00:00:00');
-  const dateLabel = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+  const r = 24, c = 2 * Math.PI * r;
+  const ios = document.documentElement.classList.contains('ios');
   return `
-    <div class="tw-hero">
-      <svg class="tw-ring" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
-        <circle cx="23" cy="23" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="5"/>
-        <circle cx="23" cy="23" r="${r}" fill="none" stroke="var(--habit)" stroke-width="5" stroke-linecap="round"
-          stroke-dasharray="${dash.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 23 23)" ${pct === 0 ? 'opacity="0"' : ''}/>
-      </svg>
-      <div>
-        <div class="tw-pct">${pct}%</div>
-        <div class="card-sub tw-date">${done} of ${total} done · ${dateLabel}</div>
+    <div class="g-card td-sum">
+      <div class="td-ring">
+        <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
+          <circle cx="29" cy="29" r="${r}" fill="none" stroke="var(--habit)" stroke-opacity=".22" stroke-width="7"/>
+          ${pct ? `<circle cx="29" cy="29" r="${r}" fill="none" stroke="var(--habit)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${((pct / 100) * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 29 29)"/>` : ''}
+        </svg>
+        <div><b>${pct}%</b><small>${done} of ${total} done${ios ? '' : ` · ${esc(dateLabel)}`}</small></div>
       </div>
-    </div>
-    <div class="tw-stats">
-      <div class="tw-stat"><span>Workout</span><b>${st.workout ? '<i class="tw-ok">✓</i>' : '0<em>/1</em>'}</b></div>
-      <div class="tw-stat"><span>Habits</span><b>${st.habitsDone}<em>/${st.habitsDue}</em></b></div>
-      <div class="tw-stat"><span>Food</span><b>${st.food ? '<i class="tw-ok">✓</i>' : '<em>none</em>'}</b></div>
-    </div>
-  `;
+      <div class="td-tri">
+        <div><small>Workout</small><b class="${st.workout ? 'ok' : 'dim'}">${st.workout ? 'Done' : 'Not yet'}</b></div>
+        <div><small>Habits</small><b>${st.habitsDone} of ${st.habitsDue}</b></div>
+        <div><small>Food</small><b class="${st.food ? 'ok' : 'dim'}">${st.food ? 'Logged' : 'Nothing yet'}</b></div>
+      </div>
+    </div>`;
 }
 
-function workoutLinks(program, week) {
+function itemTile(item) {
+  const color = item.type === 'workout' ? `var(--${item.data.color || 'habit'})` : 'var(--green)';
+  const path = item.type === 'workout' ? '<path d="M2.5 12h2M19.5 12h2M6 12h12M6 8v8M18 8v8"/>' : '<path d="M2 13h3l2-6 3 11 2.5-9 2 4H22"/>';
+  return `<span class="td-tile" style="background:${color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span>`;
+}
+function itemSub(item) {
+  if (item.type !== 'workout') return item.data.goal || 'Run';
+  const names = item.data.exerciseIds.map(id => (ExerciseRepo.getExercise(id) || {}).name).filter(Boolean);
+  const n = item.data.exerciseIds.length;
+  return `${n} exercise${n === 1 ? '' : 's'}${names.length ? ' · ' + names.join(', ') : ''}`;
+}
+
+function renderNextCard(item, allDone) {
+  if (allDone) return `<div class="g-card td-next"><div class="td-nx"><div class="g-grow"><b>Nice work</b><small>Everything for today is logged.</small></div></div></div>`;
+  if (!item) return `<div class="g-card td-next"><div class="td-nx"><div class="g-grow"><b>Nothing to suggest</b><small>This plan has no workouts or runs yet.</small></div></div></div>`;
   return `
-    <div class="tw-links">
-      <button type="button" class="tw-link" id="freeTrainingBtn">Free training</button>
-      ${program ? `<button type="button" class="tw-link" id="skipWeekBtn" data-program="${program.id}" data-week="${week.id}">Skip week</button>` : ''}
+    <div class="g-card td-next">
+      <div class="td-nx">${itemTile(item)}<div class="g-grow"><b>${esc(item.data.name)}</b><small>${esc(itemSub(item))}</small></div></div>
+      <div class="td-btns">
+        <button class="g-pill" id="startSuggestionBtn" data-type="${item.type}" data-id="${item.data.id}">${startLabel(item)}</button>
+        <button class="g-pill gray" id="freeTrainingBtn">Free</button>
+      </div>
     </div>`;
 }
 
 function renderWorkoutSection(result) {
   if (result.source === 'none') {
-    return `<div class="section-label">Workout</div>
-      <div class="card"><div class="card-title">No program or plan pinned</div>
-      <div class="card-sub">Pin one from its page and Today shows what's next.</div></div>` + workoutLinks(null);
+    return `<div class="g-label">Workout</div>
+      <div class="g-card"><div class="g-row"><span class="g-grow">No program or plan pinned<small class="g-sub">Pin one from its page and Today shows what's next.</small></span></div>
+      <button type="button" class="g-action" id="freeTrainingBtn">Free Training</button></div>`;
   }
   if (result.source === 'program-finished') {
-    return `<div class="section-label">${esc(result.program.name)}</div>
-      <div class="card tw-next">
-        <div class="tw-next-main"><div><div class="tw-next-title">Program finished</div><div class="card-sub">Every week is done or skipped.</div></div>
-        <button class="tw-start" id="openPinnedProgramBtn" data-id="${result.program.id}">Open</button></div>
-      </div>` + workoutLinks(null);
+    return `<div class="g-label">${esc(result.program.name)}</div>
+      <div class="g-card"><div class="g-row"><span class="g-grow">Program finished<small class="g-sub">Every week is done or skipped.</small></span></div>
+      <button type="button" class="g-action" id="openPinnedProgramBtn" data-id="${result.program.id}">Open Program</button>
+      <button type="button" class="g-action" id="freeTrainingBtn">Free Training</button></div>`;
   }
   if (result.source === 'program') {
-    const { program, week, weekIndex, weekCount, item, allDone, daily, weekProgress, daysProgress } = result;
-    const pct = daily
-      ? Math.round((daysProgress.done / daysProgress.total) * 100)
-      : (weekProgress.totalCount ? Math.round((weekProgress.doneCount / weekProgress.totalCount) * 100) : 0);
-    const progressText = daily ? `${daysProgress.done} of ${daysProgress.total} days` : `${weekProgress.doneCount} of ${weekProgress.totalCount} this week`;
-    const label = allDone ? `Done for today · ${esc(week.label)}` : `Up next · ${esc(week.label)}`;
+    const { item, allDone } = result;
     return `
-      <div class="section-label">${label}</div>
-      <div class="card tw-next">
-        ${allDone ? `<div class="tw-next-main"><div><div class="tw-next-title">Nice work</div><div class="card-sub">Everything for today is logged.</div></div></div>` : renderSuggestion(item)}
-        <div class="tw-prog">
-          <div class="tw-prog-row"><span>${esc(program.name)}</span><span>${progressText} · week ${weekIndex + 1}/${weekCount}</span></div>
-          <div class="progress-bar"><div class="progress-bar-fill" style="width:${pct}%;"></div></div>
-        </div>
-      </div>
-      ${workoutLinks(program, week)}
-    `;
+      <div class="g-label">${allDone ? 'Done for today' : 'Up next'}</div>
+      ${renderNextCard(item, allDone)}`;
   }
   return `
-    <div class="section-label">${result.allDone ? 'Done for today' : 'Up next'} · ${esc(result.plan.name)}</div>
-    <div class="card tw-next">
-      ${result.allDone ? `<div class="tw-next-main"><div><div class="tw-next-title">Nice work</div><div class="card-sub">Everything for today is logged.</div></div></div>` : renderSuggestion(result.item)}
-    </div>
-    ${workoutLinks(null)}
-  `;
+    <div class="g-label">${result.allDone ? 'Done for today' : 'Up next'} · ${esc(result.plan.name)}</div>
+    ${renderNextCard(result.item, result.allDone)}`;
+}
+
+const GRIP = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+
+/** The rest of this week's plan, under the habits: a checklist you can reorder by dragging the
+ *  grip on the right. The new order is saved to the week's plan, so "Up next" follows it. */
+function renderWeekSection(result) {
+  if (result.source !== 'program') return '';
+  const { program, week, weekIndex, weekCount, item, daily, weekProgress, daysProgress, weekItems, plan } = result;
+  const countText = daily ? `${daysProgress.done} of ${daysProgress.total} days` : `${weekProgress.doneCount} of ${weekProgress.totalCount}`;
+  const canReorder = !!plan && (weekItems || []).length > 1;
+  let nextMarked = false;
+  const rows = (weekItems || []).map(({ item: it, done }, i) => {
+    const isNext = !done && !nextMarked && item && it.data.id === item.data.id && it.type === item.type;
+    if (isNext) nextMarked = true;
+    return `<div class="g-row td-wk-row${it.type === 'workout' ? ' tap' : ''}" data-idx="${i}" ${it.type === 'workout' ? `data-open-item="${it.data.id}"` : ''} style="--wk:var(--habit)">${habitCircle(done ? 'done' : 'due')}<span class="g-grow${done ? ' dim' : ''}">${esc(it.data.name)}</span>${isNext ? '<span class="g-val accent">Up next</span>' : done ? '<span class="g-val">Done</span>' : ''}${canReorder ? `<span class="td-grip" aria-label="Drag to reorder">${GRIP}</span>` : ''}</div>`;
+  }).join('');
+  return `
+    <div class="g-label">${esc(program.name)} · ${esc(week.label || `Week ${weekIndex + 1}`)} of ${weekCount}<span class="g-label-right"><span class="g-count">${countText}</span></span></div>
+    <div class="g-card" id="tdWeekCard">${rows}<button type="button" class="g-action" id="skipWeekBtn" data-program="${program.id}" data-week="${week.id}">Skip Week</button></div>
+    ${canReorder ? '<div class="g-foot">Drag the dots on the right to change the order. Up next follows it.</div>' : ''}`;
+}
+
+/** Drag-and-drop for the week rows (touch and mouse). Only the grip starts a drag, so tapping a
+ *  row still opens the workout and scrolling still works everywhere else. */
+function wireWeekReorder(result) {
+  const card = document.getElementById('tdWeekCard');
+  if (!card || result.source !== 'program' || !result.plan) return;
+  const rows = [...card.querySelectorAll('.td-wk-row')];
+  card.querySelectorAll('.td-grip').forEach(grip => {
+    grip.addEventListener('click', e => e.stopPropagation());
+    grip.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const row = grip.closest('.td-wk-row');
+      const from = rows.indexOf(row);
+      const h = row.getBoundingClientRect().height;
+      const startY = e.clientY;
+      let to = from;
+      row.classList.add('dragging');
+      try { grip.setPointerCapture(e.pointerId); } catch (err) { /* older WebViews */ }
+      const move = (ev) => {
+        const dy = ev.clientY - startY;
+        row.style.transform = `translateY(${dy}px)`;
+        to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / h)));
+        rows.forEach((r, i) => {
+          if (r === row) return;
+          let shift = 0;
+          if (from < to && i > from && i <= to) shift = -h;
+          if (from > to && i < from && i >= to) shift = h;
+          r.style.transform = shift ? `translateY(${shift}px)` : '';
+        });
+      };
+      const end = () => {
+        grip.removeEventListener('pointermove', move);
+        grip.removeEventListener('pointerup', end);
+        grip.removeEventListener('pointercancel', end);
+        rows.forEach(r => { r.style.transform = ''; });
+        row.classList.remove('dragging');
+        if (to === from) return;
+        const visible = result.weekItems.map(w => w.src);
+        const [moved] = visible.splice(from, 1);
+        visible.splice(to, 0, moved);
+        const rest = (result.plan.itemOrder || []).filter(x => !visible.includes(x)); // e.g. a deleted workout's leftover entry
+        PlanRepo.updatePlan(result.plan.id, { itemOrder: [...visible, ...rest] });
+        if (navigator.vibrate) navigator.vibrate(10);
+        requestRender();
+      };
+      grip.addEventListener('pointermove', move);
+      grip.addEventListener('pointerup', end);
+      grip.addEventListener('pointercancel', end);
+    });
+  });
 }
 
 /** "Continue (3/12 sets)" when this exact workout is already being logged, otherwise "Start". */
@@ -152,20 +215,6 @@ function startLabel(item) {
   if (item.type !== 'workout' || !running || running.workoutId !== item.data.id) return 'Start';
   const p = workoutProgress();
   return `Continue (${p.filled}/${p.total} sets)`;
-}
-
-function renderSuggestion(item) {
-  if (!item) return `<div class="tw-next-main"><div><div class="tw-next-title">Nothing to suggest</div><div class="card-sub">This plan has no workouts or runs yet.</div></div></div>`;
-  const label = item.type === 'workout' ? `${item.data.exerciseIds.length} exercise${item.data.exerciseIds.length === 1 ? '' : 's'}` : (item.data.goal || 'Run');
-  return `
-    <div class="tw-next-main">
-      <div style="min-width:0;">
-        <div class="tw-next-title">${esc(item.data.name)}</div>
-        <div class="card-sub">${esc(label)}</div>
-      </div>
-      <button class="tw-start" id="startSuggestionBtn" data-type="${item.type}" data-id="${item.data.id}">${startLabel(item)}</button>
-    </div>
-  `;
 }
 
 function wireWorkoutSection() {
@@ -184,36 +233,34 @@ function wireWorkoutSection() {
   };
   const openProgBtn = document.getElementById('openPinnedProgramBtn');
   if (openProgBtn) openProgBtn.onclick = () => push({ type: 'programDetail', id: openProgBtn.dataset.id });
+  document.querySelectorAll('[data-open-item]').forEach(row => row.onclick = () => {
+    push({ type: 'workoutDetail', id: row.dataset.openItem });
+  });
   const freeBtn = document.getElementById('freeTrainingBtn');
   if (freeBtn) freeBtn.onclick = () => switchTab('workouts');
 }
 
 function renderHabitsSection(habits, today) {
   if (!habits.length) {
-    return `<div class="card"><div class="card-sub" style="margin:0;">No habits yet. Add one in the habit tracker.</div></div>
-      <div class="tw-links"><button type="button" class="tw-link" id="seeHabitsLink">Open habit tracker</button></div>`;
+    return `<div class="g-card"><div class="g-row"><span class="g-grow dim">No habits yet. Add one under Habits.</span></div></div>`;
   }
   const wk = currentWeekColorVar();
   return `
-    <div class="tw-list" style="--wk:${wk};">
+    <div class="g-card" style="--wk:${wk};">
       ${habits.map(h => {
         const done = HabitRepo.isHabitDoneOnDate(h.id, today);
-        // Not every habit is due every day - an interval habit (e.g. a supplement every 5 days)
-        // shows an X on a day it's correctly not due, instead of looking like a missed habit.
-        const status = h.intervalDays ? HabitRepo.habitDueStatus(h.id, today) : null;
-        const dueToday = !status || status.dueToday;
-        const meta = !dueToday && !done && status && status.daysUntilDue ? `in ${status.daysUntilDue} day${status.daysUntilDue === 1 ? '' : 's'}`
-          : h.autoTrack ? 'auto' : h.weeklyTarget ? `${h.weeklyTarget}× / week` : '';
-        return `
-        <div class="habit-today-row tw-row${dueToday || done ? '' : ' is-off'}" data-habit="${h.id}" data-due="${dueToday}">
-          <span class="tw-check${done ? ' on' : ''}${!dueToday && !done ? ' off' : ''}">${done ? icon('check', 'habit-today-checkmark') : ''}</span>
-          <span class="tw-row-label">${esc(h.name)}</span>
-          ${meta ? `<span class="tw-row-meta">${meta}</span>` : ''}
+        const status = HabitRepo.habitDueStatus(h.id, today);
+        const dueToday = status.dueToday;
+        const weekly = HabitRepo.isWeeklyHabit(h) ? `${Math.min(HabitRepo.weekDoneCount(h.id, today), h.weeklyTarget)}/${h.weeklyTarget} this week` : '';
+        const meta = status.rest ? `Rest · ${weekly}` : !dueToday && !done && status.daysUntilDue ? `in ${status.daysUntilDue} day${status.daysUntilDue === 1 ? '' : 's'}`
+          : [weekly, h.autoTrack ? 'Auto' : ''].filter(Boolean).join(' · ');
+        return `<div class="habit-today-row g-row tap" data-habit="${h.id}" data-due="${dueToday}">
+          ${habitCircle(done ? 'done' : status.rest ? 'rest' : dueToday ? 'due' : 'nd')}
+          <span class="g-grow${dueToday || done ? '' : ' dim'}">${esc(h.name)}</span>
+          ${meta ? `<span class="g-val">${meta}</span>` : ''}
         </div>`;
       }).join('')}
-    </div>
-    <div class="tw-links"><button type="button" class="tw-link" id="seeHabitsLink">Habit tracker</button></div>
-  `;
+    </div>`;
 }
 
 function wireHabitsSection(today) {
@@ -229,12 +276,10 @@ function wireHabitsSection(today) {
 
 function renderFoodSection(notesToday) {
   return `
-    <div class="tw-list">
-      ${notesToday.map(n => `<div class="tw-row"><span class="tw-row-label">${esc(n.text)}</span></div>`).join('')}
-      <div class="tw-row tw-row-action" id="addFoodNoteBtn"><span class="tw-row-label">${notesToday.length ? 'Edit note' : 'Add note'}</span></div>
-    </div>
-    <div class="tw-links"><button type="button" class="tw-link" id="seeFoodLink">Food log</button></div>
-  `;
+    <div class="g-card">
+      ${notesToday.map(n => `<div class="g-row"><span class="g-grow g-multiline">${esc(n.text)}</span></div>`).join('')}
+      <button type="button" class="g-action" id="addFoodNoteBtn">${notesToday.length ? 'Edit Note' : 'Add Note'}</button>
+    </div>`;
 }
 
 function wireFoodSection() {

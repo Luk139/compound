@@ -33,8 +33,9 @@ import { renderHabitsRoot } from './ui/screens/habits.js';
 import { renderFoodRoot } from './ui/screens/food.js';
 import { renderWeightRoot } from './ui/screens/weight.js';
 import { renderTodaysWorkout } from './ui/screens/todaysWorkout.js';
-import { renderJournalRoot, renderJournalNotesList, renderJournalNoteDetail } from './ui/screens/journal.js';
+import { renderJournalRoot, renderJournalNotesList, renderJournalNoteDetail, renderJournalTrash } from './ui/screens/journal.js';
 import { renderChallengesRoot, renderChallengeDetail } from './ui/screens/challenges.js';
+import { renderSettings } from './ui/screens/settings.js';
 
 function updateResumeBanner() {
   const banner = document.getElementById('resumeBanner');
@@ -72,8 +73,10 @@ export function render() {
       case 'foodRoot': return renderFoodRoot();
       case 'weightRoot': return renderWeightRoot();
       case 'journalNotesList': return renderJournalNotesList();
+      case 'journalTrash': return renderJournalTrash();
       case 'journalNoteDetail': return renderJournalNoteDetail(top.id);
       case 'challengeDetail': return renderChallengeDetail(top.id);
+      case 'settings': return renderSettings();
     }
   }
   switch (nav.tab) {

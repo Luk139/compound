@@ -14,8 +14,11 @@
  * ------------------------------------------------------------------
  */
 
-import { icon, toast, openModal, closeModal, confirmModal, withLoading, infoToggle, wireInfoToggles } from '../helpers.js';
-import { popToRoot } from '../../state/navigation.js';
+import { icon, esc, toast, openModal, closeModal, confirmModal, withLoading, setTopbar, largeTitle } from '../helpers.js';
+import { $app } from '../dom.js';
+import { popToRoot, push, pop, switchTab } from '../../state/navigation.js';
+import * as PinRepo from '../../data/pinRepository.js';
+import * as ProgramRepo from '../../data/programRepository.js';
 import { requestRender } from '../../state/renderBus.js';
 import * as WorkoutRepo from '../../data/workoutRepository.js';
 import * as PlanRepo from '../../data/planRepository.js';
@@ -23,106 +26,173 @@ import * as BackupRepo from '../../data/backupRepository.js';
 import { todayStr } from '../../data/storage.js';
 import * as AuthRepo from '../../data/authRepository.js';
 import * as SyncRepo from '../../data/syncRepository.js';
+import * as AI from '../../data/macroAI.js';
+import { getHidePrivateHabits, setHidePrivateHabits } from '../../data/uiPreferences.js';
 
-export function openSettingsModal() {
+/** Provider, key, model for AI macro estimates. Stored only on this device (see macroAI.js). */
+export function openAISettingsModal() {
+  const s = AI.getAISettings();
+  let mode = AI.getFoodMode(s);
+  let provider = s.provider || 'gemini';
   const root = openModal(`
-    <h2>Settings</h2>
-    <div class="field">
-      <label>Account</label> ${infoToggle("Once you're signed in, changes here and on the website sync automatically in the background. Everything still works fine offline, it just picks back up once you're connected again.")}
-      <div id="accountSection">
-        <p style="color:var(--text-dim);font-size:13px;">Checking sign-in status…</p>
-      </div>
-    </div>
-    <div class="field">
-      <label>Backup</label> ${infoToggle("Export saves all your plans, workouts, exercises, and history to a file, useful for moving to a new phone. Restore replaces everything in the app. To add a single workout, plan or program, use Import on its own screen instead.")}
-      <div class="btn-row" style="flex-direction:column;">
-        <button class="btn primary block" id="exportBtn">${icon('download')} Export backup (.json)</button>
-        <button class="btn secondary block" id="importBtn">${icon('upload')} Restore full backup (.json)</button>
-      </div>
+    <h2>Food Macros</h2>
+    <div class="field"><label>How do you track food?</label><div class="g-seg" id="foodMode">
+      ${[['text', 'Just food'], ['manual', 'Manual'], ['ai', 'AI']].map(([k, l]) => `<button type="button" data-m="${k}">${l}</button>`).join('')}
+    </div><p class="hf-hint" id="modeHelp"></p></div>
+    <div id="aiBlock">
+    <div class="field"><label>AI provider</label><div class="g-seg" id="aiProv">
+      ${[['gemini', 'Gemini'], ['openai', 'GPT'], ['ollama', 'Ollama']].map(([k, l]) => `<button type="button" data-p="${k}" class="${provider === k ? 'on' : ''}">${l}</button>`).join('')}
+    </div><p class="hf-hint" id="aiHelp"></p></div>
+    <div class="field" id="aiKeyField"><label>API key</label><input type="password" id="aiKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key" value="${esc(s.apiKey)}" /></div>
+    <div class="field" id="aiUrlField"><label>Ollama address</label><input type="url" id="aiUrl" autocapitalize="off" placeholder="http://192.168.1.20:11434" value="${esc(s.ollamaUrl)}" /><p class="hf-hint">On a phone, use your PC's address on the home Wi-Fi, not localhost.</p></div>
+    <div class="field" id="aiModelField"><label>Model</label><input type="text" id="aiModel" autocapitalize="off" spellcheck="false" value="${esc(s.model)}" /></div>
+    <button type="button" class="btn ghost small" id="aiTest">Test connection</button>
+    <p class="hf-hint" id="aiTestOut"></p>
     </div>
     <div class="modal-actions">
-      <button class="btn secondary" id="closeBtn">Close</button>
+      <button class="btn secondary" id="aiCancel">Cancel</button>
+      <button class="btn primary" id="aiSave">Save</button>
     </div>
   `);
-  root.querySelector('#closeBtn').onclick = closeModal;
-  root.querySelector('#exportBtn').onclick = (e) => withLoading(e.currentTarget, 'Exporting…', exportBackup);
-  root.querySelector('#importBtn').onclick = (e) => triggerImportFilePicker(e.currentTarget);
-  wireInfoToggles(root);
-  renderAccountSection(root);
+  const sync = () => {
+    const p = AI.PROVIDERS[provider];
+    root.querySelectorAll('#foodMode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    root.querySelector('#modeHelp').textContent = { text: 'Only write what you ate. No kcal or macro fields.', manual: 'Write what you ate, and type kcal and macros yourself if you want.', ai: 'Write what you ate, tap Estimate and the AI fills in kcal and macros. You can still change them.' }[mode];
+    root.querySelector('#aiBlock').hidden = mode !== 'ai';
+    root.querySelectorAll('#aiProv button').forEach(b => b.classList.toggle('on', b.dataset.p === provider));
+    root.querySelector('#aiKeyField').hidden = !p.needsKey;
+    root.querySelector('#aiUrlField').hidden = provider !== 'ollama';
+    root.querySelector('#aiModel').placeholder = p.defaultModel;
+    root.querySelector('#aiHelp').textContent = p.keyHelp;
+  };
+  const read = () => ({ foodMode: mode, provider, apiKey: root.querySelector('#aiKey').value.trim(), model: root.querySelector('#aiModel').value.trim(), ollamaUrl: root.querySelector('#aiUrl').value.trim() || 'http://localhost:11434' });
+  root.querySelector('#aiCancel').onclick = closeModal;
+  root.querySelectorAll('#aiProv button').forEach(b => b.onclick = () => { provider = b.dataset.p; sync(); });
+  root.querySelectorAll('#foodMode button').forEach(b => b.onclick = () => { mode = b.dataset.m; sync(); });
+  root.querySelector('#aiTest').onclick = async (e) => {
+    const out = root.querySelector('#aiTestOut');
+    out.textContent = 'Testing…';
+    try { out.textContent = await withLoading(e.currentTarget, 'Testing…', () => AI.testAI(read())); }
+    catch (err) { out.textContent = err.message; }
+  };
+  root.querySelector('#aiSave').onclick = () => {
+    const v = read();
+    if (mode === 'ai' && !AI.aiReady(v)) { root.querySelector('#aiTestOut').textContent = 'Paste an API key first (or pick Ollama).'; return; }
+    AI.saveAISettings(v); closeModal(); requestRender(); toast('Saved');
+  };
+  sync();
 }
 
-async function renderAccountSection(root) {
-  const section = root.querySelector('#accountSection');
+/** The gear icon / Home row: Settings is a full screen now (was a pop-up). */
+export function openSettingsModal() {
+  push({ type: 'settings' });
+}
+
+export function renderSettings() {
+  setTopbar({ title: 'Settings', back: pop });
+  $app.innerHTML = `
+    ${largeTitle('Settings')}
+    <div class="g-card" id="accountSection"><div class="g-row"><span class="g-grow dim">Checking sign-in…</span></div></div>
+    <div id="syncSection"></div>
+    <div class="g-label">Training</div>
+    <div class="g-card">
+      <div class="g-row tap" id="currentProgramRow"><span class="g-grow">Current Program</span><span class="g-val">${esc(currentProgramName())}</span><span class="g-chev">›</span></div>
+    </div>
+    <div class="g-label">Habits</div>
+    <div class="g-card">
+      <label class="g-row tap"><span class="g-grow">Hide private habits</span><input type="checkbox" class="g-sw" id="hidePrivateSw" ${getHidePrivateHabits() ? 'checked' : ''} /></label>
+    </div>
+    <div class="g-foot">Habits you marked as private disappear from every screen and the widget on this phone, e.g. while recording or showing the app. Nothing is deleted. Mark a habit private in its edit screen.</div>
+    <div class="g-label">Food</div>
+    <div class="g-card">
+      <div class="g-row tap" id="aiRow"><span class="g-grow">Macros</span><span class="g-val">${{ text: 'Not tracked', manual: 'Entered myself', ai: AI.aiReady() ? `AI (${esc(AI.aiLabel())})` : 'AI (not set up)' }[AI.getFoodMode()]}</span><span class="g-chev">›</span></div>
+    </div>
+    <div class="g-foot">Write what you ate and nothing else, add kcal and macros yourself, or let Gemini, GPT or Ollama estimate them. An AI key stays on this phone.</div>
+    <div class="g-label">Backup</div>
+    <div class="g-card g-actions">
+      <button type="button" class="g-action" id="exportBtn">Export Backup</button>
+      <button type="button" class="g-action" id="importBtn">Restore from Backup…</button>
+    </div>
+    <div class="g-foot">Export saves everything to a file, e.g. for a new phone. Restore replaces everything in the app. To add a single workout, plan or program, use Import on its own screen.</div>
+    <div class="g-card" style="margin-top:28px"><div class="g-row"><span class="g-grow">Version</span><span class="g-val">2026.11 ${document.documentElement.classList.contains('ios') ? '(iPhone)' : '(Android)'}</span></div></div>
+    <div id="signOutSection"></div>
+  `;
+  document.getElementById('exportBtn').onclick = (e) => withLoading(e.currentTarget, 'Exporting…', exportBackup);
+  document.getElementById('importBtn').onclick = (e) => triggerImportFilePicker(e.currentTarget);
+  document.getElementById('aiRow').onclick = openAISettingsModal;
+  document.getElementById('hidePrivateSw').onchange = (e) => {
+    setHidePrivateHabits(e.target.checked);
+    requestRender(); // widget + other screens pick it up on their next render
+    toast(e.target.checked ? 'Private habits hidden' : 'Private habits shown');
+  };
+  document.getElementById('currentProgramRow').onclick = () => {
+    const id = PinRepo.getPinnedProgramId();
+    if (id) push({ type: 'programDetail', id }); else switchTab('programs');
+  };
+  renderAccountSection();
+}
+
+function currentProgramName() {
+  const id = PinRepo.getPinnedProgramId();
+  const p = id ? ProgramRepo.getProgram(id) : null;
+  return p ? p.name : 'None';
+}
+
+async function renderAccountSection() {
+  const section = document.getElementById('accountSection');
+  const syncSection = document.getElementById('syncSection');
+  const signOutSection = document.getElementById('signOutSection');
+  if (!section) return;
   if (!AuthRepo.isAuthAvailable()) {
-    section.innerHTML = `<p style="color:var(--text-dim);font-size:13px;">Sign-in isn't available in this build - this only works in the installed app once Firebase is set up, not a browser preview.</p>`;
+    section.innerHTML = `<div class="g-row"><span class="g-grow dim">Sign-in isn't available in this build (browser preview).</span></div>`;
     return;
   }
   const user = await AuthRepo.getCurrentUser();
+  if (!document.getElementById('accountSection')) return; // left the screen meanwhile
   if (user) {
-    section.innerHTML = `
-      <div class="card-row" style="margin-bottom:10px;">
-        <div>
-          <div class="card-title" style="font-size:14px;">${user.displayName || user.email || 'Signed in'}</div>
-          ${user.email ? `<div class="card-sub">${user.email}</div>` : ''}
-        </div>
-      </div>
-      ${SyncRepo.isSyncAvailable() ? `
-        <div class="card-sub" style="margin-bottom:10px;color:var(--green);">● Auto-sync on</div>
-        <div class="btn-row" style="flex-direction:column;margin-bottom:10px;">
-          <button class="btn primary block" id="syncPushBtn">${icon('upload')} Sync to cloud</button>
-          <button class="btn secondary block" id="syncPullBtn">${icon('download')} Restore from cloud</button>
-        </div>
-      ` : ''}
-      <button class="btn secondary block" id="signOutBtn">Sign out</button>
-    `;
+    const name = user.displayName || user.email || 'Signed in';
+    section.innerHTML = `<div class="g-row st-account"><span class="st-avatar">${esc(name.trim().charAt(0).toUpperCase())}</span><span class="g-grow"><b>${esc(name)}</b>${user.email ? `<small class="g-sub">${esc(user.email)}</small>` : ''}</span></div>`;
     if (SyncRepo.isSyncAvailable()) {
-      section.querySelector('#syncPushBtn').onclick = (e) => withLoading(e.currentTarget, 'Syncing…', async () => {
-        try {
-          await SyncRepo.pushToCloud();
-          toast('Synced to cloud');
-        } catch (err) {
-          console.error(err);
-          toast('Sync failed - see console for details');
-        }
+      syncSection.innerHTML = `
+        <div class="g-label">Sync</div>
+        <div class="g-card">
+          <div class="g-row"><span class="g-grow">Auto-sync</span><span class="g-val" style="color:var(--green)">On</span></div>
+          <button type="button" class="g-action" id="syncPushBtn">Sync Now</button>
+          <button type="button" class="g-action" id="syncPullBtn">Restore from Cloud…</button>
+        </div>
+        <div class="g-foot">Changes sync in the background with the website and your other devices. Offline is fine, it catches up later.</div>`;
+      document.getElementById('syncPushBtn').onclick = (e) => withLoading(e.currentTarget, 'Syncing…', async () => {
+        try { await SyncRepo.pushToCloud(); toast('Synced to cloud'); }
+        catch (err) { console.error(err); toast('Sync failed - see console for details'); }
       });
-      section.querySelector('#syncPullBtn').onclick = async (e) => {
+      document.getElementById('syncPullBtn').onclick = async (e) => {
         const ok = await confirmModal('Restore from cloud', 'This replaces everything currently in the app with your cloud backup. This can\'t be undone. Continue?', 'Restore');
         if (!ok) return;
         await withLoading(e.currentTarget, 'Restoring…', async () => {
-          try {
-            await SyncRepo.pullFromCloud();
-            popToRoot();
-            requestRender();
-            toast('Restored from cloud');
-          } catch (err) {
-            console.error(err);
-            toast(err.message || 'Restore failed');
-          }
+          try { await SyncRepo.pullFromCloud(); popToRoot(); requestRender(); toast('Restored from cloud'); }
+          catch (err) { console.error(err); toast(err.message || 'Restore failed'); }
         });
       };
     }
-    section.querySelector('#signOutBtn').onclick = async () => {
+    signOutSection.innerHTML = `<div class="g-card" style="margin-top:28px"><button type="button" class="g-action danger center" id="signOutBtn">Sign Out</button></div>`;
+    document.getElementById('signOutBtn').onclick = async () => {
       SyncRepo.disableAutoSync();
       await AuthRepo.signOut();
       toast('Signed out');
-      renderAccountSection(root);
+      requestRender();
     };
   } else {
-    section.innerHTML = `<button id="signInBtn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:500;font-family:'Roboto',var(--font-body);cursor:pointer;">
-      <svg width="18" height="18" viewBox="0 0 48 48">
-        <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
-        <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
-        <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
-        <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
-      </svg>
-      Sign in with Google
-    </button>`;
-    section.querySelector('#signInBtn').onclick = (e) => withLoading(e.currentTarget, 'Signing in…', async () => {
+    syncSection.innerHTML = '';
+    signOutSection.innerHTML = '';
+    section.innerHTML = `
+      <div class="g-row st-account"><span class="st-avatar">?</span><span class="g-grow"><b>Not signed in</b><small class="g-sub">Sign in to sync with the website and your other phone.</small></span></div>
+      <button type="button" class="g-action" id="signInBtn">Sign in with Google</button>`;
+    document.getElementById('signInBtn').onclick = (e) => withLoading(e.currentTarget, 'Signing in…', async () => {
       try {
         const signedInUser = await AuthRepo.signInWithGoogle();
         if (signedInUser) {
           toast('Signed in');
-          renderAccountSection(root);
+          renderAccountSection();
           SyncRepo.enableAutoSync(() => { popToRoot(); requestRender(); toast('Updated from another device'); });
         }
       } catch (err) {

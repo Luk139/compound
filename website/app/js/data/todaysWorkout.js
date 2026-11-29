@@ -36,7 +36,7 @@ function isItemDoneToday(item) {
     : RunRepo.hasRunTemplateBeenLoggedInRange(item.data.id, t, t);
 }
 
-function resolveItem(item) {
+export function resolveItem(item) {
   if (item.type === 'workout') { const w = WorkoutRepo.getWorkout(item.id); return w ? { type: 'workout', data: w } : null; }
   const r = RunRepo.getRunTemplate(item.id); return r ? { type: 'run', data: r } : null;
 }
@@ -73,6 +73,8 @@ function computeFromProgram(programId) {
     daily: ws.daily,
     weekProgress: { doneCount: ws.doneCount, totalCount: ws.totalCount },
     daysProgress: ws.daily ? { done: ws.daysDone, total: ws.daysTotal } : null,
+    // the whole week as a checklist for the Today screen
+    weekItems: ws.items.map((it, i) => ({ item: resolveItem(it), done: !!ws.doneFlags[i], src: it })).filter(x => x.item),
   };
 }
 

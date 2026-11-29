@@ -33,8 +33,26 @@
 
 import * as BackupRepo from './backupRepository.js';
 import * as AuthRepo from './authRepository.js';
+import { merge3, sameData } from './syncMerge.js';
 
 const LAST_SYNC_KEY = 'ironlog_last_cloud_updated_at';
+// The cloud copy this device last pushed or pulled - the "base" for the three-way merge in
+// syncMerge.js, so a change made on another device is merged in instead of overwritten.
+const SYNC_BASE_KEY = 'ironlog_sync_base';
+function getSyncBase() { try { return JSON.parse(localStorage.getItem(SYNC_BASE_KEY) || 'null'); } catch (e) { return null; } }
+function setSyncBase(obj) { try { localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(obj)); } catch (e) { /* storage full: merge falls back to keeping both sides */ } }
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+/** Merges a cloud copy into this device's data (instead of replacing it). Returns true if the
+ *  merged result still has something the cloud doesn't, i.e. this device needs to push. */
+function applyRemote(remote) {
+  const local = clone(BackupRepo.all());
+  const merged = merge3(getSyncBase(), local, remote);
+  merged.draft = local.draft || null; // an in-progress workout on this phone is never touched by sync
+  BackupRepo.restore(merged, { keepDraft: true });
+  setSyncBase(remote);
+  return !sameData(BackupRepo.all(), remote);
+}
 const AUTO_PUSH_DEBOUNCE_MS = 2500;
 
 let autoSyncEnabled = false;
@@ -61,19 +79,35 @@ function setLastKnownCloudUpdatedAt(v) {
   try { if (v) localStorage.setItem(LAST_SYNC_KEY, v); } catch (e) { /* ignore */ }
 }
 
-/** Pushes the current local data to Firestore, overwriting whatever was there for this user. */
+/** Pushes the local data to Firestore. If another device wrote in the meantime, its changes are
+ *  merged in first (see syncMerge.js), so nothing it added gets overwritten. */
 export async function pushToCloud() {
   const p = plugin();
   if (!p) throw new Error('Cloud sync isn\'t available in this build.');
   const user = await AuthRepo.getCurrentUser();
   if (!user) throw new Error('Sign in first.');
-  const json = JSON.stringify(BackupRepo.all());
+  try {
+    const cur = await p.getDocument({ reference: docPathFor(user.uid) });
+    const data = cur && cur.snapshot && cur.snapshot.data;
+    if (data && data.json && data.updatedAt && data.updatedAt !== getLastKnownCloudUpdatedAt()) {
+      applyRemote(JSON.parse(data.json));
+      if (externalChangeCallback) externalChangeCallback();
+    }
+  } catch (e) {
+    console.error('Pre-push check failed, pushing anyway:', e);
+  }
+  const snapshot = clone(BackupRepo.all());
+  const json = JSON.stringify(snapshot);
+  // nothing changed since the last sync (e.g. the save that followed merging a pull): skip the write,
+  // so two devices never bounce the same data back and forth
+  if (sameData(snapshot, getSyncBase())) return;
   const updatedAt = new Date().toISOString();
   // Set the guard BEFORE awaiting the write - the realtime listener could see this device's own
   // write echo back before this promise resolves, and if the guard isn't set yet, we'd briefly
   // misidentify our own write as an external change.
   setLastKnownCloudUpdatedAt(updatedAt);
   await p.setDocument({ reference: docPathFor(user.uid), data: { json, updatedAt } });
+  setSyncBase(snapshot);
 }
 
 /** Pulls the cloud copy down and replaces everything currently in the app - same destructive shape as a full backup import. */
@@ -87,6 +121,7 @@ export async function pullFromCloud() {
   if (!data || !data.json) throw new Error('No cloud backup found for this account yet - push first from a device that has your data.');
   const parsed = JSON.parse(data.json);
   BackupRepo.restore(parsed);
+  setSyncBase(parsed);
   if (data.updatedAt) setLastKnownCloudUpdatedAt(data.updatedAt);
   return data.updatedAt || null;
 }
@@ -113,8 +148,8 @@ export async function catchUpFromCloud() {
     const result = await p.getDocument({ reference: docPathFor(user.uid) });
     const data = result && result.snapshot && result.snapshot.data;
     if (data && data.json && data.updatedAt && data.updatedAt !== getLastKnownCloudUpdatedAt()) {
-      BackupRepo.restore(JSON.parse(data.json));
       setLastKnownCloudUpdatedAt(data.updatedAt);
+      if (applyRemote(JSON.parse(data.json))) scheduleAutoPush();
       if (externalChangeCallback) externalChangeCallback();
     } else if (data && data.updatedAt) {
       setLastKnownCloudUpdatedAt(data.updatedAt);
@@ -142,8 +177,8 @@ export async function enableAutoSync(onExternalChange) {
       const data = event && event.snapshot && event.snapshot.data;
       if (!data || !data.json || !data.updatedAt) return;
       if (data.updatedAt === getLastKnownCloudUpdatedAt()) return; // this device's own write, echoing back
-      BackupRepo.restore(JSON.parse(data.json));
       setLastKnownCloudUpdatedAt(data.updatedAt);
+      if (applyRemote(JSON.parse(data.json))) scheduleAutoPush();
       if (externalChangeCallback) externalChangeCallback();
     });
   } catch (e) {

@@ -60,11 +60,14 @@ async function isConditionMet(autoTrack) {
  *  surface a toast/notification if it wants to - this function itself stays silent. */
 export async function runAutoTrackChecks() {
   const today = todayStr();
-  const habits = HabitRepo.listHabits().filter(h => h.autoTrack);
+  const habits = HabitRepo.listHabits({ includePrivate: true }).filter(h => h.autoTrack);
   const newlyTicked = [];
   for (const habit of habits) {
     if (HabitRepo.isHabitDoneOnDate(habit.id, today)) continue;
-    const met = await isConditionMet(habit.autoTrack);
+    // one habit's source failing (e.g. Health not available on this phone) must not stop the
+    // others from being checked - before, a throwing 'health' habit skipped 'workout' habits too
+    let met = null;
+    try { met = await isConditionMet(habit.autoTrack); } catch (e) { met = null; }
     if (met === true) {
       HabitRepo.toggleHabitLog(habit.id, today);
       newlyTicked.push(habit.name);

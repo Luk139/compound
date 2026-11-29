@@ -1,8 +1,11 @@
 #!/bin/bash
-# Builds a fresh Compound.ipa for SideStore.
+# Builds Compound and installs it straight onto the iPhone (no SideStore needed).
 # 1. pulls the latest code from GitHub (into this repo folder)
 # 2. copies the web app (www) into the Xcode project at ~/Documents/workout-tracker_3
-# 3. builds and packs Compound.ipa on the Desktop
+# 3. builds it, signed with your Apple ID in Xcode (widgets included)
+# 4. installs it on the iPhone if it's connected by cable (or paired over Wi-Fi in Xcode);
+#    otherwise packs Compound.ipa on the Desktop as before
+# Free Apple ID: the app runs 7 days, then just run this again.
 # Usage (Terminal):  bash ~/Documents/compound-repo/update-iphone.sh
 # Everything runs inside main(), so bash has read the whole script before git pull can change it.
 main() {
@@ -10,23 +13,45 @@ main() {
   REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   APP=~/Documents/workout-tracker_3
 
-  echo "== 1/3 Getting the latest version from GitHub"
+  echo "== 1/4 Getting the latest version from GitHub"
   git -C "$REPO" pull --ff-only
 
-  echo "== 2/3 Copying the app into the Xcode project"
+  echo "== 2/4 Copying the app into the Xcode project"
   rsync -a --delete "$REPO/www/" "$APP/www/"
   cd "$APP"
   npx cap copy ios
 
-  echo "== 3/3 Building (takes a few minutes)"
+  echo "== 3/4 Building (takes a few minutes)"
   cd ios/App
   xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build -allowProvisioningUpdates -quiet
-  rm -rf ~/Desktop/CompoundIPA && mkdir -p ~/Desktop/CompoundIPA/Payload
-  cp -R build/Build/Products/Release-iphoneos/App.app ~/Desktop/CompoundIPA/Payload/
-  cd ~/Desktop/CompoundIPA && zip -qr Compound.ipa Payload && rm -rf Payload
-  echo ""
-  echo "Done: Desktop/CompoundIPA/Compound.ipa"
-  echo "Next: Finder > iPhone > Files > drag it onto SideStore, then SideStore > My Apps > + > Compound.ipa"
-  open ~/Desktop/CompoundIPA
+  APPBUNDLE="$PWD/build/Build/Products/Release-iphoneos/App.app"
+
+  echo "== 4/4 Installing on the iPhone"
+  DEVJSON="$(mktemp)"
+  xcrun devicectl list devices --json-output "$DEVJSON" >/dev/null 2>&1 || true
+  DEVICE="$(python3 -c '
+import json, sys
+try:
+    d = json.load(open(sys.argv[1]))
+except Exception:
+    sys.exit(0)
+for dev in d.get("result", {}).get("devices", []):
+    hw = dev.get("hardwareProperties", {})
+    if hw.get("platform") == "iOS" and dev.get("connectionProperties", {}).get("tunnelState") != "unavailable":
+        print(dev.get("identifier", "")); break
+' "$DEVJSON" 2>/dev/null)"
+  rm -f "$DEVJSON"
+  if [ -n "$DEVICE" ] && xcrun devicectl device install app --device "$DEVICE" "$APPBUNDLE"; then
+    echo ""
+    echo "Done: Compound is installed on the iPhone (widgets included). Valid for 7 days."
+    echo "First time only: iPhone > Settings > General > VPN & Device Management > your Apple ID > Trust."
+  else
+    echo "No iPhone found (plug it in with the cable, unlock it, tap Trust), so packing an .ipa instead."
+    rm -rf ~/Desktop/CompoundIPA && mkdir -p ~/Desktop/CompoundIPA/Payload
+    cp -R "$APPBUNDLE" ~/Desktop/CompoundIPA/Payload/
+    cd ~/Desktop/CompoundIPA && zip -qr Compound.ipa Payload && rm -rf Payload
+    echo "Done: Desktop/CompoundIPA/Compound.ipa. Plug the iPhone in and run this script again to install it."
+    open ~/Desktop/CompoundIPA
+  fi
 }
 main "$@"

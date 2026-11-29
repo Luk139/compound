@@ -18,18 +18,24 @@ export function getExercise(id) {
   return getData().exercises[id];
 }
 
-export function createExercise(name) {
+export function createExercise(name, muscle = null) {
   const data = getData();
   const id = uid();
-  data.exercises[id] = { id, name };
+  data.exercises[id] = muscle ? { id, name, muscle } : { id, name };
   persist();
   return data.exercises[id];
 }
 
-export function renameExercise(id, name) {
+export function renameExercise(id, name, muscle) {
   const data = getData();
-  if (data.exercises[id]) { data.exercises[id].name = name; persist(); }
+  const ex = data.exercises[id];
+  if (!ex) return;
+  ex.name = name;
+  if (muscle !== undefined) { if (muscle) ex.muscle = muscle; else delete ex.muscle; }
+  persist();
 }
+/** Optional muscle group, shared with the website (Plans shows sets per muscle from it). */
+export const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Full body', 'Cardio'];
 
 export function deleteExercise(id) {
   const data = getData();

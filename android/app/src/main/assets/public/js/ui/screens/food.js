@@ -19,6 +19,7 @@ import { requestRender } from '../../state/renderBus.js';
 import * as FoodRepo from '../../data/foodNoteRepository.js';
 import { todayStr } from '../../data/storage.js';
 import * as AI from '../../data/macroAI.js';
+import { mergeFoodNote } from '../../data/syncMerge.js';
 import { push } from '../../state/navigation.js';
 
 function macroChips(n) {
@@ -93,15 +94,20 @@ export function openFoodNoteModal(note) {
     } catch (err) { out.textContent = err.message; }
     est.disabled = false; est.textContent = label;
   };
+  const opened = isEdit ? JSON.parse(JSON.stringify(note)) : null;
   root.querySelector('#saveBtn').onclick = () => {
     const text = root.querySelector('#fnText').value.trim();
     if (!text) { toast('Write something first'); return; }
     const date = root.querySelector('#fnDate').value || todayStr();
     const num = (sel) => { const v = root.querySelector(sel).value; return v === '' ? null : Number(v); };
-    FoodRepo.saveFoodNote({
+    let edited = {
       id: isEdit ? note.id : undefined, date, text,
       calories: num('#fnCal'), protein: num('#fnProtein'), carbs: num('#fnCarbs'), fat: num('#fnFat'),
-    });
+    };
+    // the website added to this note while it was open here: keep both sets of changes
+    const now = isEdit ? FoodRepo.getFoodNote(note.id) : null;
+    if (opened && now && JSON.stringify(now) !== JSON.stringify(opened)) edited = mergeFoodNote(opened, edited, now);
+    FoodRepo.saveFoodNote(edited);
     closeModal(); requestRender();
     toast(isEdit ? 'Note updated' : 'Note added');
   };

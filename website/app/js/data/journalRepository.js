@@ -70,9 +70,43 @@ export function saveJournalEntry(entry) {
   return data.journalEntries[id];
 }
 
+/** Deleting moves the entry to Recently Deleted (journalTrash) for TRASH_DAYS, same as the
+ *  website, so an accidental delete can be undone. */
+export const TRASH_DAYS = 30;
 export function deleteJournalEntry(id) {
   const data = getData();
+  const e = data.journalEntries[id];
+  if (!e) return;
+  if (!data.journalTrash) data.journalTrash = {};
+  data.journalTrash[id] = { ...e, deletedAt: new Date().toISOString() };
   delete data.journalEntries[id];
+  persist();
+}
+export function listJournalTrash() {
+  const data = getData();
+  const t = data.journalTrash || {};
+  const cutoff = Date.now() - TRASH_DAYS * 86400000;
+  let changed = false;
+  Object.keys(t).forEach(id => { if (!t[id].deletedAt || Date.parse(t[id].deletedAt) < cutoff) { delete t[id]; changed = true; } });
+  if (changed) persist();
+  return Object.values(t).sort((a, b) => (b.deletedAt || '').localeCompare(a.deletedAt || ''));
+}
+export function restoreJournalEntry(id) {
+  const data = getData();
+  const e = (data.journalTrash || {})[id];
+  if (!e) return;
+  const { deletedAt, ...entry } = e;
+  data.journalEntries[id] = entry;
+  delete data.journalTrash[id];
+  persist();
+}
+export function deleteJournalEntryForever(id) {
+  const data = getData();
+  if (data.journalTrash) delete data.journalTrash[id];
+  persist();
+}
+export function emptyJournalTrash() {
+  getData().journalTrash = {};
   persist();
 }
 

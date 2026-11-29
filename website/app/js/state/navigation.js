@@ -48,3 +48,27 @@ export function popToRoot() {
   nav.stack = [];
   requestRender();
 }
+
+/* ---------------- going back (iPhone back button + swipe) ----------------
+ * The five bottom tabs are top level. Sections opened from Home (Habits, Programs,
+ * Food...) are tabs too, but they sit "on top of" the screen you came from, so on
+ * iPhone they get a back button and swipe-back that returns to that screen. */
+export const BOTTOM_TABS = ['today', 'home', 'workouts', 'runs', 'calendar'];
+
+export function canGoBack() {
+  return nav.stack.length > 0 || (!BOTTOM_TABS.includes(nav.tab) && tabHistory.length > 1);
+}
+
+/** One step back: the previous pushed screen, or the screen a section was opened from. */
+export function goBack() {
+  if (nav.stack.length > 0) { pop(); return true; }
+  if (!BOTTOM_TABS.includes(nav.tab) && tabHistory.length > 1) {
+    tabHistory.pop();
+    nav.tab = tabHistory[tabHistory.length - 1];
+    nav.stack = [];
+    nav.dir = 'back';
+    requestRender();
+    return true;
+  }
+  return false;
+}

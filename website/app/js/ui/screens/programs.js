@@ -10,7 +10,9 @@
  */
 
 import { $app } from '../dom.js';
-import { icon, esc, delBtn, toast, openModal, closeModal, confirmModal, setTopbar, emptyState } from '../helpers.js';
+import { icon, esc, delBtn, toast, openModal, closeModal, confirmModal, setTopbar, emptyState, largeTitle } from '../helpers.js';
+import { habitCircle } from './habits.js';
+import { resolveItem } from '../../data/todaysWorkout.js';
 import { push, pop, popToRoot } from '../../state/navigation.js';
 import { requestRender } from '../../state/renderBus.js';
 import * as ProgramRepo from '../../data/programRepository.js';
@@ -100,75 +102,69 @@ export function renderProgramDetail(id) {
   const weeks = program.weeks;
   const state = ProgramRepo.getProgramState(program);
   const isPinned = PinRepo.getPinnedProgramId() === program.id;
-  const STATUS = {
-    done: { color: 'green', chip: '<span class="chip c-green" style="margin-left:6px;vertical-align:middle;">✓ Done</span>' },
-    skipped: { color: 'text-faint', chip: '<span class="chip c-muted" style="margin-left:6px;vertical-align:middle;">Skipped</span>' },
-    current: { color: 'habit', chip: '<span class="chip c-habit" style="margin-left:6px;vertical-align:middle;">Current</span>' },
-    upcoming: { color: 'habit', chip: '' },
-  };
+  const cur = state.currentIndex >= 0 ? state.weeks[state.currentIndex] : null;
+
+  // 8-segment bar: done/skipped weeks full, the current one partly filled
+  const segs = state.weeks.map(ws => {
+    if (ws.status === 'done') return '<i class="full"></i>';
+    if (ws.status === 'skipped') return '<i class="skip"></i>';
+    if (ws.status === 'current') {
+      const f = ws.daily ? ws.daysDone / ws.daysTotal : (ws.totalCount ? ws.doneCount / ws.totalCount : 0);
+      return `<i style="--f:${Math.round(f * 100)}%" class="part"></i>`;
+    }
+    return '<i></i>';
+  }).join('');
+  const heroLabel = state.finished ? 'Finished' : weeks.length ? `Week ${state.currentIndex + 1} of ${weeks.length}` : 'No weeks yet';
+  const heroSub = cur ? (cur.daily ? `${cur.daysDone} of ${cur.daysTotal} days this week` : `${cur.doneCount} of ${cur.totalCount} sessions this week`) : `${state.finishedCount} of ${weeks.length} weeks done`;
+
+  let curHtml = '';
+  if (cur) {
+    const nxt = ProgramRepo.nextItem(cur);
+    let marked = false;
+    const rows = cur.items.map((it, i) => {
+      const r = resolveItem(it);
+      if (!r) return '';
+      const done = !!cur.doneFlags[i];
+      const isNext = !done && !marked && nxt && nxt.id === it.id && nxt.type === it.type;
+      if (isNext) marked = true;
+      return `<div class="g-row${r.type === 'workout' ? ' tap' : ''}" ${r.type === 'workout' ? `data-workout="${r.data.id}"` : ''} style="--wk:var(--habit)">${habitCircle(done ? 'done' : 'due')}<span class="g-grow${done ? ' dim' : ''}">${esc(r.data.name)}</span>${isNext ? '<span class="g-val accent">Up next</span>' : done ? '<span class="g-val">Done</span>' : ''}</div>`;
+    }).join('');
+    curHtml = `
+      <div class="g-label">${esc(cur.week.label)} · Current</div>
+      <div class="g-card">${rows || '<div class="g-row"><span class="g-grow dim">This week has no plan yet.</span></div>'}
+        ${cur.plan ? `<button type="button" class="g-action" data-viewplan="${cur.plan.id}">Open Plan</button>` : ''}
+        <button type="button" class="g-action" data-skipweek="${cur.week.id}">Skip ${esc(cur.week.label)}</button>
+      </div>
+      ${cur.week.note ? `<div class="g-foot">${esc(cur.week.note)}</div>` : ''}`;
+  }
 
   const weekRows = weeks.map((w, i) => {
     const ws = state.weeks[i];
-    const st = STATUS[ws.status];
-    const plan = ws.plan;
-    const isCurrent = ws.status === 'current';
-    const showBar = ws.totalCount && ws.status !== 'skipped';
-    const barPct = ws.daily ? Math.round((ws.daysDone / ws.daysTotal) * 100) : (ws.totalCount ? Math.round((ws.doneCount / ws.totalCount) * 100) : 0);
-    const miniProgress = showBar ? `
-      <div class="progress-bar" style="margin-top:10px;"><div class="progress-bar-fill" style="width:${barPct}%;"></div></div>
-      <div class="card-sub" style="margin-top:4px;">${ws.daily ? `${ws.daysDone} / ${ws.daysTotal} days done` : `${ws.doneCount} / ${ws.totalCount} done`}</div>
-    ` : '';
-    return `
-    <div class="card" style="border-left:3px solid var(--${st.color});${isCurrent ? 'outline:1.5px solid var(--habit);outline-offset:-1px;' : ''}${ws.status === 'skipped' ? 'opacity:.6;' : ''}">
-      <div class="card-row">
-        <div>
-          <div class="card-title">${esc(w.label)}${st.chip}</div>
-          <div class="card-sub">${plan ? esc(plan.name) : 'No plan set'}</div>
-        </div>
-      </div>
-      ${miniProgress}
-      ${w.note ? `<p style="margin-top:8px;color:var(--text-dim);font-size:13px;line-height:1.4;">${esc(w.note)}</p>` : ''}
-      <div class="btn-row">
-        ${plan ? `<button class="btn primary small" data-viewplan="${plan.id}">${icon('play')} Open Plan</button>` : ''}
-        ${isCurrent ? `<button class="btn ghost small" data-skipweek="${w.id}">Skip</button>` : ''}
-        ${ws.status === 'skipped' ? `<button class="btn ghost small" data-unskipweek="${w.id}">Undo skip</button>` : ''}
-        <button class="btn ghost small" data-editweek="${w.id}">${icon('edit')} Edit</button>
-        <button class="btn ghost small" data-wkup="${w.id}" ${i === 0 ? 'disabled style="opacity:.3;"' : ''} aria-label="Move up">${icon('up')}</button>
-        <button class="btn ghost small" data-wkdown="${w.id}" ${i === weeks.length - 1 ? 'disabled style="opacity:.3;"' : ''} aria-label="Move down">${icon('down')}</button>
-        ${delBtn('Remove week', `data-removeweek="${w.id}" style="margin-left:auto;"`, { iconOnly: true })}
-      </div>
-    </div>
-  `;
+    const mark = ws.status === 'done' ? `<span class="pg-num done">✓</span>` : ws.status === 'skipped' ? `<span class="pg-num skip">${i + 1}</span>` : `<span class="pg-num${ws.status === 'current' ? ' cur' : ''}">${i + 1}</span>`;
+    const sub = [ws.plan ? ws.plan.name : 'No plan', ws.status === 'skipped' ? 'skipped' : ws.totalCount ? `${ws.totalCount} sessions` : ''].filter(Boolean).join(' · ');
+    return `<div class="g-row tap pg-week${ws.status === 'skipped' ? ' dim' : ''}" data-week="${w.id}">${mark}<span class="g-grow">${esc(w.label)}${w.note ? ` <span class="pg-note">${esc(w.note)}</span>` : ''}<small class="g-sub">${esc(sub)}</small></span><span class="g-chev">›</span></div>`;
   }).join('');
 
-  let progressHtml = '';
-  if (weeks.length) {
-    const pct = Math.round((state.finishedCount / weeks.length) * 100);
-    const label = state.finished ? 'Finished' : `Week ${state.currentIndex + 1} of ${weeks.length}`;
-    progressHtml = `
-      <div class="progress-bar" style="margin-bottom:6px;"><div class="progress-bar-fill" style="width:${pct}%;"></div></div>
-      <p class="card-sub" style="margin-bottom:14px;">${label} - ${state.finishedCount} / ${weeks.length} weeks done</p>
-    `;
-  }
-
   $app.innerHTML = `
-    ${program.goal ? `<div class="card" style="margin-bottom:14px;"><div class="card-sub" style="text-transform:uppercase;letter-spacing:.04em;font-size:11px;">Goal</div><div style="margin-top:4px;">${esc(program.goal)}</div></div>` : ''}
-    ${progressHtml}
-    <div class="btn-row" style="margin-bottom:14px;">
-      <button class="btn secondary small" id="editProgramBtn">${icon('edit')} Edit</button>
-      <button class="btn ghost small" id="addWeekBtn">${icon('plus')} Add week</button>
-      <button class="btn ${isPinned ? 'primary' : 'ghost'} small" id="pinProgramBtn">${isPinned ? '★ Current program' : '☆ Set as current'}</button>
-      ${weeks.length ? `<button class="btn ghost small" id="restartProgramBtn">Restart</button>` : ''}
-      ${delBtn('Delete', 'id="deleteProgramBtn" style="margin-left:auto;"')}
+    ${largeTitle(program.name)}
+    <div class="g-card pg-hero"><div class="pg-bar">${segs}</div><div class="pg-txt"><b>${heroLabel}</b><span>${heroSub}</span></div></div>
+    ${program.goal ? `<p class="pg-goal">${esc(program.goal)}</p>` : ''}
+    ${curHtml}
+    <div class="g-label">All weeks<span class="g-label-right"><button type="button" class="g-link" id="addWeekBtn">Add Week</button></span></div>
+    ${weeks.length ? `<div class="g-card">${weekRows}</div><div class="g-foot">Tap a week to open its plan, edit, move or remove it.</div>` : emptyState('No weeks yet', 'Add a week, link it to one of your plans, and note what changes that week (e.g. "Deload: 60% volume").')}
+    <div class="g-card g-actions" style="margin-top:28px">
+      <button type="button" class="g-action" id="pinProgramBtn">${isPinned ? '✓ Current Program' : 'Set as Current Program'}</button>
+      <button type="button" class="g-action" id="editProgramBtn">Edit Name and Goal</button>
+      ${weeks.length ? `<button type="button" class="g-action" id="restartProgramBtn">Restart Program</button>` : ''}
     </div>
-    ${weeks.length ? weekRows : emptyState('No weeks yet', 'Add a week, link it to one of your plans, and note what changes that week (e.g. "Deload: 60% volume").')}
+    <div class="g-card g-actions" style="margin-top:28px"><button type="button" class="g-action danger" id="deleteProgramBtn">Delete Program</button></div>
   `;
 
   document.getElementById('editProgramBtn').onclick = () => editProgramModal(program);
   document.getElementById('addWeekBtn').onclick = () => openWeekFormModal(program, null);
   document.getElementById('pinProgramBtn').onclick = () => {
     if (isPinned) { PinRepo.clearPin(); toast('No longer your current program'); }
-    else { PinRepo.pinProgram(program.id); toast(`"${program.name}" set as your current program - Today's Workout will follow it`); }
+    else { PinRepo.pinProgram(program.id); toast(`"${program.name}" is now your current program`); }
     requestRender();
   };
   document.getElementById('deleteProgramBtn').onclick = async () => {
@@ -184,18 +180,42 @@ export function renderProgramDetail(id) {
     const ok = await confirmModal('Skip week', 'Skip the rest of this week and move on to the next one?', 'Skip week', true);
     if (ok) { ProgramRepo.skipWeek(program.id, b.dataset.skipweek); requestRender(); }
   }));
-  $app.querySelectorAll('[data-unskipweek]').forEach(b => b.addEventListener('click', () => { ProgramRepo.unskipWeek(program.id, b.dataset.unskipweek); requestRender(); }));
   $app.querySelectorAll('[data-viewplan]').forEach(b => b.addEventListener('click', () => push({ type: 'planDetail', id: b.dataset.viewplan })));
-  $app.querySelectorAll('[data-editweek]').forEach(b => b.addEventListener('click', () => {
-    const w = program.weeks.find(x => x.id === b.dataset.editweek);
-    openWeekFormModal(program, w);
-  }));
-  $app.querySelectorAll('[data-wkup]').forEach(b => b.addEventListener('click', () => { ProgramRepo.moveWeek(program.id, b.dataset.wkup, -1); requestRender(); }));
-  $app.querySelectorAll('[data-wkdown]').forEach(b => b.addEventListener('click', () => { ProgramRepo.moveWeek(program.id, b.dataset.wkdown, 1); requestRender(); }));
-  $app.querySelectorAll('[data-removeweek]').forEach(b => b.addEventListener('click', async () => {
+  $app.querySelectorAll('[data-workout]').forEach(b => b.addEventListener('click', () => push({ type: 'workoutDetail', id: b.dataset.workout })));
+  $app.querySelectorAll('[data-week]').forEach(b => b.addEventListener('click', () => openWeekActions(program, b.dataset.week, state)));
+}
+
+/** Tapping a week: one sheet with everything you can do with it. */
+function openWeekActions(program, weekId, state) {
+  const i = program.weeks.findIndex(w => w.id === weekId);
+  const w = program.weeks[i];
+  const ws = state.weeks[i];
+  const root = openModal(`
+    <div class="sheet-head"><span></span><h2>${esc(w.label)}</h2><button type="button" class="sheet-btn strong" id="waClose">Done</button></div>
+    ${w.note ? `<div class="g-foot" style="margin:-6px 4px 12px">${esc(w.note)}</div>` : ''}
+    <div class="g-card in-sheet g-actions">
+      ${ws.plan ? `<button type="button" class="g-action" id="waOpen">Open Plan</button>` : ''}
+      <button type="button" class="g-action" id="waEdit">Edit Week</button>
+      ${ws.status === 'current' ? `<button type="button" class="g-action" id="waSkip">Skip This Week</button>` : ''}
+      ${ws.status === 'skipped' ? `<button type="button" class="g-action" id="waUnskip">Undo Skip</button>` : ''}
+      ${i > 0 ? `<button type="button" class="g-action" id="waUp">Move Up</button>` : ''}
+      ${i < program.weeks.length - 1 ? `<button type="button" class="g-action" id="waDown">Move Down</button>` : ''}
+    </div>
+    <div class="g-card in-sheet g-actions" style="margin-top:16px"><button type="button" class="g-action danger" id="waRemove">Remove Week</button></div>
+  `);
+  const on = (id, fn) => { const el = root.querySelector('#' + id); if (el) el.onclick = fn; };
+  on('waClose', closeModal);
+  on('waOpen', () => { closeModal(); push({ type: 'planDetail', id: ws.plan.id }); });
+  on('waEdit', () => { closeModal(); openWeekFormModal(program, w); });
+  on('waSkip', () => { ProgramRepo.skipWeek(program.id, w.id); closeModal(); requestRender(); });
+  on('waUnskip', () => { ProgramRepo.unskipWeek(program.id, w.id); closeModal(); requestRender(); });
+  on('waUp', () => { ProgramRepo.moveWeek(program.id, w.id, -1); closeModal(); requestRender(); });
+  on('waDown', () => { ProgramRepo.moveWeek(program.id, w.id, 1); closeModal(); requestRender(); });
+  on('waRemove', async () => {
+    closeModal();
     const ok = await confirmModal('Remove week', 'Remove this week from the program? The linked plan itself will not be deleted.', 'Remove');
-    if (ok) { ProgramRepo.removeWeek(program.id, b.dataset.removeweek); requestRender(); }
-  }));
+    if (ok) { ProgramRepo.removeWeek(program.id, w.id); requestRender(); }
+  });
 }
 
 export function openWeekFormModal(program, week) {

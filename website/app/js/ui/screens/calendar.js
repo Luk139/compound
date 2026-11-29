@@ -16,7 +16,7 @@ import { requestRender } from '../../state/renderBus.js';
 import * as SessionRepo from '../../data/sessionRepository.js';
 import * as RunRepo from '../../data/runRepository.js';
 import * as HabitRepo from '../../data/habitRepository.js';
-import { openLogForDateModal, weekColorVarFor } from './habits.js';
+import { openLogForDateModal, weekColorVarFor, habitCircle } from './habits.js';
 import { todayStr } from '../../data/storage.js';
 
 const DOW = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
@@ -29,7 +29,7 @@ let selectedDate = null; // the day whose entries show below the grid (defaults 
 
 export function renderCalendarRoot() {
   const y = calMonth.getFullYear(), m = calMonth.getMonth();
-  setTopbar({ title: document.documentElement.classList.contains('ios') ? `${MONTH_NAMES[m]} ${y}` : 'Calendar' });
+  setTopbar({ title: 'Calendar' });
   const first = new Date(y, m, 1);
   const startOffset = (first.getDay() + 6) % 7; // Monday-first
   const daysInMonth = new Date(y, m + 1, 0).getDate();
@@ -48,8 +48,8 @@ export function renderCalendarRoot() {
     if (isToday) classes.push('today');
     if (ds === selectedDate) classes.push('selected');
     if (total || hasHabit) classes.push('has-session');
-    const dots = [...sessions.map(s => colorChipClass(s.color)), ...runs.map(() => 'c-green'), ...(hasHabit ? ['c-habit'] : [])]
-      .slice(0, 3).map(c => `<span class="cal-dot ${c}"></span>`).join('');
+    const dots = [...sessions.map(s => `<span class="cal-dot ${colorChipClass(s.color)}"></span>`), ...runs.map(() => '<span class="cal-dot c-green"></span>'), ...(hasHabit ? [`<span class="cal-dot" style="background:${weekColorVarFor(ds)}"></span>`] : [])]
+      .slice(0, 3).join('');
     // the 1st of the month is placed directly into its correct weekday column via
     // grid-column-start, instead of padding earlier columns with empty placeholder cells -
     // mixing zero-content, border-less cells into the same row as the aspect-ratio-sized day
@@ -64,9 +64,12 @@ export function renderCalendarRoot() {
       <h2>${MONTH_NAMES[m]} ${y}</h2>
       <button class="icon-btn ghost" id="nextMonth">${icon('back', 'flip')}</button>
     </div>
-    <div class="cal-grid">
-      ${DOW.map(d => `<div class="cal-dow">${d}</div>`).join('')}
-      ${cells}
+    <div class="g-card cal-card">
+      <div class="cal-grid">
+        ${DOW.map(d => `<div class="cal-dow">${d}</div>`).join('')}
+        ${cells}
+      </div>
+      <div class="cal-legend"><span><i class="c-multi"></i>Workouts &amp; runs</span><span><i style="background:${weekColorVarFor(todayS)}"></i>Habits</span></div>
     </div>
     <div id="dayPanel">${dayPanelHtml(selectedDate)}</div>
   `;
@@ -95,49 +98,27 @@ function dayPanelHtml(date) {
   const isFuture = date > todayStr();
   const wk = weekColorVarFor(date);
 
+  const tile = (color, path) => `<span class="td-tile sm" style="background:${color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span>`;
   const sessionRows = sessions.map(s => {
     const sets = s.entries.reduce((n, e) => n + e.sets.length, 0);
-    const lines = s.entries.filter(e => e.sets.length).map(e => `
-      <div class="day-ex"><span>${esc(e.exerciseName)}</span><span class="day-ex-sets">${e.sets.map(formatSet).join(', ')}</span></div>`).join('');
-    return `
-    <div class="card card-tap" data-s="${s.id}">
-      <div class="card-row">
-        <div>
-          <div class="card-title">${esc(s.workoutName)}</div>
-          <div class="card-sub">${s.entries.length} exercise${s.entries.length === 1 ? '' : 's'} · ${sets} set${sets === 1 ? '' : 's'}${s.rpe != null ? ` · RPE ${s.rpe}` : ''}</div>
-        </div>
-        <span class="swatch ${colorChipClass(s.color)}" title="${s.color}"></span>
-      </div>
-      ${lines ? `<div class="day-ex-list">${lines}</div>` : ''}
-    </div>`;
+    const lines = s.entries.filter(e => e.sets.length).map(e => `<div class="day-ex"><span>${esc(e.exerciseName)}</span><span class="day-ex-sets">${e.sets.map(formatSet).join(', ')}</span></div>`).join('');
+    return `<div class="g-row tap cal-entry" data-s="${s.id}">${tile(`var(--${s.color || 'rust'})`, '<path d="M2.5 12h2M19.5 12h2M6 12h12M6 8v8M18 8v8"/>')}<span class="g-grow">${esc(s.workoutName)}<small class="g-sub">${s.entries.length} exercise${s.entries.length === 1 ? '' : 's'} · ${sets} set${sets === 1 ? '' : 's'}${s.rpe != null ? ` · RPE ${s.rpe}` : ''}</small>${lines ? `<div class="day-ex-list">${lines}</div>` : ''}</span><span class="g-chev">›</span></div>`;
   }).join('');
-  const runRows = runs.map(r => `
-    <div class="card card-tap" data-r="${r.id}">
-      <div class="card-row">
-        <div>
-          <div class="card-title">${esc(r.distance)}&nbsp;km${r.pace ? ` &middot; ${esc(r.pace)}/km` : ''}</div>
-          <div class="card-sub">${[r.structure, r.notes].filter(Boolean).map(esc).join(' · ') || 'Run'}</div>
-        </div>
-        <span class="chip c-green">Run</span>
-      </div>
-    </div>`).join('');
+  const runRows = runs.map(r => `<div class="g-row tap cal-entry" data-r="${r.id}">${tile('var(--green)', '<path d="M2 13h3l2-6 3 11 2.5-9 2 4H22"/>')}<span class="g-grow">${esc(r.distance)} km${r.pace ? ` · ${esc(r.pace)} /km` : ''}<small class="g-sub">${[r.structure, r.notes].filter(Boolean).map(esc).join(' · ') || 'Run'}</small></span><span class="g-chev">›</span></div>`).join('');
 
   const habitRows = habits.map(h => {
     const done = HabitRepo.isHabitDoneOnDate(h.id, date);
-    const due = !h.intervalDays || HabitRepo.habitDueStatus(h.id, date).dueToday || done;
-    return `
-    <div class="card habit-day-row${isFuture ? '' : ' card-tap'}" data-h="${h.id}" style="${due ? '' : 'opacity:.5;'}">
-      <span class="habit-today-check" style="width:22px;height:22px;border-radius:3px;border:1.5px solid ${done || due ? wk : 'var(--border)'};flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#141414;${done ? `background:${wk};` : ''}">${done ? icon('check') : ''}</span>
-      <span style="flex:1;">${esc(h.name)}${!due ? ' <span class="card-sub" style="display:inline;">· not due</span>' : ''}</span>
-    </div>`;
+    const rest = !done && HabitRepo.isRestDay(h, date);
+    const due = HabitRepo.habitDueStatus(h.id, date).dueToday || done;
+    return `<div class="g-row${isFuture ? '' : ' tap'}" data-h="${h.id}">${habitCircle(rest ? 'rest' : isFuture ? 'fut' : done ? 'done' : due ? 'due' : 'nd')}<span class="g-grow${due ? '' : ' dim'}">${esc(h.name)}</span>${rest ? '<span class="g-val">rest day</span>' : !due ? '<span class="g-val">not due</span>' : ''}</div>`;
   }).join('');
-
-  const doneHabits = habits.filter(h => HabitRepo.isHabitDoneOnDate(h.id, date)).length;
+  const dueHabits = habits.filter(h => HabitRepo.habitDueStatus(h.id, date).dueToday || HabitRepo.isHabitDoneOnDate(h.id, date));
+  const doneHabits = dueHabits.filter(h => HabitRepo.isHabitDoneOnDate(h.id, date)).length;
   const nothing = !sessions.length && !runs.length;
   return `
     <div class="section-label" style="margin-top:28px;">${formatDateLong(date)}${date === todayStr() ? ' · Today' : ''}</div>
-    ${nothing ? `<div class="card"><div class="card-sub" style="margin:0;">${isFuture ? 'Nothing planned to show yet' : 'No workout or run logged'}</div></div>` : sessionRows + runRows}
-    ${habits.length ? `<div class="section-label">Habits · ${doneHabits} of ${habits.length}</div>${habitRows}` : ''}
+    <div class="g-card">${nothing ? `<div class="g-row"><span class="g-grow dim">${isFuture ? 'Nothing planned to show yet' : 'No workout or run logged'}</span></div>` : sessionRows + runRows}</div>
+    ${habits.length ? `<div class="section-label">Habits · ${doneHabits} of ${dueHabits.length}</div><div class="g-card" style="--wk:${wk}">${habitRows}</div>` : ''}
   `;
 }
 

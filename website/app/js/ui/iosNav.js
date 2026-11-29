@@ -12,7 +12,7 @@
  * ------------------------------------------------------------------
  */
 
-import { nav, pop } from '../state/navigation.js';
+import { nav, canGoBack, goBack, BOTTOM_TABS } from '../state/navigation.js';
 
 const isIOS = () => document.documentElement.classList.contains('ios');
 const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)'; // close to UIKit's navigation curve
@@ -39,10 +39,16 @@ export function withIosNav(render) {
     if (!isIOS()) return;
     const now = { tab: nav.tab, depth: nav.stack.length };
     let kind = null;
-    if (now.tab !== last.tab) kind = 'tab';
+    if (now.tab !== last.tab) {
+      // opening a section from Home slides in like a pushed screen, going back slides it out
+      if (nav.dir === 'back') kind = 'pop';
+      else if (BOTTOM_TABS.includes(last.tab) && !BOTTOM_TABS.includes(now.tab)) kind = 'push';
+      else kind = 'tab';
+    }
     else if (now.depth > last.depth) kind = 'push';
     else if (now.depth < last.depth) kind = 'pop';
     last = now;
+    nav.dir = null;
     if (kind && !skipNextAnimation) {
       if (kind !== 'tab') document.getElementById('app').scrollTop = 0;
       animate(kind);
@@ -59,7 +65,7 @@ function installSwipeBack() {
   const app = () => document.getElementById('app');
 
   document.addEventListener('touchstart', (e) => {
-    if (!isIOS() || nav.stack.length === 0) return;
+    if (!isIOS() || !canGoBack()) return;
     const modal = document.getElementById('modalRoot');
     if (modal && !modal.hidden) return;
     const t = e.touches[0];
@@ -95,7 +101,7 @@ function installSwipeBack() {
       setTimeout(() => {
         el.style.transition = 'none'; el.style.transform = ''; el.style.boxShadow = '';
         skipNextAnimation = true;
-        pop();
+        goBack();
         el.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 160 });
       }, 200);
     } else {
@@ -109,3 +115,12 @@ function installSwipeBack() {
 }
 
 installSwipeBack();
+
+/** Large titles: the small bar title appears once the big one has scrolled away. */
+document.addEventListener('scroll', (e) => {
+  const app = document.getElementById('app');
+  const title = document.getElementById('topbarTitle');
+  if (e.target !== app || !title || !title.dataset.large) return;
+  const want = app.scrollTop > 38 ? title.dataset.large : '';
+  if (title.textContent !== want) title.textContent = want;
+}, true);

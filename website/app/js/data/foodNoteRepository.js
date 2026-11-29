@@ -10,6 +10,7 @@
  */
 
 import { uid, persist, getData } from './storage.js';
+import { normalizeFoodNotes } from './syncMerge.js';
 
 export function listFoodNotes() {
   return Object.values(getData().foodNotes).sort((a, b) => b.date.localeCompare(a.date));
@@ -27,8 +28,11 @@ export function saveFoodNote(note) {
   const data = getData();
   const id = note.id || uid();
   data.foodNotes[id] = { id, date: note.date, text: note.text, calories: note.calories ?? null, protein: note.protein ?? null, carbs: note.carbs ?? null, fat: note.fat ?? null };
+  // one note per day: if that day already had a note (e.g. the date was changed, or the website
+  // added one meanwhile), the two are combined
+  normalizeFoodNotes(data);
   persist();
-  return data.foodNotes[id];
+  return data.foodNotes[id] || foodNotesByDate(note.date)[0];
 }
 
 export function deleteFoodNote(id) {

@@ -4,9 +4,8 @@
  * A Google-Keep-style daily food log: the text is what matters, one
  * plain note per entry. Calories/protein/carbs/fat are optional
  * fields on the same note - nothing is required beyond the text.
- * The planned Gemini-powered macro-guess feature (Google sign-in
- * gated) is a separate, later addition - this screen only handles
- * manual entry.
+ * Optional AI macro estimate (Gemini / GPT / Ollama, set up in
+ * Settings, see data/macroAI.js) fills the four fields from the text.
  *
  * Reached only via the Home screen's grid (not a bottom tab), so
  * this always has a back arrow back to Home.
@@ -19,6 +18,9 @@ import { pop } from '../../state/navigation.js';
 import { requestRender } from '../../state/renderBus.js';
 import * as FoodRepo from '../../data/foodNoteRepository.js';
 import { todayStr } from '../../data/storage.js';
+import * as AI from '../../data/macroAI.js';
+import { mergeFoodNote } from '../../data/syncMerge.js';
+import { push } from '../../state/navigation.js';
 
 function macroChips(n) {
   const parts = [];
@@ -53,18 +55,22 @@ export function renderFoodRoot() {
 
 export function openFoodNoteModal(note) {
   const isEdit = !!note;
+  const mode = AI.getFoodMode(); // 'text' | 'manual' | 'ai', chosen in Settings › Food
   const root = openModal(`
     <h2>${isEdit ? 'Edit Note' : 'New Food Note'}</h2>
     <div class="field"><label>Date</label><input type="date" id="fnDate" value="${isEdit ? note.date : todayStr()}" /></div>
     <div class="field"><label>What did you eat?</label><textarea id="fnText" rows="8" placeholder="e.g. eggs and toast for breakfast, chicken and rice for lunch...">${isEdit ? esc(note.text) : ''}</textarea></div>
-    <div class="field"><label>Macros (optional)</label>
+    ${mode === 'ai' ? `<div class="ai-est">${AI.aiReady()
+      ? `<button type="button" class="btn ghost small" id="aiEstBtn">✦ Estimate with ${esc(AI.aiLabel())}</button><span class="hf-hint" id="aiEstOut"></span>`
+      : `<span class="hf-hint">AI estimates aren't set up on this phone yet. <a id="aiSetup">Set up</a></span>`}</div>` : ''}
+    <div class="field" ${mode === 'text' ? 'hidden' : ''}><label>Macros (optional)</label>
       <div style="display:flex;gap:8px;">
-        <input type="number" inputmode="numeric" id="fnCal" placeholder="kcal" value="${isEdit && note.calories != null ? note.calories : ''}" style="flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);" />
-        <input type="number" inputmode="numeric" id="fnProtein" placeholder="protein g" value="${isEdit && note.protein != null ? note.protein : ''}" style="flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);" />
+        <label class="mac-in"><span>kcal</span><input type="number" inputmode="numeric" id="fnCal" placeholder="kcal" value="${isEdit && note.calories != null ? note.calories : ''}" style="width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);" /></label>
+        <label class="mac-in"><span>protein g</span><input type="number" inputmode="numeric" id="fnProtein" placeholder="protein g" value="${isEdit && note.protein != null ? note.protein : ''}" style="width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);" /></label>
       </div>
       <div style="display:flex;gap:8px;margin-top:8px;">
-        <input type="number" inputmode="numeric" id="fnCarbs" placeholder="carbs g" value="${isEdit && note.carbs != null ? note.carbs : ''}" style="flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);" />
-        <input type="number" inputmode="numeric" id="fnFat" placeholder="fat g" value="${isEdit && note.fat != null ? note.fat : ''}" style="flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);" />
+        <label class="mac-in"><span>carbs g</span><input type="number" inputmode="numeric" id="fnCarbs" placeholder="carbs g" value="${isEdit && note.carbs != null ? note.carbs : ''}" style="width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);" /></label>
+        <label class="mac-in"><span>fat g</span><input type="number" inputmode="numeric" id="fnFat" placeholder="fat g" value="${isEdit && note.fat != null ? note.fat : ''}" style="width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);" /></label>
       </div>
     </div>
     <div class="modal-actions">
@@ -74,15 +80,34 @@ export function openFoodNoteModal(note) {
     ${isEdit ? `${delBtn('Delete', 'id="delBtn" style="margin-top:14px;"', { block: true })}` : ''}
   `);
   root.querySelector('#cancelBtn').onclick = closeModal;
+  const setup = root.querySelector('#aiSetup');
+  if (setup) setup.onclick = () => { closeModal(); push({ type: 'settings' }); };
+  const est = root.querySelector('#aiEstBtn');
+  if (est) est.onclick = async () => {
+    const out = root.querySelector('#aiEstOut');
+    const label = est.textContent;
+    est.disabled = true; est.textContent = 'Estimating…'; out.textContent = '';
+    try {
+      const r = await AI.estimateMacros(root.querySelector('#fnText').value);
+      [['#fnCal', r.calories], ['#fnProtein', r.protein], ['#fnCarbs', r.carbs], ['#fnFat', r.fat]].forEach(([sel, v]) => { if (v != null) root.querySelector(sel).value = v; });
+      out.textContent = `Estimate${r.note ? ': ' + r.note : ''}. Check and adjust before saving.`;
+    } catch (err) { out.textContent = err.message; }
+    est.disabled = false; est.textContent = label;
+  };
+  const opened = isEdit ? JSON.parse(JSON.stringify(note)) : null;
   root.querySelector('#saveBtn').onclick = () => {
     const text = root.querySelector('#fnText').value.trim();
     if (!text) { toast('Write something first'); return; }
     const date = root.querySelector('#fnDate').value || todayStr();
     const num = (sel) => { const v = root.querySelector(sel).value; return v === '' ? null : Number(v); };
-    FoodRepo.saveFoodNote({
+    let edited = {
       id: isEdit ? note.id : undefined, date, text,
       calories: num('#fnCal'), protein: num('#fnProtein'), carbs: num('#fnCarbs'), fat: num('#fnFat'),
-    });
+    };
+    // the website added to this note while it was open here: keep both sets of changes
+    const now = isEdit ? FoodRepo.getFoodNote(note.id) : null;
+    if (opened && now && JSON.stringify(now) !== JSON.stringify(opened)) edited = mergeFoodNote(opened, edited, now);
+    FoodRepo.saveFoodNote(edited);
     closeModal(); requestRender();
     toast(isEdit ? 'Note updated' : 'Note added');
   };

@@ -45,7 +45,9 @@ export function renderJournalRoot() {
   const entries = JournalRepo.listJournalEntries();
   const noteCount = JournalRepo.listJournalNotes().length;
 
-  const notesLink = `<button class="btn ghost small block" id="viewNotesBtn" style="margin-bottom:16px;">${icon('layers')} Linked notes${noteCount ? ` (${noteCount})` : ''}</button>`;
+  const trashCount = JournalRepo.listJournalTrash().length;
+  const notesLink = `<button class="btn ghost small block" id="viewNotesBtn" style="margin-bottom:8px;">${icon('layers')} Linked notes${noteCount ? ` (${noteCount})` : ''}</button>
+    <button class="btn ghost small block" id="viewTrashBtn" style="margin-bottom:16px;">${icon('trash')} Recently Deleted${trashCount ? ` (${trashCount})` : ''}</button>`;
 
   if (!entries.length) {
     $app.innerHTML = notesLink + emptyState('No journal entries yet', 'Write about your day.');
@@ -56,24 +58,50 @@ export function renderJournalRoot() {
     <div class="card card-tap" data-open="${e.id}" style="margin-bottom:8px;">
       <div class="card-row" style="align-items:flex-start;">
         <div class="card-sub">${formatDateLong(e.date)}</div>
-        ${delBtn('Delete', `data-del="${e.id}"`)}
       </div>
       <div style="margin-top:4px;white-space:pre-wrap;">${renderTextWithLinks(e.text)}</div>
     </div>`).join('');
   $app.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => openJournalEntryModal(JournalRepo.getJournalEntry(el.dataset.open))));
-  $app.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async (ev) => {
-    ev.stopPropagation(); // don't also open the entry
-    const entry = JournalRepo.getJournalEntry(b.dataset.del);
-    if (!entry) return;
-    const ok = await confirmModal('Delete entry', `Delete the entry from ${formatDateLong(entry.date)}?`, 'Delete');
-    if (ok) { JournalRepo.deleteJournalEntry(entry.id); requestRender(); toast('Entry deleted'); }
-  }));
   wireJournalLinks($app);
   wireJournalRootHandlers();
 }
 
 function wireJournalRootHandlers() {
   document.getElementById('viewNotesBtn').onclick = () => push({ type: 'journalNotesList' });
+  document.getElementById('viewTrashBtn').onclick = () => push({ type: 'journalTrash' });
+}
+
+/** Moves an entry to Recently Deleted, with an Undo right away. */
+function trashEntry(id) {
+  JournalRepo.deleteJournalEntry(id);
+  requestRender();
+  toast('Moved to Recently Deleted', { label: 'Undo', onClick: () => { JournalRepo.restoreJournalEntry(id); requestRender(); } });
+}
+
+export function renderJournalTrash() {
+  setTopbar({ title: 'Recently Deleted', back: pop });
+  const items = JournalRepo.listJournalTrash();
+  const intro = `<p class="card-sub" style="margin:0 2px 14px;">Deleted entries stay here for ${JournalRepo.TRASH_DAYS} days, then they're gone for good.</p>`;
+  if (!items.length) { $app.innerHTML = intro + emptyState('Nothing here', 'Deleted journal entries show up here.'); return; }
+  const left = e => Math.max(0, JournalRepo.TRASH_DAYS - Math.floor((Date.now() - Date.parse(e.deletedAt)) / 86400000));
+  $app.innerHTML = intro + items.map(e => `
+    <div class="card" style="margin-bottom:8px;">
+      <div class="card-sub">${formatDateLong(e.date)} · ${left(e)} days left</div>
+      <div style="margin-top:4px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">${esc(e.text)}</div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn primary small" data-restore="${e.id}">Restore</button>
+        ${delBtn('Delete now', `data-forever="${e.id}"`)}
+      </div>
+    </div>`).join('') + `<button class="btn ghost small block" id="emptyTrashBtn" style="margin-top:8px;color:var(--danger);">Empty Recently Deleted</button>`;
+  $app.querySelectorAll('[data-restore]').forEach(b => b.onclick = () => { JournalRepo.restoreJournalEntry(b.dataset.restore); requestRender(); toast('Entry restored'); });
+  $app.querySelectorAll('[data-forever]').forEach(b => b.onclick = async () => {
+    const ok = await confirmModal('Delete for good', "This entry can't be brought back after this.", 'Delete');
+    if (ok) { JournalRepo.deleteJournalEntryForever(b.dataset.forever); requestRender(); }
+  });
+  document.getElementById('emptyTrashBtn').onclick = async () => {
+    const ok = await confirmModal('Empty Recently Deleted', `Delete all ${items.length} entr${items.length === 1 ? 'y' : 'ies'} for good?`, 'Delete');
+    if (ok) { JournalRepo.emptyJournalTrash(); requestRender(); }
+  };
 }
 
 export function openJournalEntryModal(entry) {
@@ -99,8 +127,7 @@ export function openJournalEntryModal(entry) {
   };
   if (isEdit) {
     root.querySelector('#delBtn').onclick = async () => {
-      const ok = await confirmModal('Delete entry', 'Delete this journal entry?', 'Delete');
-      if (ok) { JournalRepo.deleteJournalEntry(entry.id); closeModal(); requestRender(); toast('Entry deleted'); }
+      closeModal(); trashEntry(entry.id);
     };
   }
 }

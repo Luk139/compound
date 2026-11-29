@@ -18,16 +18,19 @@
  */
 (function () {
   var C = window.Capacitor;
-  if (C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()) return;
+  var isNative = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform());
 
   // iPhone/iPad (iPadOS reports as a Mac with touch). Turns on css/ios.css and js/ui/iosNav.js.
+  // Also runs inside the native iPhone app (Capacitor), so it gets the same look as the web app.
   // ?ios=1 in the URL forces it on for testing in a desktop browser.
   var ua = navigator.userAgent || '';
-  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || /[?&]ios=1/.test(location.search);
+  var isIOS = (C && typeof C.getPlatform === 'function' && C.getPlatform() === 'ios') ||
+    /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || /[?&]ios=1/.test(location.search);
   if (isIOS) {
     document.documentElement.classList.add('ios');
-    if (navigator.standalone) document.documentElement.classList.add('standalone');
+    if (navigator.standalone || isNative) document.documentElement.classList.add('standalone');
   }
+  if (isNative) return;
   if (C && C.Plugins && C.Plugins.FirebaseAuthentication) return;
 
   var SDK = 'https://www.gstatic.com/firebasejs/12.18.0/';

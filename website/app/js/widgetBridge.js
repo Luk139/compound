@@ -35,7 +35,24 @@ import { requestRender } from './state/renderBus.js';
 const WEEK_HEX = ['#8b5cf6', '#4f8ef7', '#2cc4c9', '#f06aa8', '#2fd29a'];
 
 function plugins() { return (window.Capacitor && window.Capacitor.Plugins) || {}; }
-function bridge() { return plugins().WidgetBridge; }
+// Our own native plugin has no npm package, so Capacitor doesn't put it on Capacitor.Plugins
+// by itself (iOS). registerPlugin() creates the proxy as long as the native side knows it.
+let _wb = null;
+function bridge() {
+  const C = window.Capacitor;
+  if (!C) return null;
+  if (C.Plugins && C.Plugins.WidgetBridge) return C.Plugins.WidgetBridge;
+  if (_wb) return _wb;
+  const native = typeof C.isNativePlatform === 'function' && C.isNativePlatform();
+  const known = (C.PluginHeaders || []).some(h => h.name === 'WidgetBridge');
+  if (native && known && typeof C.registerPlugin === 'function') _wb = C.registerPlugin('WidgetBridge');
+  // iOS: a plugin registered from MainViewController isn't listed in PluginHeaders, so call it directly
+  else if (native && typeof C.nativePromise === 'function') _wb = {
+    update: (o) => C.nativePromise('WidgetBridge', 'update', o),
+    consumeActions: () => C.nativePromise('WidgetBridge', 'consumeActions', {}),
+  };
+  return _wb;
+}
 
 function addDays(ds, n) {
   const d = new Date(ds + 'T00:00:00');
@@ -51,7 +68,7 @@ function weekColorFor(ds) {
   const weeks = Math.round((new Date(mondayOf(ds) + 'T00:00:00') - new Date('2024-01-01T00:00:00')) / 604800000);
   return WEEK_HEX[((weeks % 5) + 5) % 5];
 }
-function isDue(h, ds) { return !h.intervalDays || HabitRepo.habitDueStatus(h.id, ds).dueToday; }
+function isDue(h, ds) { return HabitRepo.habitDueStatus(h.id, ds).dueToday || HabitRepo.isHabitDoneOnDate(h.id, ds); }
 
 /** Share of due habits done on a date (0..1), or null when nothing was due. */
 function dayFraction(habits, ds) {
@@ -102,10 +119,10 @@ export function buildSnapshot() {
 
   // habits for today
   const habitList = habits.map(h => {
-    const status = h.intervalDays ? HabitRepo.habitDueStatus(h.id, today) : null;
-    const due = !status || status.dueToday;
+    const status = HabitRepo.habitDueStatus(h.id, today);
+    const due = status.dueToday;
     const doneH = HabitRepo.isHabitDoneOnDate(h.id, today);
-    const meta = !due && !doneH && status && status.daysUntilDue ? `in ${status.daysUntilDue}d` : (h.autoTrack ? 'auto' : '');
+    const meta = status.rest ? 'rest day' : !due && !doneH && status.daysUntilDue ? `in ${status.daysUntilDue}d` : (h.autoTrack ? 'auto' : '');
     return { id: h.id, name: h.name, done: doneH, due, meta };
   });
 
