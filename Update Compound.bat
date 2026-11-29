@@ -1,0 +1,39 @@
+@echo off
+REM Compound: build the Android app, put the website online, upload everything to GitHub.
+REM Just double-click this file.
+cd /d "%~dp0"
+
+where git >nul 2>nul
+if errorlevel 1 (
+  echo Git is not installed yet. Download it from https://git-scm.com/download/win
+  echo ^(click through the installer with the default settings^), then double-click this file again.
+  pause
+  exit /b 1
+)
+if not exist ".git" (
+  echo === First run: connecting this folder to GitHub ===
+  git init -b main
+  git remote add origin https://github.com/Luk139/compound.git
+)
+git config user.name >nul 2>nul || git config user.name "Lukas Fey"
+git config user.email >nul 2>nul || git config user.email "feydrummer130@gmail.com"
+
+echo.
+echo === 1/3 Building Android app ===
+powershell -ExecutionPolicy Bypass -File "%~dp0build-apk.ps1"
+
+echo.
+echo === 2/3 Deploying website ===
+pushd "%~dp0website"
+call firebase deploy --only hosting
+popd
+
+echo.
+echo === 3/3 Uploading to GitHub (the Mac gets it from there) ===
+git add -A
+git commit -q -m "Update %date% %time%" || echo Nothing new to upload.
+git push -u origin main
+
+echo.
+echo All done. You can close this window.
+pause

@@ -1,0 +1,17 @@
+{
+	"appId": "com.ironlog.app",
+	"appName": "Compound",
+	"webDir": "www",
+	"backgroundColor": "#101116",
+	"android": {
+		"backgroundColor": "#101116"
+	},
+	"plugins": {
+		"FirebaseAuthentication": {
+			"skipNativeAuth": false,
+			"providers": [
+				"google.com"
+			]
+		}
+	}
+}

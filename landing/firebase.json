@@ -1,0 +1,8 @@
+{
+  "hosting": {
+    "site": "getcompound",
+    "public": ".",
+    "ignore": ["firebase.json", "DEPLOY.md", "firestore-waitlist-rule.txt", "**/.*"],
+    "cleanUrls": true
+  }
+}

@@ -1,0 +1,95 @@
+/**
+ * screens/food.js
+ * ------------------------------------------------------------------
+ * A Google-Keep-style daily food log: the text is what matters, one
+ * plain note per entry. Calories/protein/carbs/fat are optional
+ * fields on the same note - nothing is required beyond the text.
+ * The planned Gemini-powered macro-guess feature (Google sign-in
+ * gated) is a separate, later addition - this screen only handles
+ * manual entry.
+ *
+ * Reached only via the Home screen's grid (not a bottom tab), so
+ * this always has a back arrow back to Home.
+ * ------------------------------------------------------------------
+ */
+
+import { $app } from '../dom.js';
+import { icon, esc, delBtn, toast, openModal, closeModal, confirmModal, setTopbar, formatDateLong, emptyState } from '../helpers.js';
+import { pop } from '../../state/navigation.js';
+import { requestRender } from '../../state/renderBus.js';
+import * as FoodRepo from '../../data/foodNoteRepository.js';
+import { todayStr } from '../../data/storage.js';
+
+function macroChips(n) {
+  const parts = [];
+  if (n.calories != null) parts.push(`${n.calories} kcal`);
+  if (n.protein != null) parts.push(`${n.protein}g protein`);
+  if (n.carbs != null) parts.push(`${n.carbs}g carbs`);
+  if (n.fat != null) parts.push(`${n.fat}g fat`);
+  return parts;
+}
+
+export function renderFoodRoot() {
+  setTopbar({ title: 'Food', action: () => {
+    const existing = FoodRepo.foodNotesByDate(todayStr())[0];
+    openFoodNoteModal(existing || null);
+  } });
+  const notes = FoodRepo.listFoodNotes();
+  if (!notes.length) {
+    $app.innerHTML = emptyState('No food notes yet', 'Jot down what you ate - macros are optional, add them only if you want to.');
+    return;
+  }
+  $app.innerHTML = notes.map(n => {
+    const chips = macroChips(n);
+    return `
+    <div class="card card-tap" data-open="${n.id}" style="margin-bottom:8px;">
+      <div class="card-sub">${formatDateLong(n.date)}</div>
+      <div style="margin-top:4px;white-space:pre-wrap;">${esc(n.text)}</div>
+      ${chips.length ? `<div class="chip-row" style="margin-top:8px;">${chips.map(c => `<span class="chip outline">${esc(c)}</span>`).join('')}</div>` : ''}
+    </div>`;
+  }).join('');
+  $app.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => openFoodNoteModal(FoodRepo.getFoodNote(el.dataset.open))));
+}
+
+export function openFoodNoteModal(note) {
+  const isEdit = !!note;
+  const root = openModal(`
+    <h2>${isEdit ? 'Edit Note' : 'New Food Note'}</h2>
+    <div class="field"><label>Date</label><input type="date" id="fnDate" value="${isEdit ? note.date : todayStr()}" /></div>
+    <div class="field"><label>What did you eat?</label><textarea id="fnText" rows="8" placeholder="e.g. eggs and toast for breakfast, chicken and rice for lunch...">${isEdit ? esc(note.text) : ''}</textarea></div>
+    <div class="field"><label>Macros (optional)</label>
+      <div style="display:flex;gap:8px;">
+        <input type="number" inputmode="numeric" id="fnCal" placeholder="kcal" value="${isEdit && note.calories != null ? note.calories : ''}" style="flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);" />
+        <input type="number" inputmode="numeric" id="fnProtein" placeholder="protein g" value="${isEdit && note.protein != null ? note.protein : ''}" style="flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);" />
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <input type="number" inputmode="numeric" id="fnCarbs" placeholder="carbs g" value="${isEdit && note.carbs != null ? note.carbs : ''}" style="flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);" />
+        <input type="number" inputmode="numeric" id="fnFat" placeholder="fat g" value="${isEdit && note.fat != null ? note.fat : ''}" style="flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelBtn">Cancel</button>
+      <button class="btn primary" id="saveBtn">${isEdit ? 'Save' : 'Add Note'}</button>
+    </div>
+    ${isEdit ? `${delBtn('Delete', 'id="delBtn" style="margin-top:14px;"', { block: true })}` : ''}
+  `);
+  root.querySelector('#cancelBtn').onclick = closeModal;
+  root.querySelector('#saveBtn').onclick = () => {
+    const text = root.querySelector('#fnText').value.trim();
+    if (!text) { toast('Write something first'); return; }
+    const date = root.querySelector('#fnDate').value || todayStr();
+    const num = (sel) => { const v = root.querySelector(sel).value; return v === '' ? null : Number(v); };
+    FoodRepo.saveFoodNote({
+      id: isEdit ? note.id : undefined, date, text,
+      calories: num('#fnCal'), protein: num('#fnProtein'), carbs: num('#fnCarbs'), fat: num('#fnFat'),
+    });
+    closeModal(); requestRender();
+    toast(isEdit ? 'Note updated' : 'Note added');
+  };
+  if (isEdit) {
+    root.querySelector('#delBtn').onclick = async () => {
+      const ok = await confirmModal('Delete note', 'Delete this food note?', 'Delete');
+      if (ok) { FoodRepo.deleteFoodNote(note.id); closeModal(); requestRender(); toast('Note deleted'); }
+    };
+  }
+}

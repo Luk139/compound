@@ -1,0 +1,205 @@
+/* =====================================================================
+   iOS LOOK, v2 "compact" (Nov 2026)
+   Applies only when <html class="ios"> (set by js/webShim.js on iPhone),
+   so the Android app keeps the Logbook look for now.
+   Scale follows Apple's own Fitness/Health apps: 15pt body, 13pt
+   secondary, 11pt section labels, 42pt rows. Room comes from the gaps
+   between groups, not from big elements. One filled button per screen.
+   ===================================================================== */
+html.ios{
+  --bg:#000; --surface:#1c1c1e; --surface-2:#2c2c2e; --surface-3:#3a3a3c;
+  --border:rgba(84,84,88,.55); --text:#fff; --text-dim:#8e8e93; --text-faint:#48484a;
+  --label-2:#d1d1d6;
+  --accent-text:#b98bff; --habit:#a259ff; --danger:#ff453a; --green:#30d158;
+  --font-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+  --font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;
+  --font-mono:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;
+  --bar-h:44px; --tab-h:49px;
+}
+html.ios body{ background:#000; font-family:var(--font-body); font-size:15px; font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; letter-spacing:-.01em; }
+html.ios input, html.ios textarea{ -webkit-user-select:text; user-select:text; }
+html.ios h1, html.ios h2, html.ios h3{ text-transform:none; letter-spacing:-.01em; font-family:var(--font-display); font-weight:600; }
+html.ios #homeBtn{ display:none; }
+
+/* ---------- bars ---------- */
+html.ios .topbar{
+  height:calc(var(--bar-h) + var(--safe-top)); padding-left:6px; padding-right:6px;
+  background:rgba(18,18,20,.8); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid var(--border);
+}
+html.ios .topbar h1{ font-size:16px; font-weight:600; letter-spacing:-.01em; text-transform:none; }
+html.ios .icon-btn{ width:40px; height:40px; color:var(--accent-text); }
+html.ios .icon-btn svg{ width:21px; height:21px; stroke-width:1.8; }
+html.ios #app{ top:calc(var(--bar-h) + var(--safe-top)); bottom:calc(var(--tab-h) + var(--safe-bottom)); padding:6px 16px 40px; background:#000; }
+html.ios #app.has-banner{ bottom:calc(var(--tab-h) + 56px + var(--safe-bottom)); }
+html.ios .tabbar{
+  height:calc(var(--tab-h) + var(--safe-bottom));
+  background:rgba(18,18,20,.86); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px);
+  border-top:.5px solid var(--border);
+}
+html.ios .tab{ text-transform:none; letter-spacing:0; font-size:10px; font-weight:500; color:#8e8e93; gap:3px; padding-top:7px; justify-content:flex-start; }
+html.ios .tab svg{ width:22px; height:22px; stroke-width:1.6; }
+html.ios .tab.active{ color:var(--accent-text) !important; }
+html.ios .tab.active::before{ display:none; }
+html.ios .resume-banner{ bottom:calc(var(--tab-h) + var(--safe-bottom)); padding:8px 16px 10px; background:rgba(36,28,52,.94); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border-top:.5px solid var(--border); }
+html.ios .resume-banner-top .rb-title{ font-size:13px; }
+
+/* ---------- text ---------- */
+html.ios .section-label{ font-family:var(--font-body); font-size:11px; font-weight:500; letter-spacing:.05em; text-transform:uppercase; color:#8e8e93; margin:24px 4px 7px; padding:0; }
+html.ios #app > .section-label:first-child{ margin-top:14px; }
+html.ios .card-title{ font-family:var(--font-body); font-size:15px; font-weight:400; letter-spacing:-.01em; color:var(--text); }
+html.ios .card-sub{ font-size:13px; color:var(--text-dim); margin-top:2px; line-height:1.35; }
+html.ios .see-more-link{ text-align:left; padding:9px 4px; font-size:13px; letter-spacing:0; }
+
+/* ---------- grouped cells ---------- */
+html.ios .card, html.ios .list-row, html.ios .ex-block{
+  position:relative; background:var(--surface); border:0 !important; border-radius:0; margin:0 !important;
+  padding:11px 14px; box-shadow:none !important;
+}
+html.ios .list-row{ min-height:42px; padding:0 14px; }
+html.ios :is(.card,.list-row,.ex-block) + :is(.card,.list-row,.ex-block)::before{
+  content:""; position:absolute; top:0; left:14px; right:0; height:.5px; background:var(--border);
+}
+html.ios :is(.card,.list-row,.ex-block):not(:is(.card,.list-row,.ex-block) + *){ border-top-left-radius:10px; border-top-right-radius:10px; margin-top:6px !important; }
+html.ios :is(.card,.list-row,.ex-block):not(:has(+ :is(.card,.list-row,.ex-block))){ border-bottom-left-radius:10px; border-bottom-right-radius:10px; margin-bottom:6px !important; }
+html.ios .card-tap:active, html.ios .list-row:active{ background:var(--surface-2) !important; }
+html.ios .card.is-current, html.ios .card[style*="outline"]{ background:#251d36; }
+html.ios .card.is-current .card-title{ font-weight:600; }
+html.ios .list-row-label{ font-size:15px; }
+html.ios .list-row-meta{ font-family:var(--font-body); font-size:13px; color:var(--text-dim); gap:6px; max-width:60%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.ios .list-row-chev{ font-size:17px; color:var(--text-faint); font-weight:400; }
+html.ios .progress-bar{ height:3px; border-radius:2px; background:var(--surface-2); }
+html.ios .progress-bar-fill{ border-radius:2px; }
+html.ios .card-row{ gap:10px; }
+
+/* ---------- chips, buttons ---------- */
+html.ios .chip{ border:0 !important; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:600; letter-spacing:0; text-transform:none;
+  background:rgba(118,118,128,.24) !important; color:var(--label-2) !important; }
+html.ios .chip.c-habit{ background:rgba(162,89,255,.22) !important; color:#c9a6ff !important; }
+html.ios .chip.c-green{ background:rgba(48,209,88,.16) !important; color:#30d158 !important; }
+html.ios .chip-row{ gap:5px; margin-top:8px; }
+html.ios .swatch{ border-radius:50%; width:8px; height:8px; }
+html.ios .btn{ text-transform:none; letter-spacing:-.01em; font-family:var(--font-body); font-size:15px; font-weight:600; border-radius:10px; min-height:42px; border:0; padding:8px 14px; gap:6px; }
+html.ios .btn svg{ width:16px; height:16px; }
+html.ios .btn.primary{ background:var(--habit); color:#fff; }
+html.ios .btn.secondary{ background:rgba(118,118,128,.24); color:var(--accent-text); }
+html.ios .btn.ghost{ font-size:13px; font-weight:400; color:var(--accent-text); padding:6px 4px; min-height:30px; }
+html.ios .btn.small, html.ios .card .btn.primary.small, html.ios .card .btn.ghost.small{ font-size:13px; min-height:28px; border-radius:999px; padding:4px 11px; }
+html.ios .card .btn.primary.small{ background:rgba(162,89,255,.2); color:#c9a6ff; border:0; }
+html.ios .btn-row{ gap:6px; margin-top:10px; }
+html.ios .btn:active{ opacity:.55; transform:none; }
+html.ios .del-btn{ text-transform:none; letter-spacing:0; font-size:13px; font-weight:400; color:var(--danger) !important; min-height:30px; padding:4px 2px; }
+html.ios .del-btn svg{ width:13px; height:13px; }
+html.ios .icon-btn.ghost svg{ width:18px; height:18px; }
+
+/* ---------- Today ---------- */
+html.ios .tw-hero{ display:flex; align-items:center; gap:13px; margin:14px 4px 0; }
+html.ios .tw-pct{ font-size:22px; font-weight:600; letter-spacing:-.02em; line-height:1.1; }
+html.ios .tw-date{ margin-top:1px; }
+html.ios .tw-stats{ display:flex; gap:7px; margin-top:16px; }
+html.ios .tw-stat{ flex:1; background:var(--surface); border-radius:10px; padding:8px 11px 9px; }
+html.ios .tw-stat span{ font-size:12px; color:var(--text-dim); }
+html.ios .tw-stat b{ display:block; font-size:17px; font-weight:600; margin-top:1px; }
+html.ios .tw-stat em{ font-style:normal; font-weight:400; color:var(--text-dim); font-size:15px; }
+html.ios .tw-ok{ font-style:normal; color:var(--green); }
+html.ios .tw-next{ padding:0 !important; }
+html.ios .tw-next-main{ display:flex; align-items:center; gap:12px; padding:11px 14px; }
+html.ios .tw-next-main > div{ flex:1; }
+html.ios .tw-next-title{ font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.ios .tw-start{ flex:none; background:var(--habit); color:#fff; border:0; border-radius:999px; font:600 13px var(--font-body); padding:6px 15px; }
+html.ios .tw-start:active{ opacity:.6; }
+html.ios .tw-prog{ padding:9px 14px 12px; border-top:.5px solid var(--border); margin-left:14px; padding-left:0; }
+html.ios .tw-prog-row{ display:flex; justify-content:space-between; gap:10px; font-size:12px; color:var(--text-dim); margin-bottom:6px; }
+html.ios .tw-prog-row span:first-child{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.ios .tw-links{ display:flex; justify-content:space-between; margin:4px 4px 0; }
+html.ios .tw-link{ background:none; border:0; padding:6px 0; color:var(--accent-text); font:400 13px var(--font-body); }
+html.ios .tw-list{ background:var(--surface); border-radius:10px; overflow:hidden; margin-top:6px; }
+html.ios .tw-row{ position:relative; display:flex; align-items:center; gap:11px; min-height:42px; padding:0 14px; font-size:15px; cursor:pointer; }
+html.ios .tw-row + .tw-row::before{ content:""; position:absolute; top:0; left:45px; right:0; height:.5px; background:var(--border); }
+html.ios .tw-list:not(:has(.tw-check)) .tw-row + .tw-row::before{ left:14px; }
+html.ios .tw-row:active{ background:var(--surface-2); }
+html.ios .tw-row.is-off{ color:var(--text-dim); }
+html.ios .tw-row-label{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.ios .tw-row-meta{ font-size:13px; color:var(--text-dim); flex:none; }
+html.ios .tw-row-action{ color:var(--accent-text); }
+html.ios .tw-check{ width:20px; height:20px; border-radius:50%; border:1.5px solid var(--wk); box-sizing:border-box; flex:none; display:flex; align-items:center; justify-content:center; color:#000; }
+html.ios .tw-check.on{ background:var(--wk); }
+html.ios .tw-check.off{ border-color:var(--surface-3); }
+html.ios .tw-check svg{ width:12px; height:12px; stroke-width:3; }
+
+/* ---------- workout logging ---------- */
+html.ios .ex-head h3{ font-size:15px; font-weight:600; }
+html.ios .set-row{ border-bottom:.5px solid var(--border); font-family:var(--font-body); font-size:15px; padding:9px 0; }
+html.ios .set-form input, html.ios .field input[type=text], html.ios .field input[type=date], html.ios .field input[type=number], html.ios .field textarea,
+html.ios .modal-sheet input:not([type=checkbox]):not([type=radio]), html.ios .modal-sheet select{
+  background:var(--surface-2) !important; border:0 !important; border-radius:9px !important; padding:9px 11px !important; font-size:15px; font-family:var(--font-body);
+}
+html.ios .field label{ text-transform:uppercase; font-size:11px; letter-spacing:.05em; color:#8e8e93; margin-bottom:5px; }
+html.ios .field-labels span{ font-size:10px; letter-spacing:.04em; }
+html.ios .sd-ex h3{ font-size:15px; font-weight:600; }
+html.ios .sd-set{ font-family:var(--font-body); font-size:15px; border-bottom:.5px solid var(--border); }
+
+/* ---------- sheets, toasts ---------- */
+html.ios .modal-root{ background:rgba(0,0,0,.45); }
+html.ios .modal-sheet{ background:#1c1c1e; border-top:0; border-radius:13px 13px 0 0; padding:24px 16px calc(18px + var(--safe-bottom)); animation:ios-sheet .38s cubic-bezier(.32,.72,0,1); }
+html.ios .modal-sheet::before{ content:""; position:absolute; top:6px; left:50%; width:36px; height:5px; margin-left:-18px; border-radius:3px; background:rgba(235,235,245,.3); }
+html.ios .modal-sheet h2{ font-size:17px; font-weight:600; text-transform:none; letter-spacing:-.01em; margin-bottom:12px; }
+@keyframes ios-sheet{ from{ transform:translateY(100%); } to{ transform:none; } }
+html.ios .check-row{ background:var(--surface-2); border-radius:9px; border:0; margin-bottom:1px; padding:9px 12px; }
+html.ios .check-row .cr-name{ font-size:15px; }
+html.ios .toast{ border-radius:999px; background:rgba(44,44,46,.94); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border:0; font-size:13px; padding:8px 16px; }
+
+/* ---------- calendar ---------- */
+html.ios .cal-nav{ margin:6px 0 8px; }
+html.ios .cal-nav h2{ display:none; }
+html.ios .cal-nav .icon-btn{ width:34px; height:30px; }
+html.ios .cal-grid{ gap:0; }
+html.ios .cal-dow{ font-family:var(--font-body); font-size:10px; font-weight:500; color:#636366; }
+html.ios .cal-day{ position:relative; z-index:0; aspect-ratio:auto; height:42px; border:0; background:transparent; justify-content:flex-start; padding-top:6px;
+  font-family:var(--font-body); font-size:15px; color:#fff; }
+html.ios .cal-day:not(.has-session){ color:#636366; }
+html.ios .cal-day.today{ outline:0; color:var(--accent-text); font-weight:600; }
+html.ios .cal-day.selected{ background:transparent; box-shadow:none; color:#000; font-weight:600; }
+html.ios .cal-day.today::after{ display:none; }
+html.ios .cal-day.selected::after{ content:""; display:block; position:absolute; top:3px; left:50%; width:26px; height:26px; margin-left:-13px; border-radius:50%; background:#fff; z-index:-1; }
+html.ios .cal-day.today.selected{ color:#fff; }
+html.ios .cal-day.today.selected::after{ background:var(--habit); }
+html.ios .cal-dots{ gap:2px; margin-top:4px; }
+html.ios .cal-dot{ border-radius:50%; width:4px; height:4px; }
+html.ios .day-ex-list{ margin-top:7px; gap:3px; }
+html.ios .day-ex{ font-size:13px; color:var(--label-2); }
+html.ios .day-ex-sets{ font-family:var(--font-body); font-size:13px; color:var(--text-dim); }
+html.ios .habit-day-row{ min-height:42px; font-size:15px; gap:11px; }
+html.ios #app .habit-day-row .habit-today-check{ width:20px !important; height:20px !important; border-radius:50% !important; }
+
+/* ---------- older screens with inline styles ---------- */
+html.ios #app [style*="border-radius"]:not([style*="50%"]){ border-radius:9px !important; }
+html.ios .empty{ padding:40px 20px; }
+html.ios .empty p{ font-size:13px; }
+
+/* neutralize Android (Logbook) Today styles that load first */
+html.ios .tw-pct{ font-family:var(--font-display); }
+html.ios .tw-stats{ border:0; }
+html.ios .tw-stat + .tw-stat{ border-left:0; padding-left:11px; }
+html.ios .tw-stat span{ text-transform:none; letter-spacing:0; }
+html.ios .tw-stat b{ font-family:var(--font-display); }
+html.ios .tw-start{ text-transform:none; letter-spacing:0; }
+html.ios .tw-list{ border-top:0; }
+html.ios .tw-row{ border-bottom:0; }
+html.ios .tw-row-meta{ font-family:var(--font-body); }
+html.ios .tw-link{ letter-spacing:0; font-weight:400; }
+
+/* workout list: Edit/Delete live on the workout's own page (tap the row), like iOS lists */
+html.ios .card[data-open] .btn-row :is([data-edit],[data-del]){ display:none; }
+html.ios .habit-today-row{ min-height:42px !important; }
+html.ios .card[data-open]:has(.btn-row){ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:12px; }
+html.ios .card[data-open] .btn-row{ margin-top:0; }
+
+/* ---------- back button: "‹ Home", title stays centered ---------- */
+html.ios .topbar{ position:relative; }
+html.ios .topbar h1{ position:absolute; left:96px; right:96px; bottom:0; height:var(--bar-h); line-height:var(--bar-h); margin:0; text-align:center; pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.ios #backBtn{ width:auto; max-width:120px; height:40px; padding:0 6px 0 0; margin:0 !important; display:flex; align-items:center; gap:0; font-size:16px; font-weight:400; color:var(--accent-text); background:none; }
+html.ios #backBtn svg{ width:24px; height:24px; stroke-width:2.2; flex:none; }
+html.ios #backBtn span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.ios .topbar-actions{ margin-left:auto; }

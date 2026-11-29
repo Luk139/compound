@@ -1,0 +1,1410 @@
+{
+ "shareType": "program",
+ "exercises": {
+  "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9": {
+   "id": "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9",
+   "name": "Back Squat"
+  },
+  "3c5f09f5-23b7-5d27-b87d-01366627c94c": {
+   "id": "3c5f09f5-23b7-5d27-b87d-01366627c94c",
+   "name": "Hackenschmidt"
+  },
+  "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf": {
+   "id": "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf",
+   "name": "Leg Curl"
+  },
+  "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+   "id": "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+   "name": "Lateral Raises"
+  },
+  "2b1c9be7-82e3-536d-87b2-6a91fe71f12f": {
+   "id": "2b1c9be7-82e3-536d-87b2-6a91fe71f12f",
+   "name": "Hammer Curl"
+  },
+  "7ba6dcaa-cd33-5c3c-b9fb-d2afb6884cf7": {
+   "id": "7ba6dcaa-cd33-5c3c-b9fb-d2afb6884cf7",
+   "name": "Cable Crunch"
+  },
+  "22355c61-04f0-536d-91ee-2c4662ce18f6": {
+   "id": "22355c61-04f0-536d-91ee-2c4662ce18f6",
+   "name": "Bench Press"
+  },
+  "3b1f6acb-a776-5595-8dcf-0a75d2f20d64": {
+   "id": "3b1f6acb-a776-5595-8dcf-0a75d2f20d64",
+   "name": "Weighted Dips"
+  },
+  "bf900c97-2083-5fd1-a49b-6d08db0b5c66": {
+   "id": "bf900c97-2083-5fd1-a49b-6d08db0b5c66",
+   "name": "Seated Dumbbell Shoulder Press"
+  },
+  "ea68d378-5b6f-59e9-bb22-05afb805ff1d": {
+   "id": "ea68d378-5b6f-59e9-bb22-05afb805ff1d",
+   "name": "Overhead Triceps Extension"
+  },
+  "612e029b-bc5c-581a-a1ed-04c63b58a1d2": {
+   "id": "612e029b-bc5c-581a-a1ed-04c63b58a1d2",
+   "name": "Deadlift"
+  },
+  "a965b489-1945-5c7f-9810-669a3051b34b": {
+   "id": "a965b489-1945-5c7f-9810-669a3051b34b",
+   "name": "Weighted Pull-ups"
+  },
+  "5889b9b5-aa73-5f4e-9bd6-1b60e9eae670": {
+   "id": "5889b9b5-aa73-5f4e-9bd6-1b60e9eae670",
+   "name": "Barbell Row"
+  },
+  "335c4acc-26dd-5b65-a520-21a266a7d182": {
+   "id": "335c4acc-26dd-5b65-a520-21a266a7d182",
+   "name": "Barbell Curl"
+  },
+  "a8ae2acc-09ca-5489-b130-146b8aaaaa60": {
+   "id": "a8ae2acc-09ca-5489-b130-146b8aaaaa60",
+   "name": "Face Pulls"
+  },
+  "6c5be587-e0e6-5fbd-bf2d-9a59161c2f81": {
+   "id": "6c5be587-e0e6-5fbd-bf2d-9a59161c2f81",
+   "name": "Leg press"
+  },
+  "332b88fc-4783-5ea1-85bd-ab834b4ebf2e": {
+   "id": "332b88fc-4783-5ea1-85bd-ab834b4ebf2e",
+   "name": "Standing Calf Raise"
+  },
+  "7895625c-b4fd-5078-a622-09ee6848da9d": {
+   "id": "7895625c-b4fd-5078-a622-09ee6848da9d",
+   "name": "Incline Dumbbell Curl"
+  },
+  "6f2ffa0b-c381-5c33-a2e5-ccc3f3761f3b": {
+   "id": "6f2ffa0b-c381-5c33-a2e5-ccc3f3761f3b",
+   "name": "Incline Dumbbell Press"
+  },
+  "0e56b92f-42c5-596e-b625-b394f74625d4": {
+   "id": "0e56b92f-42c5-596e-b625-b394f74625d4",
+   "name": "Overhead Press"
+  },
+  "2bb98ac4-7e76-5bc7-8cea-ea6c6139fe51": {
+   "id": "2bb98ac4-7e76-5bc7-8cea-ea6c6139fe51",
+   "name": "Skullcrushers"
+  },
+  "70490598-cba3-5b7a-8732-6c5c35234e86": {
+   "id": "70490598-cba3-5b7a-8732-6c5c35234e86",
+   "name": "Weighted Chin-ups"
+  },
+  "ff41b0a8-1fe1-517d-9751-c90fd2459f0d": {
+   "id": "ff41b0a8-1fe1-517d-9751-c90fd2459f0d",
+   "name": "Seated Cable Row"
+  },
+  "a604a71b-b149-5c00-bce9-2e331a30e43a": {
+   "id": "a604a71b-b149-5c00-bce9-2e331a30e43a",
+   "name": "Preacher Curl"
+  },
+  "0142fa34-bf59-543a-8195-1525acaa7874": {
+   "id": "0142fa34-bf59-543a-8195-1525acaa7874",
+   "name": "Reverse Curl"
+  },
+  "5ad69b72-3ca1-559f-b20f-4efd9ed96a27": {
+   "id": "5ad69b72-3ca1-559f-b20f-4efd9ed96a27",
+   "name": "Pull-ups"
+  },
+  "ee9339ec-efc4-5628-8ff5-4646c0f8b6c9": {
+   "id": "ee9339ec-efc4-5628-8ff5-4646c0f8b6c9",
+   "name": "Shrugs"
+  },
+  "c1bcdbf2-f40e-5100-9711-cfedc34ec5e7": {
+   "id": "c1bcdbf2-f40e-5100-9711-cfedc34ec5e7",
+   "name": "Triceps Pushdown"
+  },
+  "05e11506-348f-597d-8410-df152bd8ba8f": {
+   "id": "05e11506-348f-597d-8410-df152bd8ba8f",
+   "name": "Wrist Curl"
+  }
+ },
+ "workouts": {
+  "9406c834-a310-5075-9c89-21ac6e050e98": {
+   "id": "9406c834-a310-5075-9c89-21ac6e050e98",
+   "name": "Squat Day A (Intro)",
+   "color": "rust",
+   "exerciseIds": [
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9",
+    "3c5f09f5-23b7-5d27-b87d-01366627c94c",
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "2b1c9be7-82e3-536d-87b2-6a91fe71f12f",
+    "7ba6dcaa-cd33-5c3c-b9fb-d2afb6884cf7"
+   ],
+   "targets": {
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9": {
+     "sets": 2,
+     "repsMin": 5,
+     "repsMax": 6
+    },
+    "3c5f09f5-23b7-5d27-b87d-01366627c94c": {
+     "sets": 2,
+     "repsMin": 8,
+     "repsMax": 10
+    },
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "2b1c9be7-82e3-536d-87b2-6a91fe71f12f": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    },
+    "7ba6dcaa-cd33-5c3c-b9fb-d2afb6884cf7": {
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 15
+    }
+   }
+  },
+  "2665c3b3-4c52-5a8e-9577-a6275e446c6f": {
+   "id": "2665c3b3-4c52-5a8e-9577-a6275e446c6f",
+   "name": "Bench Day A (Intro)",
+   "color": "blue",
+   "exerciseIds": [
+    "22355c61-04f0-536d-91ee-2c4662ce18f6",
+    "3b1f6acb-a776-5595-8dcf-0a75d2f20d64",
+    "bf900c97-2083-5fd1-a49b-6d08db0b5c66",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "ea68d378-5b6f-59e9-bb22-05afb805ff1d"
+   ],
+   "targets": {
+    "22355c61-04f0-536d-91ee-2c4662ce18f6": {
+     "sets": 2,
+     "repsMin": 5,
+     "repsMax": 6
+    },
+    "3b1f6acb-a776-5595-8dcf-0a75d2f20d64": {
+     "sets": 2,
+     "repsMin": 5,
+     "repsMax": 8
+    },
+    "bf900c97-2083-5fd1-a49b-6d08db0b5c66": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 8
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "ea68d378-5b6f-59e9-bb22-05afb805ff1d": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    }
+   }
+  },
+  "b0c707e6-548b-5461-b5b1-e8f42aa50fdc": {
+   "id": "b0c707e6-548b-5461-b5b1-e8f42aa50fdc",
+   "name": "Deadlift + Pull Day A (Intro)",
+   "color": "plum",
+   "exerciseIds": [
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2",
+    "a965b489-1945-5c7f-9810-669a3051b34b",
+    "5889b9b5-aa73-5f4e-9bd6-1b60e9eae670",
+    "335c4acc-26dd-5b65-a520-21a266a7d182",
+    "a8ae2acc-09ca-5489-b130-146b8aaaaa60"
+   ],
+   "targets": {
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2": {
+     "sets": 2,
+     "repsMin": 5,
+     "repsMax": 5
+    },
+    "a965b489-1945-5c7f-9810-669a3051b34b": {
+     "sets": 2,
+     "repsMin": 4,
+     "repsMax": 6
+    },
+    "5889b9b5-aa73-5f4e-9bd6-1b60e9eae670": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 8
+    },
+    "335c4acc-26dd-5b65-a520-21a266a7d182": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 8
+    },
+    "a8ae2acc-09ca-5489-b130-146b8aaaaa60": {
+     "sets": 2,
+     "repsMin": 12,
+     "repsMax": 15
+    }
+   }
+  },
+  "12f149b7-4c87-5934-ab71-3336c1d8b956": {
+   "id": "12f149b7-4c87-5934-ab71-3336c1d8b956",
+   "name": "Squat Day B (Build)",
+   "color": "rust",
+   "exerciseIds": [
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9",
+    "6c5be587-e0e6-5fbd-bf2d-9a59161c2f81",
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf",
+    "332b88fc-4783-5ea1-85bd-ab834b4ebf2e",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "7895625c-b4fd-5078-a622-09ee6848da9d"
+   ],
+   "targets": {
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9": {
+     "sets": 3,
+     "repsMin": 5,
+     "repsMax": 6
+    },
+    "6c5be587-e0e6-5fbd-bf2d-9a59161c2f81": {
+     "sets": 2,
+     "repsMin": 8,
+     "repsMax": 10
+    },
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    },
+    "332b88fc-4783-5ea1-85bd-ab834b4ebf2e": {
+     "sets": 2,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "7895625c-b4fd-5078-a622-09ee6848da9d": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    }
+   }
+  },
+  "3a7a93af-9021-5468-96be-6a0ef5db254d": {
+   "id": "3a7a93af-9021-5468-96be-6a0ef5db254d",
+   "name": "Bench Day B (Build)",
+   "color": "blue",
+   "exerciseIds": [
+    "22355c61-04f0-536d-91ee-2c4662ce18f6",
+    "6f2ffa0b-c381-5c33-a2e5-ccc3f3761f3b",
+    "0e56b92f-42c5-596e-b625-b394f74625d4",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "2bb98ac4-7e76-5bc7-8cea-ea6c6139fe51"
+   ],
+   "targets": {
+    "22355c61-04f0-536d-91ee-2c4662ce18f6": {
+     "sets": 3,
+     "repsMin": 5,
+     "repsMax": 6
+    },
+    "6f2ffa0b-c381-5c33-a2e5-ccc3f3761f3b": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 8
+    },
+    "0e56b92f-42c5-596e-b625-b394f74625d4": {
+     "sets": 2,
+     "repsMin": 5,
+     "repsMax": 6
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "2bb98ac4-7e76-5bc7-8cea-ea6c6139fe51": {
+     "sets": 2,
+     "repsMin": 8,
+     "repsMax": 10
+    }
+   }
+  },
+  "e292072b-174c-534b-a5b6-5b76b274642c": {
+   "id": "e292072b-174c-534b-a5b6-5b76b274642c",
+   "name": "Deadlift + Pull Day B (Build)",
+   "color": "plum",
+   "exerciseIds": [
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2",
+    "70490598-cba3-5b7a-8732-6c5c35234e86",
+    "ff41b0a8-1fe1-517d-9751-c90fd2459f0d",
+    "a604a71b-b149-5c00-bce9-2e331a30e43a",
+    "0142fa34-bf59-543a-8195-1525acaa7874"
+   ],
+   "targets": {
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2": {
+     "sets": 2,
+     "repsMin": 5,
+     "repsMax": 5
+    },
+    "70490598-cba3-5b7a-8732-6c5c35234e86": {
+     "sets": 2,
+     "repsMin": 4,
+     "repsMax": 6
+    },
+    "ff41b0a8-1fe1-517d-9751-c90fd2459f0d": {
+     "sets": 2,
+     "repsMin": 8,
+     "repsMax": 10
+    },
+    "a604a71b-b149-5c00-bce9-2e331a30e43a": {
+     "sets": 2,
+     "repsMin": 8,
+     "repsMax": 10
+    },
+    "0142fa34-bf59-543a-8195-1525acaa7874": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    }
+   }
+  },
+  "b4e0812f-4abd-5aa4-992b-aaa827633b10": {
+   "id": "b4e0812f-4abd-5aa4-992b-aaa827633b10",
+   "name": "Squat Day A (Build)",
+   "color": "rust",
+   "exerciseIds": [
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9",
+    "3c5f09f5-23b7-5d27-b87d-01366627c94c",
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "2b1c9be7-82e3-536d-87b2-6a91fe71f12f",
+    "7ba6dcaa-cd33-5c3c-b9fb-d2afb6884cf7"
+   ],
+   "targets": {
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9": {
+     "sets": 3,
+     "repsMin": 4,
+     "repsMax": 6
+    },
+    "3c5f09f5-23b7-5d27-b87d-01366627c94c": {
+     "sets": 2,
+     "repsMin": 8,
+     "repsMax": 10
+    },
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "2b1c9be7-82e3-536d-87b2-6a91fe71f12f": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    },
+    "7ba6dcaa-cd33-5c3c-b9fb-d2afb6884cf7": {
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 15
+    }
+   }
+  },
+  "a9ee2819-679d-5db1-9242-a10b6e55a3c6": {
+   "id": "a9ee2819-679d-5db1-9242-a10b6e55a3c6",
+   "name": "Bench Day A (Build)",
+   "color": "blue",
+   "exerciseIds": [
+    "22355c61-04f0-536d-91ee-2c4662ce18f6",
+    "3b1f6acb-a776-5595-8dcf-0a75d2f20d64",
+    "bf900c97-2083-5fd1-a49b-6d08db0b5c66",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "ea68d378-5b6f-59e9-bb22-05afb805ff1d"
+   ],
+   "targets": {
+    "22355c61-04f0-536d-91ee-2c4662ce18f6": {
+     "sets": 3,
+     "repsMin": 4,
+     "repsMax": 6
+    },
+    "3b1f6acb-a776-5595-8dcf-0a75d2f20d64": {
+     "sets": 2,
+     "repsMin": 5,
+     "repsMax": 8
+    },
+    "bf900c97-2083-5fd1-a49b-6d08db0b5c66": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 8
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "ea68d378-5b6f-59e9-bb22-05afb805ff1d": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    }
+   }
+  },
+  "a26c1bfd-1937-509e-bd55-1801d2667433": {
+   "id": "a26c1bfd-1937-509e-bd55-1801d2667433",
+   "name": "Deadlift + Pull Day A (Build)",
+   "color": "plum",
+   "exerciseIds": [
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2",
+    "a965b489-1945-5c7f-9810-669a3051b34b",
+    "5889b9b5-aa73-5f4e-9bd6-1b60e9eae670",
+    "335c4acc-26dd-5b65-a520-21a266a7d182",
+    "a8ae2acc-09ca-5489-b130-146b8aaaaa60"
+   ],
+   "targets": {
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2": {
+     "sets": 2,
+     "repsMin": 4,
+     "repsMax": 5
+    },
+    "a965b489-1945-5c7f-9810-669a3051b34b": {
+     "sets": 2,
+     "repsMin": 4,
+     "repsMax": 6
+    },
+    "5889b9b5-aa73-5f4e-9bd6-1b60e9eae670": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 8
+    },
+    "335c4acc-26dd-5b65-a520-21a266a7d182": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 8
+    },
+    "a8ae2acc-09ca-5489-b130-146b8aaaaa60": {
+     "sets": 2,
+     "repsMin": 12,
+     "repsMax": 15
+    }
+   }
+  },
+  "e48f56e4-d7e9-535e-9da4-c61bb39ef79e": {
+   "id": "e48f56e4-d7e9-535e-9da4-c61bb39ef79e",
+   "name": "Squat Day (Deload)",
+   "color": "green",
+   "exerciseIds": [
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9",
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "7ba6dcaa-cd33-5c3c-b9fb-d2afb6884cf7"
+   ],
+   "targets": {
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9": {
+     "sets": 2,
+     "repsMin": 5,
+     "repsMax": 5
+    },
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 10
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 2,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "7ba6dcaa-cd33-5c3c-b9fb-d2afb6884cf7": {
+     "sets": 2,
+     "repsMin": 12,
+     "repsMax": 12
+    }
+   }
+  },
+  "f6b5a7da-e800-51c1-9933-5ed2bd44baf4": {
+   "id": "f6b5a7da-e800-51c1-9933-5ed2bd44baf4",
+   "name": "Upper Day (Deload)",
+   "color": "green",
+   "exerciseIds": [
+    "22355c61-04f0-536d-91ee-2c4662ce18f6",
+    "5ad69b72-3ca1-559f-b20f-4efd9ed96a27",
+    "0e56b92f-42c5-596e-b625-b394f74625d4",
+    "335c4acc-26dd-5b65-a520-21a266a7d182"
+   ],
+   "targets": {
+    "22355c61-04f0-536d-91ee-2c4662ce18f6": {
+     "sets": 2,
+     "repsMin": 5,
+     "repsMax": 5
+    },
+    "5ad69b72-3ca1-559f-b20f-4efd9ed96a27": {
+     "sets": 2,
+     "repsMin": 8,
+     "repsMax": 8
+    },
+    "0e56b92f-42c5-596e-b625-b394f74625d4": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 6
+    },
+    "335c4acc-26dd-5b65-a520-21a266a7d182": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 10
+    }
+   }
+  },
+  "458b392c-b197-52bc-8966-cbff4390c310": {
+   "id": "458b392c-b197-52bc-8966-cbff4390c310",
+   "name": "Squat Day A (Strength)",
+   "color": "rust",
+   "exerciseIds": [
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9",
+    "3c5f09f5-23b7-5d27-b87d-01366627c94c",
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "2b1c9be7-82e3-536d-87b2-6a91fe71f12f",
+    "7ba6dcaa-cd33-5c3c-b9fb-d2afb6884cf7"
+   ],
+   "targets": {
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9": {
+     "sets": 3,
+     "repsMin": 3,
+     "repsMax": 5
+    },
+    "3c5f09f5-23b7-5d27-b87d-01366627c94c": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 10
+    },
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "2b1c9be7-82e3-536d-87b2-6a91fe71f12f": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    },
+    "7ba6dcaa-cd33-5c3c-b9fb-d2afb6884cf7": {
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 15
+    }
+   }
+  },
+  "3e1ccb2d-f2ca-5e7d-b972-66f608c3bd6a": {
+   "id": "3e1ccb2d-f2ca-5e7d-b972-66f608c3bd6a",
+   "name": "Bench Day A (Strength)",
+   "color": "blue",
+   "exerciseIds": [
+    "22355c61-04f0-536d-91ee-2c4662ce18f6",
+    "3b1f6acb-a776-5595-8dcf-0a75d2f20d64",
+    "bf900c97-2083-5fd1-a49b-6d08db0b5c66",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "ea68d378-5b6f-59e9-bb22-05afb805ff1d"
+   ],
+   "targets": {
+    "22355c61-04f0-536d-91ee-2c4662ce18f6": {
+     "sets": 3,
+     "repsMin": 3,
+     "repsMax": 5
+    },
+    "3b1f6acb-a776-5595-8dcf-0a75d2f20d64": {
+     "sets": 2,
+     "repsMin": 4,
+     "repsMax": 6
+    },
+    "bf900c97-2083-5fd1-a49b-6d08db0b5c66": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 8
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "ea68d378-5b6f-59e9-bb22-05afb805ff1d": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    }
+   }
+  },
+  "6a1158ed-ddb4-5779-ab0f-2c64d2441b9c": {
+   "id": "6a1158ed-ddb4-5779-ab0f-2c64d2441b9c",
+   "name": "Deadlift + Pull Day A (Strength)",
+   "color": "plum",
+   "exerciseIds": [
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2",
+    "a965b489-1945-5c7f-9810-669a3051b34b",
+    "5889b9b5-aa73-5f4e-9bd6-1b60e9eae670",
+    "335c4acc-26dd-5b65-a520-21a266a7d182",
+    "a8ae2acc-09ca-5489-b130-146b8aaaaa60"
+   ],
+   "targets": {
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2": {
+     "sets": 2,
+     "repsMin": 3,
+     "repsMax": 4
+    },
+    "a965b489-1945-5c7f-9810-669a3051b34b": {
+     "sets": 2,
+     "repsMin": 3,
+     "repsMax": 5
+    },
+    "5889b9b5-aa73-5f4e-9bd6-1b60e9eae670": {
+     "sets": 2,
+     "repsMin": 5,
+     "repsMax": 8
+    },
+    "335c4acc-26dd-5b65-a520-21a266a7d182": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 8
+    },
+    "a8ae2acc-09ca-5489-b130-146b8aaaaa60": {
+     "sets": 2,
+     "repsMin": 12,
+     "repsMax": 15
+    }
+   }
+  },
+  "984e6036-0055-5d21-bdf3-22c250bd9264": {
+   "id": "984e6036-0055-5d21-bdf3-22c250bd9264",
+   "name": "Squat Day B (Strength)",
+   "color": "rust",
+   "exerciseIds": [
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9",
+    "6c5be587-e0e6-5fbd-bf2d-9a59161c2f81",
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf",
+    "332b88fc-4783-5ea1-85bd-ab834b4ebf2e",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "7895625c-b4fd-5078-a622-09ee6848da9d"
+   ],
+   "targets": {
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9": {
+     "sets": 3,
+     "repsMin": 3,
+     "repsMax": 4
+    },
+    "6c5be587-e0e6-5fbd-bf2d-9a59161c2f81": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 10
+    },
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    },
+    "332b88fc-4783-5ea1-85bd-ab834b4ebf2e": {
+     "sets": 2,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "7895625c-b4fd-5078-a622-09ee6848da9d": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    }
+   }
+  },
+  "664d4b7f-968d-543d-bb76-6cf65b5af7d3": {
+   "id": "664d4b7f-968d-543d-bb76-6cf65b5af7d3",
+   "name": "Bench Day B (Strength)",
+   "color": "blue",
+   "exerciseIds": [
+    "22355c61-04f0-536d-91ee-2c4662ce18f6",
+    "6f2ffa0b-c381-5c33-a2e5-ccc3f3761f3b",
+    "0e56b92f-42c5-596e-b625-b394f74625d4",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "2bb98ac4-7e76-5bc7-8cea-ea6c6139fe51"
+   ],
+   "targets": {
+    "22355c61-04f0-536d-91ee-2c4662ce18f6": {
+     "sets": 3,
+     "repsMin": 3,
+     "repsMax": 4
+    },
+    "6f2ffa0b-c381-5c33-a2e5-ccc3f3761f3b": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 8
+    },
+    "0e56b92f-42c5-596e-b625-b394f74625d4": {
+     "sets": 2,
+     "repsMin": 4,
+     "repsMax": 6
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "2bb98ac4-7e76-5bc7-8cea-ea6c6139fe51": {
+     "sets": 2,
+     "repsMin": 8,
+     "repsMax": 10
+    }
+   }
+  },
+  "7a372945-e032-5124-8669-be3531eae5e3": {
+   "id": "7a372945-e032-5124-8669-be3531eae5e3",
+   "name": "Deadlift + Pull Day B (Strength)",
+   "color": "plum",
+   "exerciseIds": [
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2",
+    "70490598-cba3-5b7a-8732-6c5c35234e86",
+    "ff41b0a8-1fe1-517d-9751-c90fd2459f0d",
+    "a604a71b-b149-5c00-bce9-2e331a30e43a",
+    "0142fa34-bf59-543a-8195-1525acaa7874"
+   ],
+   "targets": {
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2": {
+     "sets": 2,
+     "repsMin": 3,
+     "repsMax": 3
+    },
+    "70490598-cba3-5b7a-8732-6c5c35234e86": {
+     "sets": 2,
+     "repsMin": 3,
+     "repsMax": 5
+    },
+    "ff41b0a8-1fe1-517d-9751-c90fd2459f0d": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 10
+    },
+    "a604a71b-b149-5c00-bce9-2e331a30e43a": {
+     "sets": 2,
+     "repsMin": 8,
+     "repsMax": 10
+    },
+    "0142fa34-bf59-543a-8195-1525acaa7874": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    }
+   }
+  },
+  "5be7661b-7ad5-5a26-95a8-fd4578fcd998": {
+   "id": "5be7661b-7ad5-5a26-95a8-fd4578fcd998",
+   "name": "Squat Day (Peak)",
+   "color": "rust",
+   "exerciseIds": [
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9",
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "7ba6dcaa-cd33-5c3c-b9fb-d2afb6884cf7"
+   ],
+   "targets": {
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9": {
+     "sets": 2,
+     "repsMin": 2,
+     "repsMax": 3
+    },
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf": {
+     "sets": 2,
+     "repsMin": 8,
+     "repsMax": 10
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "7ba6dcaa-cd33-5c3c-b9fb-d2afb6884cf7": {
+     "sets": 3,
+     "repsMin": 10,
+     "repsMax": 15
+    }
+   }
+  },
+  "a86e88d1-aa20-5427-bd25-d2b6d2e22ccb": {
+   "id": "a86e88d1-aa20-5427-bd25-d2b6d2e22ccb",
+   "name": "Bench Day (Peak)",
+   "color": "blue",
+   "exerciseIds": [
+    "22355c61-04f0-536d-91ee-2c4662ce18f6",
+    "3b1f6acb-a776-5595-8dcf-0a75d2f20d64",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "2b1c9be7-82e3-536d-87b2-6a91fe71f12f"
+   ],
+   "targets": {
+    "22355c61-04f0-536d-91ee-2c4662ce18f6": {
+     "sets": 2,
+     "repsMin": 2,
+     "repsMax": 3
+    },
+    "3b1f6acb-a776-5595-8dcf-0a75d2f20d64": {
+     "sets": 2,
+     "repsMin": 4,
+     "repsMax": 6
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "2b1c9be7-82e3-536d-87b2-6a91fe71f12f": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    }
+   }
+  },
+  "cf420e75-acdd-5e5b-8eb5-690bad42fb2a": {
+   "id": "cf420e75-acdd-5e5b-8eb5-690bad42fb2a",
+   "name": "Deadlift + Pull Day (Peak)",
+   "color": "plum",
+   "exerciseIds": [
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2",
+    "a965b489-1945-5c7f-9810-669a3051b34b",
+    "335c4acc-26dd-5b65-a520-21a266a7d182",
+    "a8ae2acc-09ca-5489-b130-146b8aaaaa60"
+   ],
+   "targets": {
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2": {
+     "sets": 2,
+     "repsMin": 2,
+     "repsMax": 2
+    },
+    "a965b489-1945-5c7f-9810-669a3051b34b": {
+     "sets": 2,
+     "repsMin": 3,
+     "repsMax": 4
+    },
+    "335c4acc-26dd-5b65-a520-21a266a7d182": {
+     "sets": 2,
+     "repsMin": 6,
+     "repsMax": 8
+    },
+    "a8ae2acc-09ca-5489-b130-146b8aaaaa60": {
+     "sets": 2,
+     "repsMin": 12,
+     "repsMax": 15
+    }
+   }
+  },
+  "98401b70-68e3-5c68-a755-b1186c1779e4": {
+   "id": "98401b70-68e3-5c68-a755-b1186c1779e4",
+   "name": "Test Squat",
+   "color": "gold",
+   "exerciseIds": [
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9",
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf"
+   ],
+   "targets": {
+    "fbdf57ac-a729-5b0a-bf6f-1d76c4ee67c9": {
+     "sets": 1,
+     "repsMin": 1,
+     "repsMax": 1
+    },
+    "da9e2d15-ada4-5dbf-82df-12b6b6c60eaf": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 10
+    }
+   }
+  },
+  "e5e61d43-3b46-579e-85b0-8d88b288ad16": {
+   "id": "e5e61d43-3b46-579e-85b0-8d88b288ad16",
+   "name": "Test Bench",
+   "color": "gold",
+   "exerciseIds": [
+    "22355c61-04f0-536d-91ee-2c4662ce18f6",
+    "a965b489-1945-5c7f-9810-669a3051b34b",
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458"
+   ],
+   "targets": {
+    "22355c61-04f0-536d-91ee-2c4662ce18f6": {
+     "sets": 1,
+     "repsMin": 1,
+     "repsMax": 1
+    },
+    "a965b489-1945-5c7f-9810-669a3051b34b": {
+     "sets": 1,
+     "repsMin": 1,
+     "repsMax": 1
+    },
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 2,
+     "repsMin": 12,
+     "repsMax": 15
+    }
+   }
+  },
+  "e0133976-5330-583e-9a82-c146e295f4b2": {
+   "id": "e0133976-5330-583e-9a82-c146e295f4b2",
+   "name": "Test Deadlift",
+   "color": "gold",
+   "exerciseIds": [
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2",
+    "335c4acc-26dd-5b65-a520-21a266a7d182"
+   ],
+   "targets": {
+    "612e029b-bc5c-581a-a1ed-04c63b58a1d2": {
+     "sets": 1,
+     "repsMin": 1,
+     "repsMax": 1
+    },
+    "335c4acc-26dd-5b65-a520-21a266a7d182": {
+     "sets": 2,
+     "repsMin": 8,
+     "repsMax": 10
+    }
+   }
+  },
+  "e2490456-e059-5e81-994f-cf4e108e6c94": {
+   "id": "e2490456-e059-5e81-994f-cf4e108e6c94",
+   "name": "Arms & Delts (optional)",
+   "color": "plum",
+   "exerciseIds": [
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458",
+    "ee9339ec-efc4-5628-8ff5-4646c0f8b6c9",
+    "7895625c-b4fd-5078-a622-09ee6848da9d",
+    "c1bcdbf2-f40e-5100-9711-cfedc34ec5e7",
+    "05e11506-348f-597d-8410-df152bd8ba8f"
+   ],
+   "targets": {
+    "f3e5f843-4554-5fdc-9f8c-fd2efaeb2458": {
+     "sets": 3,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "ee9339ec-efc4-5628-8ff5-4646c0f8b6c9": {
+     "sets": 2,
+     "repsMin": 12,
+     "repsMax": 15
+    },
+    "7895625c-b4fd-5078-a622-09ee6848da9d": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 12
+    },
+    "c1bcdbf2-f40e-5100-9711-cfedc34ec5e7": {
+     "sets": 2,
+     "repsMin": 10,
+     "repsMax": 15
+    },
+    "05e11506-348f-597d-8410-df152bd8ba8f": {
+     "sets": 2,
+     "repsMin": 12,
+     "repsMax": 15
+    }
+   }
+  }
+ },
+ "runTemplates": {
+  "5e4ecbd7-4377-56a2-8ba2-391038249065": {
+   "id": "5e4ecbd7-4377-56a2-8ba2-391038249065",
+   "name": "Easy Run 3 km",
+   "color": "green",
+   "goal": "3 km, conversational pace. Stop if the feet hurt."
+  },
+  "bdf550d4-d01c-5e54-9de5-4b29801584d2": {
+   "id": "bdf550d4-d01c-5e54-9de5-4b29801584d2",
+   "name": "Easy Run 4 km",
+   "color": "green",
+   "goal": "4 km, conversational pace. Stop if the feet hurt."
+  },
+  "1a659808-7a42-531c-92c3-4c0d11017ba5": {
+   "id": "1a659808-7a42-531c-92c3-4c0d11017ba5",
+   "name": "Tempo Run 4 km",
+   "color": "teal",
+   "goal": "4 km"
+  },
+  "c9ed4fd4-d815-5d78-9226-010caad67cc4": {
+   "id": "c9ed4fd4-d815-5d78-9226-010caad67cc4",
+   "name": "Long Run 6 km",
+   "color": "teal",
+   "goal": "6 km"
+  },
+  "fe8ff9a5-10f2-5263-875e-aa937ee78030": {
+   "id": "fe8ff9a5-10f2-5263-875e-aa937ee78030",
+   "name": "Recovery Run 4 km",
+   "color": "green",
+   "goal": "4 km, easy"
+  },
+  "a33728ce-2e6a-559c-9c71-4bd6b6ce9c2b": {
+   "id": "a33728ce-2e6a-559c-9c71-4bd6b6ce9c2b",
+   "name": "Intervals 6x400 m",
+   "color": "teal",
+   "goal": "6x400 m"
+  },
+  "435dc311-0ec8-5e52-a7c7-a6752af90b04": {
+   "id": "435dc311-0ec8-5e52-a7c7-a6752af90b04",
+   "name": "Long Run 7 km",
+   "color": "teal",
+   "goal": "7 km"
+  },
+  "57ff12cd-7a37-53ec-8192-88429c01dbb2": {
+   "id": "57ff12cd-7a37-53ec-8192-88429c01dbb2",
+   "name": "Tempo Run 5 km",
+   "color": "teal",
+   "goal": "5 km"
+  },
+  "e965f4d3-75f7-548f-9533-55771794c141": {
+   "id": "e965f4d3-75f7-548f-9533-55771794c141",
+   "name": "5k Time Trial",
+   "color": "gold",
+   "goal": ""
+  }
+ },
+ "plans": {
+  "0c409784-8ef0-5489-8ad9-5cc26378f76f": {
+   "id": "0c409784-8ef0-5489-8ad9-5cc26378f76f",
+   "name": "Back to Peak Restart W1",
+   "goal": "RPE 7, first week after the tattoo break. Bench 110, squat 85, deadlift 120. Weighted pull-ups +10, weighted dips +15.",
+   "workoutIds": [
+    "9406c834-a310-5075-9c89-21ac6e050e98",
+    "2665c3b3-4c52-5a8e-9577-a6275e446c6f",
+    "b0c707e6-548b-5461-b5b1-e8f42aa50fdc"
+   ],
+   "runTemplateIds": [
+    "5e4ecbd7-4377-56a2-8ba2-391038249065",
+    "bdf550d4-d01c-5e54-9de5-4b29801584d2"
+   ],
+   "itemOrder": [
+    {
+     "type": "run",
+     "id": "5e4ecbd7-4377-56a2-8ba2-391038249065"
+    },
+    {
+     "type": "workout",
+     "id": "9406c834-a310-5075-9c89-21ac6e050e98"
+    },
+    {
+     "type": "workout",
+     "id": "2665c3b3-4c52-5a8e-9577-a6275e446c6f"
+    },
+    {
+     "type": "run",
+     "id": "bdf550d4-d01c-5e54-9de5-4b29801584d2"
+    },
+    {
+     "type": "workout",
+     "id": "b0c707e6-548b-5461-b5b1-e8f42aa50fdc"
+    }
+   ]
+  },
+  "388941f2-9e39-51d6-8d62-82c185da40d0": {
+   "id": "388941f2-9e39-51d6-8d62-82c185da40d0",
+   "name": "Back to Peak Restart W2",
+   "goal": "Bench 112.5-115, squat 87.5-90, deadlift 127.5. Weighted chin-ups +12.5.",
+   "workoutIds": [
+    "12f149b7-4c87-5934-ab71-3336c1d8b956",
+    "3a7a93af-9021-5468-96be-6a0ef5db254d",
+    "e292072b-174c-534b-a5b6-5b76b274642c"
+   ],
+   "runTemplateIds": [
+    "bdf550d4-d01c-5e54-9de5-4b29801584d2",
+    "1a659808-7a42-531c-92c3-4c0d11017ba5"
+   ],
+   "itemOrder": [
+    {
+     "type": "run",
+     "id": "bdf550d4-d01c-5e54-9de5-4b29801584d2"
+    },
+    {
+     "type": "workout",
+     "id": "12f149b7-4c87-5934-ab71-3336c1d8b956"
+    },
+    {
+     "type": "workout",
+     "id": "3a7a93af-9021-5468-96be-6a0ef5db254d"
+    },
+    {
+     "type": "run",
+     "id": "1a659808-7a42-531c-92c3-4c0d11017ba5"
+    },
+    {
+     "type": "workout",
+     "id": "e292072b-174c-534b-a5b6-5b76b274642c"
+    }
+   ]
+  },
+  "285bc003-9d5d-576b-a2c0-cbe3cb1f8cd1": {
+   "id": "285bc003-9d5d-576b-a2c0-cbe3cb1f8cd1",
+   "name": "Back to Peak Restart W3",
+   "goal": "Bench 117.5-120, squat 92.5-95, deadlift 132.5. Weighted pull-ups +15, dips +20. Long run week.",
+   "workoutIds": [
+    "b4e0812f-4abd-5aa4-992b-aaa827633b10",
+    "a9ee2819-679d-5db1-9242-a10b6e55a3c6",
+    "a26c1bfd-1937-509e-bd55-1801d2667433"
+   ],
+   "runTemplateIds": [
+    "bdf550d4-d01c-5e54-9de5-4b29801584d2",
+    "c9ed4fd4-d815-5d78-9226-010caad67cc4"
+   ],
+   "itemOrder": [
+    {
+     "type": "run",
+     "id": "bdf550d4-d01c-5e54-9de5-4b29801584d2"
+    },
+    {
+     "type": "workout",
+     "id": "b4e0812f-4abd-5aa4-992b-aaa827633b10"
+    },
+    {
+     "type": "workout",
+     "id": "a9ee2819-679d-5db1-9242-a10b6e55a3c6"
+    },
+    {
+     "type": "run",
+     "id": "c9ed4fd4-d815-5d78-9226-010caad67cc4"
+    },
+    {
+     "type": "workout",
+     "id": "a26c1bfd-1937-509e-bd55-1801d2667433"
+    }
+   ]
+  },
+  "3378b632-8b4a-59c9-b50e-e8d703c611c5": {
+   "id": "3378b632-8b4a-59c9-b50e-e8d703c611c5",
+   "name": "Back to Peak Restart W4",
+   "goal": "Deload: bench 90, squat 70, bodyweight pull-ups, nothing near failure. No deadlifts, no belt.",
+   "workoutIds": [
+    "e48f56e4-d7e9-535e-9da4-c61bb39ef79e",
+    "f6b5a7da-e800-51c1-9933-5ed2bd44baf4"
+   ],
+   "runTemplateIds": [
+    "5e4ecbd7-4377-56a2-8ba2-391038249065",
+    "fe8ff9a5-10f2-5263-875e-aa937ee78030"
+   ],
+   "itemOrder": [
+    {
+     "type": "run",
+     "id": "5e4ecbd7-4377-56a2-8ba2-391038249065"
+    },
+    {
+     "type": "workout",
+     "id": "e48f56e4-d7e9-535e-9da4-c61bb39ef79e"
+    },
+    {
+     "type": "workout",
+     "id": "f6b5a7da-e800-51c1-9933-5ed2bd44baf4"
+    },
+    {
+     "type": "run",
+     "id": "fe8ff9a5-10f2-5263-875e-aa937ee78030"
+    }
+   ]
+  },
+  "40d2ce0c-f08b-50e1-81f7-8045523a118a": {
+   "id": "40d2ce0c-f08b-50e1-81f7-8045523a118a",
+   "name": "Back to Peak Restart W5",
+   "goal": "Bench 125, squat 97.5-100, deadlift 140. Weighted pull-ups +17.5-20, dips +22.5.",
+   "workoutIds": [
+    "458b392c-b197-52bc-8966-cbff4390c310",
+    "3e1ccb2d-f2ca-5e7d-b972-66f608c3bd6a",
+    "6a1158ed-ddb4-5779-ab0f-2c64d2441b9c"
+   ],
+   "runTemplateIds": [
+    "bdf550d4-d01c-5e54-9de5-4b29801584d2",
+    "a33728ce-2e6a-559c-9c71-4bd6b6ce9c2b"
+   ],
+   "itemOrder": [
+    {
+     "type": "run",
+     "id": "bdf550d4-d01c-5e54-9de5-4b29801584d2"
+    },
+    {
+     "type": "workout",
+     "id": "458b392c-b197-52bc-8966-cbff4390c310"
+    },
+    {
+     "type": "workout",
+     "id": "3e1ccb2d-f2ca-5e7d-b972-66f608c3bd6a"
+    },
+    {
+     "type": "run",
+     "id": "a33728ce-2e6a-559c-9c71-4bd6b6ce9c2b"
+    },
+    {
+     "type": "workout",
+     "id": "6a1158ed-ddb4-5779-ab0f-2c64d2441b9c"
+    }
+   ]
+  },
+  "8ea85d7e-2bbc-5e08-ad23-9bac581eb8c8": {
+   "id": "8ea85d7e-2bbc-5e08-ad23-9bac581eb8c8",
+   "name": "Back to Peak Restart W6",
+   "goal": "Bench 127.5-130, squat 100-102.5, deadlift 145. Weighted chin-ups +20. Long run week.",
+   "workoutIds": [
+    "984e6036-0055-5d21-bdf3-22c250bd9264",
+    "664d4b7f-968d-543d-bb76-6cf65b5af7d3",
+    "7a372945-e032-5124-8669-be3531eae5e3"
+   ],
+   "runTemplateIds": [
+    "bdf550d4-d01c-5e54-9de5-4b29801584d2",
+    "435dc311-0ec8-5e52-a7c7-a6752af90b04"
+   ],
+   "itemOrder": [
+    {
+     "type": "run",
+     "id": "bdf550d4-d01c-5e54-9de5-4b29801584d2"
+    },
+    {
+     "type": "workout",
+     "id": "984e6036-0055-5d21-bdf3-22c250bd9264"
+    },
+    {
+     "type": "workout",
+     "id": "664d4b7f-968d-543d-bb76-6cf65b5af7d3"
+    },
+    {
+     "type": "run",
+     "id": "435dc311-0ec8-5e52-a7c7-a6752af90b04"
+    },
+    {
+     "type": "workout",
+     "id": "7a372945-e032-5124-8669-be3531eae5e3"
+    }
+   ]
+  },
+  "113c436c-a0e1-5194-ac32-892712fdc2cd": {
+   "id": "113c436c-a0e1-5194-ac32-892712fdc2cd",
+   "name": "Back to Peak Restart W7",
+   "goal": "Heaviest week, low volume: bench 135, squat 107.5-110, deadlift 150-155. Weighted pull-ups +22.5-25. Full rest between sets.",
+   "workoutIds": [
+    "5be7661b-7ad5-5a26-95a8-fd4578fcd998",
+    "a86e88d1-aa20-5427-bd25-d2b6d2e22ccb",
+    "cf420e75-acdd-5e5b-8eb5-690bad42fb2a"
+   ],
+   "runTemplateIds": [
+    "bdf550d4-d01c-5e54-9de5-4b29801584d2",
+    "57ff12cd-7a37-53ec-8192-88429c01dbb2"
+   ],
+   "itemOrder": [
+    {
+     "type": "run",
+     "id": "bdf550d4-d01c-5e54-9de5-4b29801584d2"
+    },
+    {
+     "type": "workout",
+     "id": "5be7661b-7ad5-5a26-95a8-fd4578fcd998"
+    },
+    {
+     "type": "workout",
+     "id": "a86e88d1-aa20-5427-bd25-d2b6d2e22ccb"
+    },
+    {
+     "type": "run",
+     "id": "57ff12cd-7a37-53ec-8192-88429c01dbb2"
+    },
+    {
+     "type": "workout",
+     "id": "cf420e75-acdd-5e5b-8eb5-690bad42fb2a"
+    }
+   ]
+  },
+  "b5533772-03ae-5032-9f80-f7f4b4a3eebb": {
+   "id": "b5533772-03ae-5032-9f80-f7f4b4a3eebb",
+   "name": "Back to Peak Restart W8",
+   "goal": "Singles. Bench 140 > 145 > 150. Squat 110 > 115 > 120. Deadlift 155 > 160 > 165. Log the heaviest clean single. 5k only if the feet are fine.",
+   "workoutIds": [
+    "98401b70-68e3-5c68-a755-b1186c1779e4",
+    "e5e61d43-3b46-579e-85b0-8d88b288ad16",
+    "e0133976-5330-583e-9a82-c146e295f4b2"
+   ],
+   "runTemplateIds": [
+    "5e4ecbd7-4377-56a2-8ba2-391038249065",
+    "e965f4d3-75f7-548f-9533-55771794c141"
+   ],
+   "itemOrder": [
+    {
+     "type": "run",
+     "id": "5e4ecbd7-4377-56a2-8ba2-391038249065"
+    },
+    {
+     "type": "workout",
+     "id": "98401b70-68e3-5c68-a755-b1186c1779e4"
+    },
+    {
+     "type": "workout",
+     "id": "e5e61d43-3b46-579e-85b0-8d88b288ad16"
+    },
+    {
+     "type": "run",
+     "id": "e965f4d3-75f7-548f-9533-55771794c141"
+    },
+    {
+     "type": "workout",
+     "id": "e0133976-5330-583e-9a82-c146e295f4b2"
+    }
+   ]
+  }
+ },
+ "programs": {
+  "8a5e1f4f-e48b-587f-bf18-18b5b6332343": {
+   "id": "8a5e1f4f-e48b-587f-bf18-18b5b6332343",
+   "name": "Back to Peak: Restart",
+   "goal": "Replaces Back to Peak after the tattoo rest week. Bench 150, squat 120, deadlift 165. Each big lift once a week, 2 sets default, weighted calisthenics, shoulders/arms/forearms on every lifting day.",
+   "startDate": null,
+   "weeks": [
+    {
+     "id": "61825aa6-8c05-56dd-b38e-c3f507ca4cc4",
+     "label": "Week 1",
+     "note": "Build: first week back (tattoo + a week off)",
+     "planId": "0c409784-8ef0-5489-8ad9-5cc26378f76f"
+    },
+    {
+     "id": "530e9c33-3a14-52a1-bcd4-ef28c5be1aed",
+     "label": "Week 2",
+     "note": "Build: B variations",
+     "planId": "388941f2-9e39-51d6-8d62-82c185da40d0"
+    },
+    {
+     "id": "82d7d171-e218-5d2b-bb90-c98d353f033b",
+     "label": "Week 3",
+     "note": "Build: A variations, heavier",
+     "planId": "285bc003-9d5d-576b-a2c0-cbe3cb1f8cd1"
+    },
+    {
+     "id": "3234d911-90e6-5eed-8dbc-f430557d00aa",
+     "label": "Week 4",
+     "note": "DELOAD",
+     "planId": "3378b632-8b4a-59c9-b50e-e8d703c611c5"
+    },
+    {
+     "id": "fe34e776-faa3-53ac-b9da-1acec702a705",
+     "label": "Week 5",
+     "note": "Strength: A variations",
+     "planId": "40d2ce0c-f08b-50e1-81f7-8045523a118a"
+    },
+    {
+     "id": "935bc8fd-c0ac-5ddf-84c4-d06fa6ab4237",
+     "label": "Week 6",
+     "note": "Strength: B variations, heavier",
+     "planId": "8ea85d7e-2bbc-5e08-ad23-9bac581eb8c8"
+    },
+    {
+     "id": "9963d5b7-e58a-579a-a866-155db1e1b7a7",
+     "label": "Week 7",
+     "note": "Peak: heaviest week, low volume",
+     "planId": "113c436c-a0e1-5194-ac32-892712fdc2cd"
+    },
+    {
+     "id": "b31b0631-3b01-5669-be8e-ef52d8052099",
+     "label": "Week 8",
+     "note": "Test week: singles + 5k time trial",
+     "planId": "b5533772-03ae-5032-9f80-f7f4b4a3eebb"
+    }
+   ]
+  }
+ }
+}

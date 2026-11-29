@@ -1,0 +1,359 @@
+/**
+ * screens/settings.js
+ * ------------------------------------------------------------------
+ * The Settings modal (gear icon) and everything backup/sharing
+ * related: full export/import (destructive - see backupRepository's
+ * restore()), and non-destructive sharing of a single workout or
+ * plan (see backupRepository's buildWorkoutSharePackage /
+ * buildPlanSharePackage / mergeImportPackage).
+ *
+ * The actual file I/O goes through Capacitor's Filesystem + Share
+ * plugins, accessed via window.Capacitor.Plugins rather than an
+ * import - these are native plugins injected by the Capacitor
+ * runtime at startup, not something bundled into the web app itself.
+ * ------------------------------------------------------------------
+ */
+
+import { icon, esc, toast, openModal, closeModal, confirmModal, withLoading, setTopbar, largeTitle } from '../helpers.js';
+import { $app } from '../dom.js';
+import { popToRoot, push, pop, switchTab } from '../../state/navigation.js';
+import * as PinRepo from '../../data/pinRepository.js';
+import * as ProgramRepo from '../../data/programRepository.js';
+import { requestRender } from '../../state/renderBus.js';
+import * as WorkoutRepo from '../../data/workoutRepository.js';
+import * as PlanRepo from '../../data/planRepository.js';
+import * as BackupRepo from '../../data/backupRepository.js';
+import { todayStr } from '../../data/storage.js';
+import * as AuthRepo from '../../data/authRepository.js';
+import * as SyncRepo from '../../data/syncRepository.js';
+import * as AI from '../../data/macroAI.js';
+
+/** Provider, key, model for AI macro estimates. Stored only on this device (see macroAI.js). */
+export function openAISettingsModal() {
+  const s = AI.getAISettings();
+  let mode = AI.getFoodMode(s);
+  let provider = s.provider || 'gemini';
+  const root = openModal(`
+    <h2>Food Macros</h2>
+    <div class="field"><label>How do you track food?</label><div class="g-seg" id="foodMode">
+      ${[['text', 'Just food'], ['manual', 'Manual'], ['ai', 'AI']].map(([k, l]) => `<button type="button" data-m="${k}">${l}</button>`).join('')}
+    </div><p class="hf-hint" id="modeHelp"></p></div>
+    <div id="aiBlock">
+    <div class="field"><label>AI provider</label><div class="g-seg" id="aiProv">
+      ${[['gemini', 'Gemini'], ['openai', 'GPT'], ['ollama', 'Ollama']].map(([k, l]) => `<button type="button" data-p="${k}" class="${provider === k ? 'on' : ''}">${l}</button>`).join('')}
+    </div><p class="hf-hint" id="aiHelp"></p></div>
+    <div class="field" id="aiKeyField"><label>API key</label><input type="password" id="aiKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key" value="${esc(s.apiKey)}" /></div>
+    <div class="field" id="aiUrlField"><label>Ollama address</label><input type="url" id="aiUrl" autocapitalize="off" placeholder="http://192.168.1.20:11434" value="${esc(s.ollamaUrl)}" /><p class="hf-hint">On a phone, use your PC's address on the home Wi-Fi, not localhost.</p></div>
+    <div class="field" id="aiModelField"><label>Model</label><input type="text" id="aiModel" autocapitalize="off" spellcheck="false" value="${esc(s.model)}" /></div>
+    <button type="button" class="btn ghost small" id="aiTest">Test connection</button>
+    <p class="hf-hint" id="aiTestOut"></p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" id="aiCancel">Cancel</button>
+      <button class="btn primary" id="aiSave">Save</button>
+    </div>
+  `);
+  const sync = () => {
+    const p = AI.PROVIDERS[provider];
+    root.querySelectorAll('#foodMode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    root.querySelector('#modeHelp').textContent = { text: 'Only write what you ate. No kcal or macro fields.', manual: 'Write what you ate, and type kcal and macros yourself if you want.', ai: 'Write what you ate, tap Estimate and the AI fills in kcal and macros. You can still change them.' }[mode];
+    root.querySelector('#aiBlock').hidden = mode !== 'ai';
+    root.querySelectorAll('#aiProv button').forEach(b => b.classList.toggle('on', b.dataset.p === provider));
+    root.querySelector('#aiKeyField').hidden = !p.needsKey;
+    root.querySelector('#aiUrlField').hidden = provider !== 'ollama';
+    root.querySelector('#aiModel').placeholder = p.defaultModel;
+    root.querySelector('#aiHelp').textContent = p.keyHelp;
+  };
+  const read = () => ({ foodMode: mode, provider, apiKey: root.querySelector('#aiKey').value.trim(), model: root.querySelector('#aiModel').value.trim(), ollamaUrl: root.querySelector('#aiUrl').value.trim() || 'http://localhost:11434' });
+  root.querySelector('#aiCancel').onclick = closeModal;
+  root.querySelectorAll('#aiProv button').forEach(b => b.onclick = () => { provider = b.dataset.p; sync(); });
+  root.querySelectorAll('#foodMode button').forEach(b => b.onclick = () => { mode = b.dataset.m; sync(); });
+  root.querySelector('#aiTest').onclick = async (e) => {
+    const out = root.querySelector('#aiTestOut');
+    out.textContent = 'Testing…';
+    try { out.textContent = await withLoading(e.currentTarget, 'Testing…', () => AI.testAI(read())); }
+    catch (err) { out.textContent = err.message; }
+  };
+  root.querySelector('#aiSave').onclick = () => {
+    const v = read();
+    if (mode === 'ai' && !AI.aiReady(v)) { root.querySelector('#aiTestOut').textContent = 'Paste an API key first (or pick Ollama).'; return; }
+    AI.saveAISettings(v); closeModal(); requestRender(); toast('Saved');
+  };
+  sync();
+}
+
+/** The gear icon / Home row: Settings is a full screen now (was a pop-up). */
+export function openSettingsModal() {
+  push({ type: 'settings' });
+}
+
+export function renderSettings() {
+  setTopbar({ title: 'Settings', back: pop });
+  $app.innerHTML = `
+    ${largeTitle('Settings')}
+    <div class="g-card" id="accountSection"><div class="g-row"><span class="g-grow dim">Checking sign-in…</span></div></div>
+    <div id="syncSection"></div>
+    <div class="g-label">Training</div>
+    <div class="g-card">
+      <div class="g-row tap" id="currentProgramRow"><span class="g-grow">Current Program</span><span class="g-val">${esc(currentProgramName())}</span><span class="g-chev">›</span></div>
+    </div>
+    <div class="g-label">Food</div>
+    <div class="g-card">
+      <div class="g-row tap" id="aiRow"><span class="g-grow">Macros</span><span class="g-val">${{ text: 'Not tracked', manual: 'Entered myself', ai: AI.aiReady() ? `AI (${esc(AI.aiLabel())})` : 'AI (not set up)' }[AI.getFoodMode()]}</span><span class="g-chev">›</span></div>
+    </div>
+    <div class="g-foot">Write what you ate and nothing else, add kcal and macros yourself, or let Gemini, GPT or Ollama estimate them. An AI key stays on this phone.</div>
+    <div class="g-label">Backup</div>
+    <div class="g-card g-actions">
+      <button type="button" class="g-action" id="exportBtn">Export Backup</button>
+      <button type="button" class="g-action" id="importBtn">Restore from Backup…</button>
+    </div>
+    <div class="g-foot">Export saves everything to a file, e.g. for a new phone. Restore replaces everything in the app. To add a single workout, plan or program, use Import on its own screen.</div>
+    <div class="g-card" style="margin-top:28px"><div class="g-row"><span class="g-grow">Version</span><span class="g-val">2026.11 ${document.documentElement.classList.contains('ios') ? '(iPhone)' : '(Android)'}</span></div></div>
+    <div id="signOutSection"></div>
+  `;
+  document.getElementById('exportBtn').onclick = (e) => withLoading(e.currentTarget, 'Exporting…', exportBackup);
+  document.getElementById('importBtn').onclick = (e) => triggerImportFilePicker(e.currentTarget);
+  document.getElementById('aiRow').onclick = openAISettingsModal;
+  document.getElementById('currentProgramRow').onclick = () => {
+    const id = PinRepo.getPinnedProgramId();
+    if (id) push({ type: 'programDetail', id }); else switchTab('programs');
+  };
+  renderAccountSection();
+}
+
+function currentProgramName() {
+  const id = PinRepo.getPinnedProgramId();
+  const p = id ? ProgramRepo.getProgram(id) : null;
+  return p ? p.name : 'None';
+}
+
+async function renderAccountSection() {
+  const section = document.getElementById('accountSection');
+  const syncSection = document.getElementById('syncSection');
+  const signOutSection = document.getElementById('signOutSection');
+  if (!section) return;
+  if (!AuthRepo.isAuthAvailable()) {
+    section.innerHTML = `<div class="g-row"><span class="g-grow dim">Sign-in isn't available in this build (browser preview).</span></div>`;
+    return;
+  }
+  const user = await AuthRepo.getCurrentUser();
+  if (!document.getElementById('accountSection')) return; // left the screen meanwhile
+  if (user) {
+    const name = user.displayName || user.email || 'Signed in';
+    section.innerHTML = `<div class="g-row st-account"><span class="st-avatar">${esc(name.trim().charAt(0).toUpperCase())}</span><span class="g-grow"><b>${esc(name)}</b>${user.email ? `<small class="g-sub">${esc(user.email)}</small>` : ''}</span></div>`;
+    if (SyncRepo.isSyncAvailable()) {
+      syncSection.innerHTML = `
+        <div class="g-label">Sync</div>
+        <div class="g-card">
+          <div class="g-row"><span class="g-grow">Auto-sync</span><span class="g-val" style="color:var(--green)">On</span></div>
+          <button type="button" class="g-action" id="syncPushBtn">Sync Now</button>
+          <button type="button" class="g-action" id="syncPullBtn">Restore from Cloud…</button>
+        </div>
+        <div class="g-foot">Changes sync in the background with the website and your other devices. Offline is fine, it catches up later.</div>`;
+      document.getElementById('syncPushBtn').onclick = (e) => withLoading(e.currentTarget, 'Syncing…', async () => {
+        try { await SyncRepo.pushToCloud(); toast('Synced to cloud'); }
+        catch (err) { console.error(err); toast('Sync failed - see console for details'); }
+      });
+      document.getElementById('syncPullBtn').onclick = async (e) => {
+        const ok = await confirmModal('Restore from cloud', 'This replaces everything currently in the app with your cloud backup. This can\'t be undone. Continue?', 'Restore');
+        if (!ok) return;
+        await withLoading(e.currentTarget, 'Restoring…', async () => {
+          try { await SyncRepo.pullFromCloud(); popToRoot(); requestRender(); toast('Restored from cloud'); }
+          catch (err) { console.error(err); toast(err.message || 'Restore failed'); }
+        });
+      };
+    }
+    signOutSection.innerHTML = `<div class="g-card" style="margin-top:28px"><button type="button" class="g-action danger center" id="signOutBtn">Sign Out</button></div>`;
+    document.getElementById('signOutBtn').onclick = async () => {
+      SyncRepo.disableAutoSync();
+      await AuthRepo.signOut();
+      toast('Signed out');
+      requestRender();
+    };
+  } else {
+    syncSection.innerHTML = '';
+    signOutSection.innerHTML = '';
+    section.innerHTML = `
+      <div class="g-row st-account"><span class="st-avatar">?</span><span class="g-grow"><b>Not signed in</b><small class="g-sub">Sign in to sync with the website and your other phone.</small></span></div>
+      <button type="button" class="g-action" id="signInBtn">Sign in with Google</button>`;
+    document.getElementById('signInBtn').onclick = (e) => withLoading(e.currentTarget, 'Signing in…', async () => {
+      try {
+        const signedInUser = await AuthRepo.signInWithGoogle();
+        if (signedInUser) {
+          toast('Signed in');
+          renderAccountSection();
+          SyncRepo.enableAutoSync(() => { popToRoot(); requestRender(); toast('Updated from another device'); });
+        }
+      } catch (err) {
+        console.error(err);
+        toast('Sign-in failed - see console for details');
+      }
+    });
+  }
+}
+
+async function exportBackup() {
+  const plugins = window.Capacitor && window.Capacitor.Plugins;
+  if (!plugins || !plugins.Filesystem) {
+    toast('Export needs the installed app - this only works on your phone, not a browser preview');
+    return;
+  }
+  try {
+    const json = JSON.stringify(BackupRepo.all(), null, 2);
+    const filename = `compound-backup-${todayStr()}.json`;
+    await plugins.Filesystem.writeFile({ path: filename, data: json, directory: 'CACHE', encoding: 'utf8' });
+    const { uri } = await plugins.Filesystem.getUri({ path: filename, directory: 'CACHE' });
+    if (plugins.Share) {
+      await plugins.Share.share({ title: 'Compound Backup', text: 'Compound data backup', files: [uri], dialogTitle: 'Save your Compound backup' });
+    } else {
+      toast('Backup saved, but the Share plugin isn\'t available to send it anywhere');
+    }
+  } catch (e) {
+    console.error(e);
+    toast('Export failed - see console for details');
+  }
+}
+
+/** Shares a single workout or plan (+ its exercises/run templates) as a small package a friend can import without touching anything already in their app. */
+async function sharePackage(pkg, filename, itemLabel) {
+  const plugins = window.Capacitor && window.Capacitor.Plugins;
+  if (!plugins || !plugins.Filesystem) {
+    toast('Sharing needs the installed app - this only works on your phone, not a browser preview');
+    return;
+  }
+  try {
+    const json = JSON.stringify(pkg, null, 2);
+    await plugins.Filesystem.writeFile({ path: filename, data: json, directory: 'CACHE', encoding: 'utf8' });
+    const { uri } = await plugins.Filesystem.getUri({ path: filename, directory: 'CACHE' });
+    if (plugins.Share) {
+      await plugins.Share.share({ title: `Compound - ${itemLabel}`, text: `${itemLabel} for Compound - import this to add it without losing anything of your own.`, files: [uri], dialogTitle: 'Send this workout' });
+    } else {
+      toast('Saved, but the Share plugin isn\'t available to send it anywhere');
+    }
+  } catch (e) {
+    console.error(e);
+    toast('Share failed - see console for details');
+  }
+}
+
+export function shareWorkout(workoutId) {
+  const w = WorkoutRepo.getWorkout(workoutId);
+  if (!w) return;
+  const pkg = BackupRepo.buildWorkoutSharePackage(workoutId);
+  sharePackage(pkg, `compound-workout-${w.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`, w.name);
+}
+
+export function sharePlan(planId) {
+  const p = PlanRepo.getPlan(planId);
+  if (!p) return;
+  const pkg = BackupRepo.buildPlanSharePackage(planId);
+  sharePackage(pkg, `compound-plan-${p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`, p.name);
+}
+
+// ---- scoped import: "Import plan/program/workout (.json)" on each list screen ----
+// Only ever merges (never the full restore), and only accepts the matching shareType, so a
+// full backup can't be restored by accident from these buttons.
+
+const SHARE_SCREEN = { workout: 'Workouts', plan: 'Plans', program: 'Programs' };
+
+function plural(n, word) { return `${n} ${word}${n === 1 ? '' : 's'}`; }
+
+async function confirmAndMergeShare(parsed) {
+  const counts = [];
+  const n = k => (parsed[k] ? Object.keys(parsed[k]).length : 0);
+  if (n('programs')) counts.push(plural(n('programs'), 'program'));
+  if (n('plans')) counts.push(plural(n('plans'), 'plan'));
+  if (n('workouts')) counts.push(plural(n('workouts'), 'workout'));
+  if (n('runTemplates')) counts.push(plural(n('runTemplates'), 'run'));
+  const ok = await confirmModal('Add shared ' + parsed.shareType, `Adds ${counts.join(', ')} to your library. Existing exercises are reused by name. Nothing you already have is changed or removed.`, 'Add to my library', true);
+  if (ok) {
+    BackupRepo.mergeImportPackage(parsed);
+    popToRoot();
+    requestRender();
+    toast('Added to your library 💪');
+  }
+}
+
+export function importShareButtonHtml(type) {
+  return `<div class="btn-row" style="margin-bottom:10px;"><button class="btn ghost small" id="importShareBtn">${icon('upload')} Import ${type} (.json)</button></div>`;
+}
+
+export function wireImportShareButton(type) {
+  const b = document.getElementById('importShareBtn');
+  if (b) b.onclick = (e) => triggerShareImportPicker(type, e.currentTarget);
+}
+
+export function triggerShareImportPicker(expectedType, button) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/json,.json';
+  input.style.display = 'none';
+  document.body.appendChild(input);
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0];
+    document.body.removeChild(input);
+    if (!file) return;
+    await withLoading(button, 'Importing…', async () => {
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || typeof parsed !== 'object') { toast('That doesn\'t look like an Compound file'); return; }
+        if (!parsed.shareType) { toast('That\'s a full backup. Restore it from Settings.'); return; }
+        if (parsed.shareType !== expectedType) {
+          toast(`That's a shared ${parsed.shareType}. Import it from ${SHARE_SCREEN[parsed.shareType] || 'its own screen'}.`);
+          return;
+        }
+        await confirmAndMergeShare(parsed);
+      } catch (e) {
+        console.error(e);
+        toast('Could not read that file - make sure it\'s a valid Compound file');
+      }
+    });
+  });
+  input.click();
+}
+
+export function triggerImportFilePicker(button) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/json,.json';
+  input.style.display = 'none';
+  document.body.appendChild(input);
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0];
+    document.body.removeChild(input);
+    if (!file) return;
+    await withLoading(button, 'Importing…', async () => {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== 'object') {
+        toast('That doesn\'t look like an Compound file');
+        return;
+      }
+
+      // shared workout/plan/program - adds to your library, never touches or replaces anything you already have
+      if (parsed.shareType === 'workout' || parsed.shareType === 'plan' || parsed.shareType === 'program') {
+        await confirmAndMergeShare(parsed);
+        return;
+      }
+
+      // full backup - replaces everything
+      if (!parsed.exercises || !parsed.workouts || !parsed.plans) {
+        toast('That doesn\'t look like an Compound backup file');
+        return;
+      }
+      const ok = await confirmModal('Import backup', 'This replaces everything currently in the app with the contents of this backup file. This can\'t be undone. Continue?', 'Import & Replace');
+      if (ok) {
+        BackupRepo.restore(parsed);
+        popToRoot();
+        requestRender();
+        toast('Backup imported');
+      }
+    } catch (e) {
+      console.error(e);
+      toast('Could not read that file - make sure it\'s a valid Compound file');
+    }
+    });
+  });
+  input.click();
+}

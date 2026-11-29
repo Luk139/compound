@@ -1,0 +1,799 @@
+{
+  "shareType": "program",
+  "exercises": {
+    "5f045b5d-a377-4b71-aa78-c3e1c60fd7b5": {
+      "id": "5f045b5d-a377-4b71-aa78-c3e1c60fd7b5",
+      "name": "Bench Press"
+    },
+    "83c3de50-886b-4870-a1b5-155e15893f39": {
+      "id": "83c3de50-886b-4870-a1b5-155e15893f39",
+      "name": "Overhead Press"
+    },
+    "86fb5851-2926-4fe5-8ff9-04f17e8e3672": {
+      "id": "86fb5851-2926-4fe5-8ff9-04f17e8e3672",
+      "name": "Incline Dumbbell Press"
+    },
+    "810964bd-b43b-4a92-a94b-8029721f97fe": {
+      "id": "810964bd-b43b-4a92-a94b-8029721f97fe",
+      "name": "Lateral Raise"
+    },
+    "92b5e7f3-6733-46ca-af57-7d26acf62198": {
+      "id": "92b5e7f3-6733-46ca-af57-7d26acf62198",
+      "name": "Tricep Pushdown"
+    },
+    "0b4c0106-e5a2-48e7-8c8b-f2d2b1f7d05f": {
+      "id": "0b4c0106-e5a2-48e7-8c8b-f2d2b1f7d05f",
+      "name": "Deadlift"
+    },
+    "c25d6137-cc81-4406-aac3-914829c95fac": {
+      "id": "c25d6137-cc81-4406-aac3-914829c95fac",
+      "name": "Barbell Row"
+    },
+    "c0b7b594-03e0-48c2-b943-3fd8e10c44ce": {
+      "id": "c0b7b594-03e0-48c2-b943-3fd8e10c44ce",
+      "name": "Bicep Curl"
+    },
+    "dab20df8-4e1e-492d-8174-d65c2e266ff4": {
+      "id": "dab20df8-4e1e-492d-8174-d65c2e266ff4",
+      "name": "Lat Pulldown"
+    },
+    "c8bf7999-a56b-4bb3-9790-633acdf42e97": {
+      "id": "c8bf7999-a56b-4bb3-9790-633acdf42e97",
+      "name": "Incline Curl"
+    },
+    "dc05c319-dd59-4714-abe2-d0f5114e4542": {
+      "id": "dc05c319-dd59-4714-abe2-d0f5114e4542",
+      "name": "Shrugs"
+    },
+    "5aa79d3c-82e9-428f-85f7-07ce3985700b": {
+      "id": "5aa79d3c-82e9-428f-85f7-07ce3985700b",
+      "name": "Hammer Curl"
+    },
+    "8a6843e7-5bec-40df-ad9e-1071eec25446": {
+      "id": "8a6843e7-5bec-40df-ad9e-1071eec25446",
+      "name": "Face Pull"
+    },
+    "ce7287dd-136e-4fb3-98e0-705792259be5": {
+      "id": "ce7287dd-136e-4fb3-98e0-705792259be5",
+      "name": "Pullover"
+    },
+    "2dbc4446-1414-4d75-86aa-854b5f7cbe82": {
+      "id": "2dbc4446-1414-4d75-86aa-854b5f7cbe82",
+      "name": "Back Squat"
+    },
+    "ef42f33c-9ad8-4bd2-bb77-d4c94d6ed61a": {
+      "id": "ef42f33c-9ad8-4bd2-bb77-d4c94d6ed61a",
+      "name": "Romanian Deadlift"
+    },
+    "6dba4ab6-2674-4e6a-9aee-87b5449ec1fd": {
+      "id": "6dba4ab6-2674-4e6a-9aee-87b5449ec1fd",
+      "name": "Leg Press"
+    },
+    "92a7dc01-35d5-47b2-94f1-c4879670f4f8": {
+      "id": "92a7dc01-35d5-47b2-94f1-c4879670f4f8",
+      "name": "Hyperextensions"
+    },
+    "570a3e83-3e37-4c9c-b02a-48a605fd3bdd": {
+      "id": "570a3e83-3e37-4c9c-b02a-48a605fd3bdd",
+      "name": "Leg Curl"
+    },
+    "99e1e8d6-d0f6-490d-ba49-d268cd1c2ab6": {
+      "id": "99e1e8d6-d0f6-490d-ba49-d268cd1c2ab6",
+      "name": "Calf Raise"
+    }
+  },
+  "workouts": {
+    "ebc3fee2-14b5-4958-9d24-8d51a51701bb": {
+      "id": "ebc3fee2-14b5-4958-9d24-8d51a51701bb",
+      "name": "Push A",
+      "color": "rust",
+      "exerciseIds": [
+        "5f045b5d-a377-4b71-aa78-c3e1c60fd7b5",
+        "83c3de50-886b-4870-a1b5-155e15893f39",
+        "86fb5851-2926-4fe5-8ff9-04f17e8e3672",
+        "810964bd-b43b-4a92-a94b-8029721f97fe",
+        "92b5e7f3-6733-46ca-af57-7d26acf62198"
+      ],
+      "targets": {
+        "5f045b5d-a377-4b71-aa78-c3e1c60fd7b5": {
+          "sets": 2,
+          "repsMin": 5,
+          "repsMax": 7
+        },
+        "83c3de50-886b-4870-a1b5-155e15893f39": {
+          "sets": 2,
+          "repsMin": 5,
+          "repsMax": 7
+        },
+        "86fb5851-2926-4fe5-8ff9-04f17e8e3672": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 10
+        },
+        "810964bd-b43b-4a92-a94b-8029721f97fe": {
+          "sets": 3,
+          "repsMin": 12,
+          "repsMax": 15
+        },
+        "92b5e7f3-6733-46ca-af57-7d26acf62198": {
+          "sets": 3,
+          "repsMin": 10,
+          "repsMax": 12
+        }
+      }
+    },
+    "49f73ae3-1c5e-4143-92c2-9e715dd70dbb": {
+      "id": "49f73ae3-1c5e-4143-92c2-9e715dd70dbb",
+      "name": "Pull A",
+      "color": "blue",
+      "exerciseIds": [
+        "0b4c0106-e5a2-48e7-8c8b-f2d2b1f7d05f",
+        "c25d6137-cc81-4406-aac3-914829c95fac",
+        "c0b7b594-03e0-48c2-b943-3fd8e10c44ce",
+        "dab20df8-4e1e-492d-8174-d65c2e266ff4",
+        "c8bf7999-a56b-4bb3-9790-633acdf42e97",
+        "dc05c319-dd59-4714-abe2-d0f5114e4542",
+        "5aa79d3c-82e9-428f-85f7-07ce3985700b",
+        "8a6843e7-5bec-40df-ad9e-1071eec25446",
+        "ce7287dd-136e-4fb3-98e0-705792259be5"
+      ],
+      "targets": {
+        "0b4c0106-e5a2-48e7-8c8b-f2d2b1f7d05f": {
+          "sets": 2,
+          "repsMin": 5,
+          "repsMax": 7
+        },
+        "c25d6137-cc81-4406-aac3-914829c95fac": {
+          "sets": 3,
+          "repsMin": 6,
+          "repsMax": 8
+        },
+        "c0b7b594-03e0-48c2-b943-3fd8e10c44ce": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "dab20df8-4e1e-492d-8174-d65c2e266ff4": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 10
+        },
+        "c8bf7999-a56b-4bb3-9790-633acdf42e97": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "dc05c319-dd59-4714-abe2-d0f5114e4542": {
+          "sets": 3,
+          "repsMin": 10,
+          "repsMax": 12
+        },
+        "5aa79d3c-82e9-428f-85f7-07ce3985700b": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "8a6843e7-5bec-40df-ad9e-1071eec25446": {
+          "sets": 3,
+          "repsMin": 12,
+          "repsMax": 15
+        },
+        "ce7287dd-136e-4fb3-98e0-705792259be5": {
+          "sets": 3,
+          "repsMin": 10,
+          "repsMax": 12
+        }
+      }
+    },
+    "d8f24103-0d70-44bd-a5c2-72c2afa5d2a9": {
+      "id": "d8f24103-0d70-44bd-a5c2-72c2afa5d2a9",
+      "name": "Legs A",
+      "color": "gold",
+      "exerciseIds": [
+        "2dbc4446-1414-4d75-86aa-854b5f7cbe82",
+        "ef42f33c-9ad8-4bd2-bb77-d4c94d6ed61a",
+        "6dba4ab6-2674-4e6a-9aee-87b5449ec1fd",
+        "92a7dc01-35d5-47b2-94f1-c4879670f4f8",
+        "570a3e83-3e37-4c9c-b02a-48a605fd3bdd",
+        "99e1e8d6-d0f6-490d-ba49-d268cd1c2ab6"
+      ],
+      "targets": {
+        "2dbc4446-1414-4d75-86aa-854b5f7cbe82": {
+          "sets": 2,
+          "repsMin": 5,
+          "repsMax": 7
+        },
+        "ef42f33c-9ad8-4bd2-bb77-d4c94d6ed61a": {
+          "sets": 3,
+          "repsMin": 6,
+          "repsMax": 8
+        },
+        "6dba4ab6-2674-4e6a-9aee-87b5449ec1fd": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 10
+        },
+        "92a7dc01-35d5-47b2-94f1-c4879670f4f8": {
+          "sets": 3,
+          "repsMin": 10,
+          "repsMax": 12
+        },
+        "570a3e83-3e37-4c9c-b02a-48a605fd3bdd": {
+          "sets": 3,
+          "repsMin": 10,
+          "repsMax": 12
+        },
+        "99e1e8d6-d0f6-490d-ba49-d268cd1c2ab6": {
+          "sets": 4,
+          "repsMin": 12,
+          "repsMax": 15
+        }
+      }
+    },
+    "858187b5-f300-418b-844b-9f645feb2e56": {
+      "id": "858187b5-f300-418b-844b-9f645feb2e56",
+      "name": "Push B",
+      "color": "rust",
+      "exerciseIds": [
+        "5f045b5d-a377-4b71-aa78-c3e1c60fd7b5",
+        "83c3de50-886b-4870-a1b5-155e15893f39",
+        "86fb5851-2926-4fe5-8ff9-04f17e8e3672",
+        "810964bd-b43b-4a92-a94b-8029721f97fe",
+        "92b5e7f3-6733-46ca-af57-7d26acf62198"
+      ],
+      "targets": {
+        "5f045b5d-a377-4b71-aa78-c3e1c60fd7b5": {
+          "sets": 2,
+          "repsMin": 3,
+          "repsMax": 5
+        },
+        "83c3de50-886b-4870-a1b5-155e15893f39": {
+          "sets": 2,
+          "repsMin": 4,
+          "repsMax": 6
+        },
+        "86fb5851-2926-4fe5-8ff9-04f17e8e3672": {
+          "sets": 3,
+          "repsMin": 6,
+          "repsMax": 8
+        },
+        "810964bd-b43b-4a92-a94b-8029721f97fe": {
+          "sets": 3,
+          "repsMin": 12,
+          "repsMax": 15
+        },
+        "92b5e7f3-6733-46ca-af57-7d26acf62198": {
+          "sets": 3,
+          "repsMin": 10,
+          "repsMax": 12
+        }
+      }
+    },
+    "481bff0e-1408-4762-9f79-74c89b272a7b": {
+      "id": "481bff0e-1408-4762-9f79-74c89b272a7b",
+      "name": "Pull B",
+      "color": "blue",
+      "exerciseIds": [
+        "0b4c0106-e5a2-48e7-8c8b-f2d2b1f7d05f",
+        "c25d6137-cc81-4406-aac3-914829c95fac",
+        "c0b7b594-03e0-48c2-b943-3fd8e10c44ce",
+        "dab20df8-4e1e-492d-8174-d65c2e266ff4",
+        "c8bf7999-a56b-4bb3-9790-633acdf42e97",
+        "dc05c319-dd59-4714-abe2-d0f5114e4542",
+        "5aa79d3c-82e9-428f-85f7-07ce3985700b",
+        "8a6843e7-5bec-40df-ad9e-1071eec25446",
+        "ce7287dd-136e-4fb3-98e0-705792259be5"
+      ],
+      "targets": {
+        "0b4c0106-e5a2-48e7-8c8b-f2d2b1f7d05f": {
+          "sets": 2,
+          "repsMin": 3,
+          "repsMax": 5
+        },
+        "c25d6137-cc81-4406-aac3-914829c95fac": {
+          "sets": 3,
+          "repsMin": 5,
+          "repsMax": 7
+        },
+        "c0b7b594-03e0-48c2-b943-3fd8e10c44ce": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 10
+        },
+        "dab20df8-4e1e-492d-8174-d65c2e266ff4": {
+          "sets": 3,
+          "repsMin": 6,
+          "repsMax": 8
+        },
+        "c8bf7999-a56b-4bb3-9790-633acdf42e97": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 10
+        },
+        "dc05c319-dd59-4714-abe2-d0f5114e4542": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 10
+        },
+        "5aa79d3c-82e9-428f-85f7-07ce3985700b": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 10
+        },
+        "8a6843e7-5bec-40df-ad9e-1071eec25446": {
+          "sets": 3,
+          "repsMin": 12,
+          "repsMax": 15
+        },
+        "ce7287dd-136e-4fb3-98e0-705792259be5": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 10
+        }
+      }
+    },
+    "dafa4111-ca87-4d62-93c3-5653cc20684d": {
+      "id": "dafa4111-ca87-4d62-93c3-5653cc20684d",
+      "name": "Legs B",
+      "color": "gold",
+      "exerciseIds": [
+        "2dbc4446-1414-4d75-86aa-854b5f7cbe82",
+        "ef42f33c-9ad8-4bd2-bb77-d4c94d6ed61a",
+        "6dba4ab6-2674-4e6a-9aee-87b5449ec1fd",
+        "92a7dc01-35d5-47b2-94f1-c4879670f4f8",
+        "570a3e83-3e37-4c9c-b02a-48a605fd3bdd",
+        "99e1e8d6-d0f6-490d-ba49-d268cd1c2ab6"
+      ],
+      "targets": {
+        "2dbc4446-1414-4d75-86aa-854b5f7cbe82": {
+          "sets": 2,
+          "repsMin": 3,
+          "repsMax": 5
+        },
+        "ef42f33c-9ad8-4bd2-bb77-d4c94d6ed61a": {
+          "sets": 3,
+          "repsMin": 5,
+          "repsMax": 7
+        },
+        "6dba4ab6-2674-4e6a-9aee-87b5449ec1fd": {
+          "sets": 3,
+          "repsMin": 6,
+          "repsMax": 8
+        },
+        "92a7dc01-35d5-47b2-94f1-c4879670f4f8": {
+          "sets": 3,
+          "repsMin": 10,
+          "repsMax": 12
+        },
+        "570a3e83-3e37-4c9c-b02a-48a605fd3bdd": {
+          "sets": 3,
+          "repsMin": 10,
+          "repsMax": 12
+        },
+        "99e1e8d6-d0f6-490d-ba49-d268cd1c2ab6": {
+          "sets": 4,
+          "repsMin": 12,
+          "repsMax": 15
+        }
+      }
+    },
+    "eb4b1fda-c401-4cc9-a689-9c94f24c72a6": {
+      "id": "eb4b1fda-c401-4cc9-a689-9c94f24c72a6",
+      "name": "Push Deload",
+      "color": "rust",
+      "exerciseIds": [
+        "5f045b5d-a377-4b71-aa78-c3e1c60fd7b5",
+        "83c3de50-886b-4870-a1b5-155e15893f39",
+        "810964bd-b43b-4a92-a94b-8029721f97fe"
+      ],
+      "targets": {
+        "5f045b5d-a377-4b71-aa78-c3e1c60fd7b5": {
+          "sets": 1,
+          "repsMin": 8,
+          "repsMax": 10
+        },
+        "83c3de50-886b-4870-a1b5-155e15893f39": {
+          "sets": 1,
+          "repsMin": 8,
+          "repsMax": 10
+        },
+        "810964bd-b43b-4a92-a94b-8029721f97fe": {
+          "sets": 2,
+          "repsMin": 12,
+          "repsMax": 15
+        }
+      }
+    },
+    "2044921d-ec5d-4122-9926-39ecaf40ee79": {
+      "id": "2044921d-ec5d-4122-9926-39ecaf40ee79",
+      "name": "Pull Deload",
+      "color": "blue",
+      "exerciseIds": [
+        "0b4c0106-e5a2-48e7-8c8b-f2d2b1f7d05f",
+        "dab20df8-4e1e-492d-8174-d65c2e266ff4",
+        "c0b7b594-03e0-48c2-b943-3fd8e10c44ce"
+      ],
+      "targets": {
+        "0b4c0106-e5a2-48e7-8c8b-f2d2b1f7d05f": {
+          "sets": 1,
+          "repsMin": 8,
+          "repsMax": 8
+        },
+        "dab20df8-4e1e-492d-8174-d65c2e266ff4": {
+          "sets": 2,
+          "repsMin": 10,
+          "repsMax": 12
+        },
+        "c0b7b594-03e0-48c2-b943-3fd8e10c44ce": {
+          "sets": 2,
+          "repsMin": 10,
+          "repsMax": 12
+        }
+      }
+    },
+    "2741e39c-70ea-41aa-9924-850a608f3c5a": {
+      "id": "2741e39c-70ea-41aa-9924-850a608f3c5a",
+      "name": "Legs Deload",
+      "color": "gold",
+      "exerciseIds": [
+        "2dbc4446-1414-4d75-86aa-854b5f7cbe82",
+        "6dba4ab6-2674-4e6a-9aee-87b5449ec1fd",
+        "99e1e8d6-d0f6-490d-ba49-d268cd1c2ab6"
+      ],
+      "targets": {
+        "2dbc4446-1414-4d75-86aa-854b5f7cbe82": {
+          "sets": 1,
+          "repsMin": 8,
+          "repsMax": 10
+        },
+        "6dba4ab6-2674-4e6a-9aee-87b5449ec1fd": {
+          "sets": 2,
+          "repsMin": 10,
+          "repsMax": 12
+        },
+        "99e1e8d6-d0f6-490d-ba49-d268cd1c2ab6": {
+          "sets": 2,
+          "repsMin": 12,
+          "repsMax": 15
+        }
+      }
+    }
+  },
+  "runTemplates": {
+    "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863": {
+      "id": "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863",
+      "name": "Zone 2 Run",
+      "color": "green",
+      "goal": "Easy, conversational-pace aerobic run. Same pace as always - the goal here is breathing getting easier at that pace over time, not running faster."
+    },
+    "98461156-1741-441a-9843-1679f33e696e": {
+      "id": "98461156-1741-441a-9843-1679f33e696e",
+      "name": "Tempo 1 Mile",
+      "color": "gold",
+      "goal": "One mile at a comfortably-hard, sustained effort - faster than your easy pace but controlled, not a sprint. Focus on steady breathing rhythm."
+    },
+    "193bf8da-5753-4823-b461-94596146c3f6": {
+      "id": "193bf8da-5753-4823-b461-94596146c3f6",
+      "name": "Long Run (5k)",
+      "color": "blue",
+      "goal": "Continuous 5k at an easy-to-moderate pace. Not about speed - just time on feet at a sustainable effort."
+    },
+    "3bdf17ed-4d29-4b1d-8d7c-d834571a7b9b": {
+      "id": "3bdf17ed-4d29-4b1d-8d7c-d834571a7b9b",
+      "name": "Intervals",
+      "color": "plum",
+      "goal": "Run X minutes / rest Y minutes, repeat Z times - pick X/Y/Z based on how you feel that day (e.g. 3 min run / 1 min rest x 6)."
+    }
+  },
+  "plans": {
+    "96f62171-07ae-4b05-9b66-aa71deab63b3": {
+      "id": "96f62171-07ae-4b05-9b66-aa71deab63b3",
+      "name": "Phase 1 - Tempo Week",
+      "goal": "Foundation phase - settling into 2-set compounds",
+      "workoutIds": [
+        "ebc3fee2-14b5-4958-9d24-8d51a51701bb",
+        "49f73ae3-1c5e-4143-92c2-9e715dd70dbb",
+        "d8f24103-0d70-44bd-a5c2-72c2afa5d2a9"
+      ],
+      "runTemplateIds": [
+        "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863",
+        "98461156-1741-441a-9843-1679f33e696e"
+      ],
+      "itemOrder": [
+        {
+          "type": "workout",
+          "id": "ebc3fee2-14b5-4958-9d24-8d51a51701bb"
+        },
+        {
+          "type": "run",
+          "id": "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863"
+        },
+        {
+          "type": "workout",
+          "id": "49f73ae3-1c5e-4143-92c2-9e715dd70dbb"
+        },
+        {
+          "type": "run",
+          "id": "98461156-1741-441a-9843-1679f33e696e"
+        },
+        {
+          "type": "workout",
+          "id": "d8f24103-0d70-44bd-a5c2-72c2afa5d2a9"
+        }
+      ]
+    },
+    "2d6f0f9a-68b6-4d0f-984e-b93f6ade0388": {
+      "id": "2d6f0f9a-68b6-4d0f-984e-b93f6ade0388",
+      "name": "Phase 1 - Interval Week",
+      "goal": "Foundation phase",
+      "workoutIds": [
+        "ebc3fee2-14b5-4958-9d24-8d51a51701bb",
+        "49f73ae3-1c5e-4143-92c2-9e715dd70dbb",
+        "d8f24103-0d70-44bd-a5c2-72c2afa5d2a9"
+      ],
+      "runTemplateIds": [
+        "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863",
+        "3bdf17ed-4d29-4b1d-8d7c-d834571a7b9b"
+      ],
+      "itemOrder": [
+        {
+          "type": "workout",
+          "id": "ebc3fee2-14b5-4958-9d24-8d51a51701bb"
+        },
+        {
+          "type": "run",
+          "id": "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863"
+        },
+        {
+          "type": "workout",
+          "id": "49f73ae3-1c5e-4143-92c2-9e715dd70dbb"
+        },
+        {
+          "type": "run",
+          "id": "3bdf17ed-4d29-4b1d-8d7c-d834571a7b9b"
+        },
+        {
+          "type": "workout",
+          "id": "d8f24103-0d70-44bd-a5c2-72c2afa5d2a9"
+        }
+      ]
+    },
+    "ec20608f-5c72-4ce8-ab1f-624a95cfc387": {
+      "id": "ec20608f-5c72-4ce8-ab1f-624a95cfc387",
+      "name": "Phase 1 - Long Run Week",
+      "goal": "Foundation phase - last week before deload",
+      "workoutIds": [
+        "ebc3fee2-14b5-4958-9d24-8d51a51701bb",
+        "49f73ae3-1c5e-4143-92c2-9e715dd70dbb",
+        "d8f24103-0d70-44bd-a5c2-72c2afa5d2a9"
+      ],
+      "runTemplateIds": [
+        "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863",
+        "193bf8da-5753-4823-b461-94596146c3f6"
+      ],
+      "itemOrder": [
+        {
+          "type": "workout",
+          "id": "ebc3fee2-14b5-4958-9d24-8d51a51701bb"
+        },
+        {
+          "type": "run",
+          "id": "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863"
+        },
+        {
+          "type": "workout",
+          "id": "49f73ae3-1c5e-4143-92c2-9e715dd70dbb"
+        },
+        {
+          "type": "run",
+          "id": "193bf8da-5753-4823-b461-94596146c3f6"
+        },
+        {
+          "type": "workout",
+          "id": "d8f24103-0d70-44bd-a5c2-72c2afa5d2a9"
+        }
+      ]
+    },
+    "8f8251a5-6238-4520-a9c5-d24d47537875": {
+      "id": "8f8251a5-6238-4520-a9c5-d24d47537875",
+      "name": "Deload Week",
+      "goal": "Lighter loads, fewer sets - let everything recover before the next phase",
+      "workoutIds": [
+        "eb4b1fda-c401-4cc9-a689-9c94f24c72a6",
+        "2044921d-ec5d-4122-9926-39ecaf40ee79",
+        "2741e39c-70ea-41aa-9924-850a608f3c5a"
+      ],
+      "runTemplateIds": [
+        "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863"
+      ],
+      "itemOrder": [
+        {
+          "type": "workout",
+          "id": "eb4b1fda-c401-4cc9-a689-9c94f24c72a6"
+        },
+        {
+          "type": "run",
+          "id": "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863"
+        },
+        {
+          "type": "workout",
+          "id": "2044921d-ec5d-4122-9926-39ecaf40ee79"
+        },
+        {
+          "type": "run",
+          "id": "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863"
+        },
+        {
+          "type": "workout",
+          "id": "2741e39c-70ea-41aa-9924-850a608f3c5a"
+        }
+      ]
+    },
+    "f4419f1e-0521-43e4-a8b3-843f105692e5": {
+      "id": "f4419f1e-0521-43e4-a8b3-843f105692e5",
+      "name": "Phase 2 - Tempo Week",
+      "goal": "Strength phase - lower reps on the big lifts, timed for the bulk starting",
+      "workoutIds": [
+        "858187b5-f300-418b-844b-9f645feb2e56",
+        "481bff0e-1408-4762-9f79-74c89b272a7b",
+        "dafa4111-ca87-4d62-93c3-5653cc20684d"
+      ],
+      "runTemplateIds": [
+        "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863",
+        "98461156-1741-441a-9843-1679f33e696e"
+      ],
+      "itemOrder": [
+        {
+          "type": "workout",
+          "id": "858187b5-f300-418b-844b-9f645feb2e56"
+        },
+        {
+          "type": "run",
+          "id": "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863"
+        },
+        {
+          "type": "workout",
+          "id": "481bff0e-1408-4762-9f79-74c89b272a7b"
+        },
+        {
+          "type": "run",
+          "id": "98461156-1741-441a-9843-1679f33e696e"
+        },
+        {
+          "type": "workout",
+          "id": "dafa4111-ca87-4d62-93c3-5653cc20684d"
+        }
+      ]
+    },
+    "e5fa7a63-46ad-4cd4-86b9-9b726dc99bd8": {
+      "id": "e5fa7a63-46ad-4cd4-86b9-9b726dc99bd8",
+      "name": "Phase 2 - Interval Week",
+      "goal": "Strength phase",
+      "workoutIds": [
+        "858187b5-f300-418b-844b-9f645feb2e56",
+        "481bff0e-1408-4762-9f79-74c89b272a7b",
+        "dafa4111-ca87-4d62-93c3-5653cc20684d"
+      ],
+      "runTemplateIds": [
+        "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863",
+        "3bdf17ed-4d29-4b1d-8d7c-d834571a7b9b"
+      ],
+      "itemOrder": [
+        {
+          "type": "workout",
+          "id": "858187b5-f300-418b-844b-9f645feb2e56"
+        },
+        {
+          "type": "run",
+          "id": "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863"
+        },
+        {
+          "type": "workout",
+          "id": "481bff0e-1408-4762-9f79-74c89b272a7b"
+        },
+        {
+          "type": "run",
+          "id": "3bdf17ed-4d29-4b1d-8d7c-d834571a7b9b"
+        },
+        {
+          "type": "workout",
+          "id": "dafa4111-ca87-4d62-93c3-5653cc20684d"
+        }
+      ]
+    },
+    "f141385f-5bf2-48ca-ab7c-a0d96847c1b4": {
+      "id": "f141385f-5bf2-48ca-ab7c-a0d96847c1b4",
+      "name": "Phase 2 - Long Run Week",
+      "goal": "Strength phase - last week before final deload",
+      "workoutIds": [
+        "858187b5-f300-418b-844b-9f645feb2e56",
+        "481bff0e-1408-4762-9f79-74c89b272a7b",
+        "dafa4111-ca87-4d62-93c3-5653cc20684d"
+      ],
+      "runTemplateIds": [
+        "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863",
+        "193bf8da-5753-4823-b461-94596146c3f6"
+      ],
+      "itemOrder": [
+        {
+          "type": "workout",
+          "id": "858187b5-f300-418b-844b-9f645feb2e56"
+        },
+        {
+          "type": "run",
+          "id": "3d5fcb3e-75c1-47e0-aa4f-71efdaa2e863"
+        },
+        {
+          "type": "workout",
+          "id": "481bff0e-1408-4762-9f79-74c89b272a7b"
+        },
+        {
+          "type": "run",
+          "id": "193bf8da-5753-4823-b461-94596146c3f6"
+        },
+        {
+          "type": "workout",
+          "id": "dafa4111-ca87-4d62-93c3-5653cc20684d"
+        }
+      ]
+    }
+  },
+  "programs": {
+    "b80663e3-7c45-4eb2-8f88-ac71bef20cb0": {
+      "id": "b80663e3-7c45-4eb2-8f88-ac71bef20cb0",
+      "name": "Strength Block 2",
+      "goal": "3x strength / 2x run / 2x rest per week (drop to 1x rest if a lift day runs short or both runs are zone 2). Same running pace throughout, building aerobic capacity via tempo/interval/long-run variety rather than chasing speed. Big lifts at 2 sets, low reps - accessories stay higher volume.",
+      "startDate": null,
+      "weeks": [
+        {
+          "id": "ac463e9f-92d8-42e7-963a-3a5ab1261490",
+          "label": "Week 1",
+          "planId": "96f62171-07ae-4b05-9b66-aa71deab63b3",
+          "note": "Foundation phase"
+        },
+        {
+          "id": "6fcbc9c6-26a9-47aa-a78b-e670e2f82306",
+          "label": "Week 2",
+          "planId": "2d6f0f9a-68b6-4d0f-984e-b93f6ade0388",
+          "note": "Foundation phase"
+        },
+        {
+          "id": "c6162ff5-25df-414f-9370-0518beb83f15",
+          "label": "Week 3",
+          "planId": "ec20608f-5c72-4ce8-ab1f-624a95cfc387",
+          "note": "Foundation phase - last week before deload"
+        },
+        {
+          "id": "98e31451-f530-4168-ad55-58848545fa87",
+          "label": "Week 4",
+          "planId": "8f8251a5-6238-4520-a9c5-d24d47537875",
+          "note": "Deload"
+        },
+        {
+          "id": "b5a97fea-b5d8-41b2-8723-08f28dc08f76",
+          "label": "Week 5",
+          "planId": "f4419f1e-0521-43e4-a8b3-843f105692e5",
+          "note": "Strength phase begins - should line up with your bulk starting"
+        },
+        {
+          "id": "77b001d2-ff77-4beb-9032-c731f4bc3df6",
+          "label": "Week 6",
+          "planId": "e5fa7a63-46ad-4cd4-86b9-9b726dc99bd8",
+          "note": "Strength phase"
+        },
+        {
+          "id": "c9a2447c-5e7c-48a2-9c09-b25e9bcad81d",
+          "label": "Week 7",
+          "planId": "f141385f-5bf2-48ca-ab7c-a0d96847c1b4",
+          "note": "Strength phase - last week before final deload"
+        },
+        {
+          "id": "15c94669-9f39-4263-a4bb-5cf2a320d537",
+          "label": "Week 8",
+          "planId": "8f8251a5-6238-4520-a9c5-d24d47537875",
+          "note": "Deload / reset - end of this block"
+        }
+      ]
+    }
+  }
+}

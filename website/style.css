@@ -1,0 +1,296 @@
+:root{
+  --bg: #0c0c10;
+  --surface-1: #18181f;
+  --surface-2: #212129;
+  --surface-3: #2a2a34;
+  --border: #33333f;
+  --text: #f4f2ee;
+  --text-dim: #9d9daa;
+  --text-faint: #65656f;
+  --rust: #ff5a36;
+  --gold: #ffc93c;
+  --blue: #2f8fff;
+  --plum: #e64ae6;
+  --teal: #00e0c6;
+  --green: #5cd94b;
+  --habit: #a259ff;
+  --danger: #ff453a;
+  --wk1: #8a5fd4;
+  --wk2: #4a7fe0;
+  --wk3: #2ecfc0;
+  --wk4: #e0559a;
+  --wk5: #5ed98f;
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --font-sans: 'Inter', -apple-system, sans-serif;
+  --font-display: 'Oswald', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*{ box-sizing: border-box; }
+html, body{ margin:0; padding:0; height:100%; background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+
+/* The [hidden] attribute must always win over any display rule below - without this, a class
+   that sets display:flex (like .sign-in-screen and .app-shell both do) silently overrides the
+   browser's default "hidden means display:none" behavior, and both screens end up rendering
+   at once, stacked on top of each other. This was that exact bug. */
+[hidden]{ display: none !important; }
+
+/* Shown by default while auth state is still being resolved (checkRedirectResult +
+   onAuthStateChanged), so there's never a flash of the wrong screen (e.g. briefly seeing
+   "Sign in" right before flipping to the real dashboard). app.js hides this the moment it
+   knows which screen to actually show. */
+.boot-loading{ height:100vh; display:flex; align-items:center; justify-content:center; }
+.boot-spinner{
+  width:32px; height:32px; border-radius:50%;
+  border:3px solid var(--surface-3); border-top-color: var(--habit);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin{ to{ transform: rotate(360deg); } }
+
+/* ---------------- sign-in screen ---------------- */
+.sign-in-screen{
+  height:100vh; display:flex; align-items:center; justify-content:center;
+}
+.sign-in-card{
+  width: 340px; text-align:center; padding: 40px 32px;
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px;
+}
+.sign-in-card h1{ font-size: 24px; margin: 0 0 8px; letter-spacing: -0.01em; }
+.sign-in-card p{ color: var(--text-dim); font-size: 14px; line-height: 1.5; margin: 0 0 24px; }
+.gsi-button{
+  width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
+  background:#fff; color:#1f1f1f; border:1px solid #dadce0; border-radius:8px;
+  padding:10px 12px; font-size:14px; font-weight:500; font-family: 'Roboto', var(--font-sans);
+  cursor:pointer;
+}
+.gsi-button:hover{ background:#f8f8f8; }
+.preview-link{ display:block; width:100%; background:none; border:none; color: var(--text-faint); font-size:12px; margin-top:14px; cursor:pointer; text-decoration:underline; }
+.preview-link:hover{ color: var(--text-dim); }
+.sign-in-error{ color: var(--danger); font-size: 13px; margin-top: 16px; }
+
+/* ---------------- app shell: sidebar + content ---------------- */
+.app-shell{ display:flex; height:100vh; }
+
+.sidebar{
+  width: 260px; flex-shrink:0; background: var(--surface-1); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; padding: 20px 12px;
+}
+.sidebar-header{ padding: 4px 12px 20px; }
+.sidebar-title{ display:block; font-size: 18px; font-weight:600; letter-spacing: -0.01em; }
+.sidebar-user{ display:block; font-size: 12px; color: var(--text-faint); margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.nav-item{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:none; color: var(--text-dim);
+  font-family: inherit; font-size: 14px; padding: 10px 12px; border-radius: 8px; cursor:pointer;
+  margin-bottom: 2px;
+}
+.nav-item svg{ width:18px; height:18px; flex-shrink:0; stroke: currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.nav-item:hover{ background: var(--surface-2); color: var(--text); }
+.nav-item.active{ background: var(--surface-3); color: var(--text); font-weight: 500; }
+.sidebar-footer{ margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+.nav-item-muted{ color: var(--text-faint); }
+.build-marker{ display:block; font-size:10px; color: var(--text-faint); padding:8px 12px 0; font-family: var(--font-mono); }
+
+.content{ flex:1; overflow-y:auto; padding: 40px 56px; }
+.content-inner{ max-width: 1400px; }
+
+.loading{ color: var(--text-dim); font-size:14px; }
+
+h2.section-title{ font-size: 26px; margin: 0 0 28px; letter-spacing: -0.01em; font-family: var(--font-display); font-weight: 600; }
+.sidebar-title{ font-family: var(--font-display); }
+.sign-in-card h1{ font-family: var(--font-display); }
+
+/* Card-grid layout - items fill the available width instead of stacking as one thin column,
+   which is what made every section feel sparse and empty on a real monitor. */
+.item-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.item-grid-wide{ display:grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; align-items:start; }
+.item-card{
+  background: var(--surface-1); border:1px solid var(--border); border-radius:12px;
+  padding: 18px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.item-card.clickable{ cursor:pointer; }
+.item-card.clickable:hover{ background: var(--surface-2); border-color: var(--surface-3); }
+.item-card.stacked{ flex-direction:column; align-items:flex-start; }
+.item-card.stacked .item-text{ white-space:pre-wrap; font-size:14px; line-height:1.5; margin-top:8px; }
+.item-name{ font-size: 15px; font-weight: 500; }
+.item-sub{ font-size: 13px; color: var(--text-dim); margin-top: 4px; line-height:1.4; }
+
+.info-btn{ display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; border:1px solid var(--text-faint); background:transparent; color:var(--text-faint); font-size:11px; font-style:italic; font-family:Georgia,serif; line-height:1; cursor:pointer; margin-left:6px; padding:0; vertical-align:middle; }
+.info-text{ color:var(--text-faint); font-size:12px; line-height:1.5; margin-top:8px; }
+.chip{
+  display:inline-flex; align-items:center; padding: 3px 10px; border-radius: 999px;
+  font-size: 11px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; color:#fff; flex-shrink:0;
+}
+.chip.c-rust{ background: var(--rust); }
+.chip.c-gold{ background: var(--gold); color:#1a1206; }
+.chip.c-blue{ background: var(--blue); }
+.chip.c-plum{ background: var(--plum); }
+.chip.c-teal{ background: var(--teal); color:#04302a; }
+.chip.c-green{ background: var(--green); color:#12280a; }
+.chip.c-habit{ background: var(--habit); }
+.chip.c-muted{ background: var(--surface-3); color: var(--text-dim); }
+.chip.c-wk1{ background: var(--wk1); }
+.chip.c-wk2{ background: var(--wk2); }
+.chip.c-wk3{ background: var(--wk3); color:#04302a; }
+.chip.c-wk4{ background: var(--wk4); }
+.chip.c-wk5{ background: var(--wk5); color:#0a2a14; }
+
+.empty-note{ color: var(--text-faint); font-size: 14px; font-style: italic; }
+
+/* ---------------- detail modal ---------------- */
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:100; padding:20px;
+}
+.modal-box{
+  background: var(--surface-1); border:1px solid var(--border); border-radius:14px;
+  max-width:520px; width:100%; max-height:80vh; overflow-y:auto; padding:28px; position:relative;
+}
+.modal-close{
+  position:absolute; top:16px; right:16px; background:none; border:none; color: var(--text-dim);
+  font-size:22px; line-height:1; cursor:pointer; padding:4px;
+}
+.modal-close:hover{ color: var(--text); }
+.modal-box h2{ font-size:19px; margin:0 0 16px; padding-right:24px; }
+.modal-sub-title{ font-size:13px; color: var(--text-faint); text-transform:uppercase; letter-spacing:.04em; margin:18px 0 8px; }
+.modal-sub-title:first-of-type{ margin-top:0; }
+.modal-item{ font-size:14px; padding:8px 0; border-bottom:1px solid var(--border); }
+.modal-item:last-child{ border-bottom:none; }
+.week-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); font-size:14px; }
+.week-row:last-child{ border-bottom:none; }
+.week-num{ color: var(--text-faint); font-family: var(--font-mono); width:26px; flex-shrink:0; }
+.week-row-current{ border:1px solid var(--habit); border-radius: var(--radius-s); padding:9px 10px; margin:0; }
+
+.color-swatch{ width:32px; height:32px; border-radius:50%; border:2px solid transparent; cursor:pointer; padding:0; }
+.color-swatch.selected{ border-color: var(--text); }
+.icon-btn{
+  background: var(--surface-2); border:1px solid var(--border); border-radius:6px; width:26px; height:26px;
+  color: var(--text-dim); cursor:pointer; font-size:14px; line-height:1; flex-shrink:0;
+}
+.icon-btn:hover{ background: var(--surface-3); color: var(--text); }
+.icon-btn:disabled{ opacity:0.3; cursor:default; }
+
+/* Simple form fields inside the detail modal, used for the weight/food create-edit forms */
+.field{ margin-bottom:16px; }
+.field label{ display:block; font-size:12px; color: var(--text-dim); margin-bottom:6px; }
+input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="password"], textarea, select{
+  background: var(--surface-2); border:1px solid var(--border); border-radius:8px;
+  padding:9px 10px; color: var(--text); font-family: inherit; font-size:14px;
+}
+/* The native up/down spinner on number inputs adds nothing for fields typed via keyboard (reps,
+   weight, etc.) and just gets in the way - removed site-wide for consistency rather than only on
+   the tracking page, so numeric inputs behave the same everywhere. */
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button{
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"]{
+  -moz-appearance: textfield;
+}
+/* Chrome (and others) force a white/yellow background on autofilled fields via this pseudo-class,
+   overriding the rule above entirely - the only way to counter it is this inset box-shadow trick,
+   not a normal background override. Without this, any field a browser decides to autofill (very
+   common on repeated number-input grids like a workout tracker's set rows) silently reverts to an
+   unstyled white box, no matter how correct the CSS above is. */
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus{
+  -webkit-box-shadow: 0 0 0px 1000px var(--surface-2) inset;
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+}
+.field input, .field textarea{
+  width:100%;
+}
+.field textarea{ resize:vertical; min-height:70px; }
+.modal-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:20px; }
+.check-list{ max-height:280px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; padding:6px 10px; margin-bottom:4px; }
+.btn{ font-family:inherit; font-size:14px; padding:9px 16px; border-radius:8px; border:none; cursor:pointer; }
+.btn.primary{ background: var(--habit); color:#fff; }
+.btn.secondary{ background: var(--surface-2); color: var(--text); border:1px solid var(--border); }
+.btn.danger{ background:transparent; color: var(--danger); border:1px solid var(--danger); }
+.btn.block{ width:100%; display:block; }
+/* One canonical progress bar style, used everywhere a percentage is shown as a bar - Habits,
+   Programs, Calendar, Dashboard - instead of each place inventing its own height/radius. */
+.progress-track{ height:6px; background: var(--surface-3); border-radius:3px; overflow:hidden; }
+.progress-fill{ height:100%; background: var(--habit); }
+
+/* ---- The one delete button (delete / remove / discard), identical on phone and web ---- */
+.del-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  background:transparent; color:var(--danger);
+  border:1px solid rgba(255,69,58,0.55); border-radius:8px;
+  padding:6px 12px; min-height:32px; font-family:inherit; font-size:13px; font-weight:500; line-height:1;
+  cursor:pointer; white-space:nowrap; flex-shrink:0;
+}
+.del-btn svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+.del-btn:hover, .del-btn:active{ background:rgba(255,69,58,0.12); }
+.del-btn.icon-only{ padding:0; width:32px; }
+.del-btn.block{ display:flex; width:100%; }
+.modal-actions .del-btn{ flex:1; min-height:38px; }
+.set-form button.del-btn{ width:38px; height:38px; background:transparent; color:var(--danger); border:1px solid rgba(255,69,58,0.55); }
+/* ---- Journal: a writing page (list left, full-height page right) ---- */
+.journal-layout{ display:grid; grid-template-columns:260px minmax(0,1fr); gap:44px; align-items:start; }
+.journal-side{ position:sticky; top:0; max-height:calc(100vh - 80px); overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+.journal-side .journal-side-btn{ margin:0; justify-content:center; }
+.journal-side .journal-side-btn.active{ color:var(--text); border-color:var(--wk4); }
+.journal-list{ display:flex; flex-direction:column; gap:2px; margin-top:12px; }
+.journal-list-item{ padding:10px 12px; border-radius:8px; cursor:pointer; border-left:3px solid transparent; }
+.journal-list-item:hover{ background:var(--surface-1); }
+.journal-list-item.active{ background:var(--surface-2); border-left-color:var(--wk4); }
+.journal-list-date{ font-size:12px; color:var(--text-faint); margin-bottom:3px; }
+.journal-list-preview{ font-size:13px; line-height:1.45; color:var(--text-dim); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.journal-main{ min-width:0; }
+.journal-page{ max-width:780px; margin:0 auto; }
+.journal-page-head{ padding-bottom:18px; margin-bottom:28px; border-bottom:1px solid var(--border); }
+.journal-title{ font-family:var(--font-display); font-size:34px; font-weight:600; letter-spacing:-0.01em; margin:0 0 14px; }
+.journal-meta{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.journal-meta input[type=date]{ background:var(--surface-1); border:1px solid var(--border); color:var(--text-dim); border-radius:8px; padding:6px 10px; font-family:inherit; font-size:13px; color-scheme:dark; }
+.journal-status, .journal-hint{ font-size:12px; color:var(--text-faint); }
+.journal-links{ margin-top:12px; font-size:12px; color:var(--text-faint); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.journal-chip{ cursor:pointer; }
+.journal-editor{ display:block; width:100%; min-height:calc(100vh - 320px); background:transparent; border:none; outline:none; resize:none; overflow:hidden; color:var(--text); font-family:var(--font-sans); font-size:17px; line-height:1.75; padding:0; }
+.journal-editor::placeholder{ color:var(--text-faint); }
+.journal-editor-short{ min-height:160px; }
+.journal-link{ color:var(--habit); text-decoration:underline; cursor:pointer; }
+.journal-backlink{ padding:14px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+.journal-backlink:hover .journal-backlink-text{ color:var(--text); }
+.journal-backlink-text{ font-size:15px; line-height:1.6; white-space:pre-wrap; margin-top:4px; color:var(--text-dim); }
+@media (max-width:900px){ .journal-layout{ grid-template-columns:1fr; gap:24px; } .journal-side{ position:static; max-height:none; } }
+.add-btn{
+  display:inline-flex; align-items:center; gap:6px; background: var(--surface-2); color: var(--text-dim);
+  border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-size:13px; cursor:pointer; margin-bottom:20px;
+}
+.add-btn:hover{ background: var(--surface-3); color: var(--text); }
+.chip.clickable{ cursor:pointer; }
+
+/* Copied exactly from the phone app's stylesheet - same padding, same colors, same checked-state
+   border treatment - so this genuinely looks like the same product, not an approximation of it. */
+.check-row{
+  display:flex; align-items:center; gap:10px; padding:10px 12px;
+  background: var(--surface-2); border-radius: var(--radius-s); border:1px solid transparent;
+  cursor:pointer; user-select:none;
+}
+.check-row.checked{ border-color: var(--habit); }
+.check-row input{ width:18px; height:18px; accent-color: var(--habit); flex-shrink:0; cursor:pointer; margin:0; }
+.check-row.check-row-green.checked{ border-color: var(--green); }
+.check-row.check-row-green input{ accent-color: var(--green); }
+.check-row .cr-name{ flex:1; font-size:14px; font-weight:500; }
+.check-row .cr-sub{ font-size:12px; color: var(--text-dim); }
+
+/* Calendar grid */
+.web-cal-grid{ display:grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 800px; }
+.web-cal-dow{ text-align:center; font-size:11px; color: var(--text-faint); font-family: var(--font-mono); padding-bottom:6px; }
+.web-cal-day{
+  aspect-ratio: 1; border-radius: 8px; background: var(--surface-2); border: 1px solid transparent;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; font-size: 13px; gap:4px;
+}
+.web-cal-day.has-entry{ border-color: var(--border); }
+.web-cal-day.today{ border-color: var(--habit); border-width:2px; box-shadow: 0 0 0 1px var(--habit) inset; }
+.web-cal-dots{ display:flex; gap:3px; }
+.web-cal-dot{ width:5px; height:5px; border-radius:50%; }
+
+@media (max-width: 720px){
+  .app-shell{ flex-direction:column; }
+  .sidebar{ width:100%; flex-direction:row; overflow-x:auto; border-right:none; border-bottom:1px solid var(--border); }
+  .sidebar-header, .sidebar-footer{ display:none; }
+  .content{ padding: 24px; }
+}

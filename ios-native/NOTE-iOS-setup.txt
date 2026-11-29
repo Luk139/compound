@@ -1,0 +1,7 @@
+iPhone setup notes (Nov 2026)
+- Bundle ID on iPhone: com.lukasfey.compound, App Group: group.com.lukasfey.compound
+- Capacitor 8 creates the root screen in ios/App/App/SceneDelegate.swift:
+  window?.rootViewController = MainViewController()   (was CAPBridgeViewController())
+  Without that, the WidgetBridge plugin is never registered.
+- When SideStore re-signs the app, it renames App Groups and writes the real name into
+  Info.plist key ALTAppGroups. Both Swift files read that key first.

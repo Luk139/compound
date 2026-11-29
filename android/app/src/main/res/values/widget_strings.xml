@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_label">Today</string>
+    <string name="widget_today_desc">Today\'s progress ring</string>
+    <string name="widget_next_label">Up next</string>
+    <string name="widget_next_desc">Your next workout and this week\'s progress</string>
+    <string name="widget_habits_label">Habits</string>
+    <string name="widget_habits_desc">Tick off today\'s habits without opening the app</string>
+    <string name="widget_overview_label">Compound</string>
+    <string name="widget_overview_desc">Today at a glance: ring, next workout, habits</string>
+</resources>

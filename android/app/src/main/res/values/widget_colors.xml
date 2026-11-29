@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget colors, light mode. Dark mode lives in values-night/widget_colors.xml. -->
+<resources>
+    <color name="widget_bg">#F5FFFFFF</color>
+    <color name="widget_panel">#14787880</color>
+    <color name="widget_text">#FF000000</color>
+    <color name="widget_text2">#993C3C43</color>
+    <color name="widget_label">#FF7A45F0</color>
+    <color name="widget_pill">#FF7A45F0</color>
+    <color name="widget_track">#2E787880</color>
+    <color name="widget_divider">#33787880</color>
+</resources>

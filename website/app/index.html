@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#141414" />
+<title>Compound</title>
+<link rel="icon" href="icons/icon-1024.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="Compound" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/logbook.css" />
+<link rel="stylesheet" href="css/ios.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <button id="homeBtn" class="icon-btn ghost" aria-label="Home" style="margin-right:8px;">
+      <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>
+    </button>
+    <h1 id="topbarTitle">Plans</h1>
+    <div class="topbar-actions">
+      <button id="addBtn" class="icon-btn accent" aria-label="Add">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button id="settingsBtn" class="icon-btn" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <div id="resumeBanner" class="resume-banner" hidden>
+    <div class="resume-banner-top">
+      <span class="rb-title" id="resumeBannerTitle"></span>
+      <span class="rb-sub" id="resumeBannerSub"></span>
+    </div>
+    <div class="progress-bar"><div class="progress-bar-fill" id="resumeBannerFill"></div></div>
+  </div>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab" data-tab="today" aria-label="Today">
+      <svg viewBox="0 0 24 24"><rect x="3" y="10" width="4" height="6" rx="1"/><rect x="9" y="6" width="4" height="14" rx="1"/><rect x="15" y="3" width="4" height="17" rx="1"/><rect x="1" y="16" width="6" height="2" rx="1"/><rect x="7" y="20" width="10" height="2" rx="1"/></svg>
+      <span>Today</span>
+    </button>
+    <button class="tab" data-tab="home" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab" data-tab="workouts" aria-label="Workouts">
+      <svg viewBox="0 0 24 24"><path d="M2.5 12h2M19.5 12h2M6 12h12M6 8v8M18 8v8"/></svg>
+      <span>Workouts</span>
+    </button>
+    <button class="tab" data-tab="runs" aria-label="Runs">
+      <svg viewBox="0 0 24 24"><path d="M2 15h3l2-6 3 11 2.5-9 2 5H21"/></svg>
+      <span>Runs</span>
+    </button>
+    <button class="tab" data-tab="calendar" aria-label="Calendar">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <span>Calendar</span>
+    </button>
+  </nav>
+
+  <div id="modalRoot" class="modal-root" hidden></div>
+  <div id="toastRoot" class="toast-root"></div>
+
+  <script src="js/webShim.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

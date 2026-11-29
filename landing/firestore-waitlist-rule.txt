@@ -1,0 +1,14 @@
+    // Compound waitlist: anyone can add themselves once, nobody can read the list from the web.
+    // You read it in the Firebase console (Firestore > waitlist).
+    match /waitlist/{email} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 'tester', 'consent', 'source', 'createdAt'])
+        && request.resource.data.email == email
+        && email.size() <= 200
+        && email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && request.resource.data.tester is bool
+        && request.resource.data.consent == true
+        && request.resource.data.source is string
+        && request.resource.data.source.size() <= 30
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }

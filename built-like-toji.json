@@ -1,0 +1,230 @@
+{
+  "shareType": "plan",
+  "exercises": {
+    "72e2973f-e4c8-4657-bec6-c436088e86c5": {
+      "id": "72e2973f-e4c8-4657-bec6-c436088e86c5",
+      "name": "Incline Dumbbell Press"
+    },
+    "fcdeedc9-46df-48d3-ae0b-79edfeb608ab": {
+      "id": "fcdeedc9-46df-48d3-ae0b-79edfeb608ab",
+      "name": "Chest Dip"
+    },
+    "a3bc736d-1e9d-451e-8b66-6f0e2a6b474a": {
+      "id": "a3bc736d-1e9d-451e-8b66-6f0e2a6b474a",
+      "name": "Tricep Pushdown"
+    },
+    "32ce0cc4-fbe0-4db3-b547-0168b8dcc1d6": {
+      "id": "32ce0cc4-fbe0-4db3-b547-0168b8dcc1d6",
+      "name": "Lateral Raise"
+    },
+    "ae7e097d-c789-4695-ae7a-8b33c60dc508": {
+      "id": "ae7e097d-c789-4695-ae7a-8b33c60dc508",
+      "name": "Neck Curl"
+    },
+    "77395989-f6ce-4ba8-8e87-9b3fb0000727": {
+      "id": "77395989-f6ce-4ba8-8e87-9b3fb0000727",
+      "name": "Flat Leg Raise"
+    },
+    "c4ad4609-6560-421f-bb2c-ad67a03f5e13": {
+      "id": "c4ad4609-6560-421f-bb2c-ad67a03f5e13",
+      "name": "Pull Up"
+    },
+    "7e701a13-1f43-413b-8704-8c9dd85db3e0": {
+      "id": "7e701a13-1f43-413b-8704-8c9dd85db3e0",
+      "name": "Barbell Row"
+    },
+    "ecf41cc0-28e6-4bab-9829-6841361f5d54": {
+      "id": "ecf41cc0-28e6-4bab-9829-6841361f5d54",
+      "name": "Shrugs"
+    },
+    "ea530808-57c0-434d-98d1-f4bc6f6d0ed3": {
+      "id": "ea530808-57c0-434d-98d1-f4bc6f6d0ed3",
+      "name": "Bicep Curl"
+    },
+    "2414565b-bd9b-441e-a993-f815be5418a7": {
+      "id": "2414565b-bd9b-441e-a993-f815be5418a7",
+      "name": "Face Pull"
+    },
+    "c403830f-ea25-4345-96e1-b6f5d663ac1a": {
+      "id": "c403830f-ea25-4345-96e1-b6f5d663ac1a",
+      "name": "Leg Press"
+    },
+    "eb412964-b12b-4d6d-94d4-439367d27e75": {
+      "id": "eb412964-b12b-4d6d-94d4-439367d27e75",
+      "name": "Romanian Deadlift"
+    },
+    "750f267a-fcb8-433a-9a4a-e70beca783dd": {
+      "id": "750f267a-fcb8-433a-9a4a-e70beca783dd",
+      "name": "Leg Extension"
+    },
+    "32495c50-829d-410d-809e-3c49c93c2a08": {
+      "id": "32495c50-829d-410d-809e-3c49c93c2a08",
+      "name": "Leg Curl"
+    }
+  },
+  "workouts": {
+    "192cf668-7b28-44e3-b9fc-1beb9b381f1f": {
+      "id": "192cf668-7b28-44e3-b9fc-1beb9b381f1f",
+      "name": "Push (Built Like Toji)",
+      "color": "rust",
+      "exerciseIds": [
+        "72e2973f-e4c8-4657-bec6-c436088e86c5",
+        "fcdeedc9-46df-48d3-ae0b-79edfeb608ab",
+        "a3bc736d-1e9d-451e-8b66-6f0e2a6b474a",
+        "32ce0cc4-fbe0-4db3-b547-0168b8dcc1d6",
+        "ae7e097d-c789-4695-ae7a-8b33c60dc508",
+        "77395989-f6ce-4ba8-8e87-9b3fb0000727"
+      ],
+      "targets": {
+        "72e2973f-e4c8-4657-bec6-c436088e86c5": {
+          "sets": 3,
+          "repsMin": 6,
+          "repsMax": 10
+        },
+        "fcdeedc9-46df-48d3-ae0b-79edfeb608ab": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "a3bc736d-1e9d-451e-8b66-6f0e2a6b474a": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "32ce0cc4-fbe0-4db3-b547-0168b8dcc1d6": {
+          "sets": 4,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "ae7e097d-c789-4695-ae7a-8b33c60dc508": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "77395989-f6ce-4ba8-8e87-9b3fb0000727": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        }
+      }
+    },
+    "6501c326-8e38-4d8c-afc9-f878c85f0760": {
+      "id": "6501c326-8e38-4d8c-afc9-f878c85f0760",
+      "name": "Pull (Built Like Toji)",
+      "color": "blue",
+      "exerciseIds": [
+        "c4ad4609-6560-421f-bb2c-ad67a03f5e13",
+        "7e701a13-1f43-413b-8704-8c9dd85db3e0",
+        "ecf41cc0-28e6-4bab-9829-6841361f5d54",
+        "ea530808-57c0-434d-98d1-f4bc6f6d0ed3",
+        "2414565b-bd9b-441e-a993-f815be5418a7",
+        "77395989-f6ce-4ba8-8e87-9b3fb0000727"
+      ],
+      "targets": {
+        "c4ad4609-6560-421f-bb2c-ad67a03f5e13": {
+          "sets": 3,
+          "repsMin": 5,
+          "repsMax": 10
+        },
+        "7e701a13-1f43-413b-8704-8c9dd85db3e0": {
+          "sets": 3,
+          "repsMin": 6,
+          "repsMax": 10
+        },
+        "ecf41cc0-28e6-4bab-9829-6841361f5d54": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "ea530808-57c0-434d-98d1-f4bc6f6d0ed3": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "2414565b-bd9b-441e-a993-f815be5418a7": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "77395989-f6ce-4ba8-8e87-9b3fb0000727": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        }
+      }
+    },
+    "96ab4cce-5361-4842-9a8f-09b09b73692f": {
+      "id": "96ab4cce-5361-4842-9a8f-09b09b73692f",
+      "name": "Legs (Built Like Toji)",
+      "color": "gold",
+      "exerciseIds": [
+        "c403830f-ea25-4345-96e1-b6f5d663ac1a",
+        "eb412964-b12b-4d6d-94d4-439367d27e75",
+        "750f267a-fcb8-433a-9a4a-e70beca783dd",
+        "32495c50-829d-410d-809e-3c49c93c2a08",
+        "ae7e097d-c789-4695-ae7a-8b33c60dc508",
+        "77395989-f6ce-4ba8-8e87-9b3fb0000727"
+      ],
+      "targets": {
+        "c403830f-ea25-4345-96e1-b6f5d663ac1a": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "eb412964-b12b-4d6d-94d4-439367d27e75": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "750f267a-fcb8-433a-9a4a-e70beca783dd": {
+          "sets": 2,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "32495c50-829d-410d-809e-3c49c93c2a08": {
+          "sets": 2,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "ae7e097d-c789-4695-ae7a-8b33c60dc508": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        },
+        "77395989-f6ce-4ba8-8e87-9b3fb0000727": {
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 12
+        }
+      }
+    }
+  },
+  "runTemplates": {},
+  "plans": {
+    "d7d40914-a617-4334-9c8b-13c873ab0881": {
+      "id": "d7d40914-a617-4334-9c8b-13c873ab0881",
+      "name": "Built Like Toji (3-Tage-Split)",
+      "goal": "3x/Woche, beliebige Tage mit Ruhetag dazwischen (z.B. Mo/Mi/Fr). Reihenfolge Push->Pull->Legs, 12 Wochen unveraendert durchziehen, Fortschritt nur ueber Gewicht/Wiederholungen (Double Progression). Bei den grossen Grundlagen 1 Wiederholung Reserve lassen, bei Lateral Raise/Neck Curl/Leg Raise den letzten Satz bis zum Muskelversagen.",
+      "workoutIds": [
+        "192cf668-7b28-44e3-b9fc-1beb9b381f1f",
+        "6501c326-8e38-4d8c-afc9-f878c85f0760",
+        "96ab4cce-5361-4842-9a8f-09b09b73692f"
+      ],
+      "runTemplateIds": [],
+      "itemOrder": [
+        {
+          "type": "workout",
+          "id": "192cf668-7b28-44e3-b9fc-1beb9b381f1f"
+        },
+        {
+          "type": "workout",
+          "id": "6501c326-8e38-4d8c-afc9-f878c85f0760"
+        },
+        {
+          "type": "workout",
+          "id": "96ab4cce-5361-4842-9a8f-09b09b73692f"
+        }
+      ]
+    }
+  }
+}
