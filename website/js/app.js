@@ -338,7 +338,7 @@ function updateSidebarCounts() {
     set('programs', wi != null ? `Week ${wi + 1}` : '');
     const today = localToday();
     const logs = Object.values(backup.habitLogs || {});
-    const habits = Object.values(backup.habits || {});
+    const habits = wHabits();
     const due = habits.filter(h => isHabitDueOn(h, today, logs.filter(l => l.habitId === h.id).map(l => l.date).sort()));
     set('habits', due.length ? `${due.filter(h => logs.some(l => l.habitId === h.id && l.date === today)).length} of ${due.length}` : '');
     const w = Object.values(backup.weightEntries || {}).sort((a, b) => a.date.localeCompare(b.date)).pop();
@@ -1278,7 +1278,7 @@ function openDayDetail(dateStr) {
   const sessions = Object.values(backup.sessions || {}).filter(s => s.date === dateStr);
   const runs = Object.values(backup.runs || {}).filter(r => r.date === dateStr);
   const habitLogs = Object.values(backup.habitLogs || {}).filter(l => l.date === dateStr);
-  const habitNames = habitLogs.map(l => (backup.habits[l.habitId] || {}).name).filter(Boolean);
+  const habitNames = habitLogs.map(l => backup.habits[l.habitId]).filter(wHabitVisible).map(h => h.name);
   openDetailModal(`
     <h2>${esc(dateStr)}</h2>
     ${sessions.map(s => `<div class="modal-item" style="display:flex;align-items:center;gap:8px;">${esc(s.workoutName)} ${Chip(s.color, s.color)}${delBtn('Delete', `data-del-session="${s.id}" style="margin-left:auto;"`)}</div>`).join('')}
@@ -1371,6 +1371,9 @@ function renderHabitPage(id, editing) {
           <input type="number" id="hWeekly" min="1" max="6" placeholder="7" value="${h.weeklyTarget || ''}" style="width:100px;" /> days per week
           <p style="color:var(--text-faint);font-size:12px;margin-top:6px;">E.g. 5 for training: 5 of 7 days counts as 100%. Overrides "repeats every".</p>
         </div>
+        <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="hPrivate" ${h.private ? 'checked' : ''} style="width:auto;" /> Private habit</label>
+          <p style="color:var(--text-faint);font-size:12px;margin-top:6px;">Hidden everywhere while "Hide private habits" is on in Settings (per device). Nothing is deleted.</p>
+        </div>
         <div class="modal-actions">
           <button class="btn secondary" data-action="detail-cancel">Cancel</button>
           <button class="btn primary" data-action="habit-save">Save</button>
@@ -1402,6 +1405,7 @@ function saveHabitFromForm() {
   const prev = backup.habits[id] || { createdAt: localToday() };
   if (backup.habits[id]) recordIntervalChange(prev, intervalDays, localToday());
   backup.habits[id] = { ...prev, id, name, intervalDays: intervalDays && intervalDays > 1 ? intervalDays : null, weeklyTarget };
+  if (document.getElementById('hPrivate') && document.getElementById('hPrivate').checked) backup.habits[id].private = true; else delete backup.habits[id].private;
   saveAndPush();
   detailView = { type: 'habit', id, editing: false };
   render();
@@ -1514,6 +1518,14 @@ function lineChartSvg(points, { width = 640, height = 220, color = 'var(--habit)
  */
 /** A habit due every N days isn't "missed" on a day it isn't actually due - used everywhere a
  *  percentage would otherwise wrongly count an interval habit as needing to happen daily. */
+/* Private habits: hidden on this browser while "Hide private habits" is on (Settings). Same
+ * localStorage key as the phone's uiPreferences.js; per device, never synced. */
+const W_HIDE_PRIVATE_KEY = 'ironlog_hide_private_habits';
+function wHidePrivate() { try { return localStorage.getItem(W_HIDE_PRIVATE_KEY) === 'true'; } catch (e) { return false; } }
+function wHabitVisible(h) { return !!h && !(h.private && wHidePrivate()); }
+/** Habits to show (private ones left out while hidden). */
+function wHabits() { return Object.values(backup.habits || {}).filter(wHabitVisible); }
+
 /* "N times per week" habits: once the week's target is reached, the remaining unlogged days of that
  * Monday-Sunday week are rest days - not due, not counted, shown as × (same rule as the phone). */
 function wMondayOf(ds) { const d = new Date(ds + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); }
@@ -1613,7 +1625,7 @@ function habitConsistencyScore(habit, windowDays = 60) {
 
 /** Weekly average consistency across all habits, for the last 8 weeks - the "progression graph" for habits. */
 function habitConsistencyChart(width) {
-  const habits = Object.values(backup.habits || {});
+  const habits = wHabits();
   if (!habits.length) return '<p class="empty-note">No habits yet.</p>';
   const allLogs = Object.values(backup.habitLogs || {});
   const points = [];
@@ -1790,7 +1802,7 @@ function dashUpNext(today) {
 function renderDashboard() {
   const today = localToday();
   const allLogs = Object.values(backup.habitLogs || {});
-  const habits = Object.values(backup.habits || {}).sort((a, b) => a.name.localeCompare(b.name));
+  const habits = wHabits().sort((a, b) => a.name.localeCompare(b.name));
   const logDates = new Map(habits.map(h => [h.id, allLogs.filter(l => l.habitId === h.id).map(l => l.date).sort()]));
   const isDone = (h, ds) => logDates.get(h.id).includes(ds);
   const weekColor = dashWeekColor(today);
@@ -2247,8 +2259,8 @@ function renderJournal() {
     main = renderJournalEntryPage();
     const e = journalSel ? backup.journalEntries[journalSel] : null;
     const ds = e ? e.date : (journalDraftDate || localToday());
-    const habits = Object.values(backup.habits || {});
-    const logs = Object.values(backup.habitLogs || {}).filter(l => l.date === ds);
+    const habits = wHabits();
+    const logs = Object.values(backup.habitLogs || {}).filter(l => l.date === ds && wHabitVisible(backup.habits[l.habitId]));
     const sessions = Object.values(backup.sessions || {}).filter(s => s.date === ds);
     const runs = Object.values(backup.runs || {}).filter(r => r.date === ds);
     insp = `<div class="w-card"><div class="w-lbl">This entry</div><div class="w-row"><span class="w-grow">Words</span><span class="w-dim" id="jeWords">${e ? e.text.split(/\s+/).filter(Boolean).length : 0}</span></div></div>
@@ -2518,7 +2530,7 @@ function habitAllTimeTable(habits, logDatesByHabit, today) {
 }
 
 function renderHabits() {
-  const habits = Object.entries(backup.habits || {}).sort((a, b) => a[1].name.localeCompare(b[1].name));
+  const habits = Object.entries(backup.habits || {}).filter(([, h]) => wHabitVisible(h)).sort((a, b) => a[1].name.localeCompare(b[1].name));
   const addBtn = `<button class="add-btn" data-action="new-habit">+ New Habit</button>`;
   if (!habits.length) return `<h2 class="section-title">Habits</h2>${addBtn}<p class="empty-note">No habits yet.</p>`;
 
@@ -2689,6 +2701,14 @@ function renderSettings() {
         </div>
       `,
     })}
+    ${Card({
+      accent: 'habit',
+      content: `
+        <div class="modal-sub-title" style="margin-top:0;">Habits</div>
+        <label style="display:flex;align-items:center;gap:10px;margin-top:10px;cursor:pointer;"><input type="checkbox" id="hidePrivateCb" ${wHidePrivate() ? 'checked' : ''} style="width:auto;" /> Hide private habits</label>
+        <p style="color:var(--text-dim);font-size:13px;margin-top:6px;">Habits marked private disappear from every page in this browser, e.g. while sharing your screen. Nothing is deleted. Mark a habit private when editing it.</p>
+      `,
+    })}
     ${wAISettingsCard()}
     ${Card({
       accent: 'rust',
@@ -2703,6 +2723,8 @@ function renderSettings() {
 
 function wireSettings() {
   wireAISettings();
+  const hp = document.getElementById('hidePrivateCb');
+  if (hp) hp.onchange = () => { try { localStorage.setItem(W_HIDE_PRIVATE_KEY, hp.checked ? 'true' : 'false'); } catch (e) { /* ignore */ } };
   const exportBtn = document.getElementById('exportBackupBtn');
   if (exportBtn) exportBtn.onclick = () => {
     const json = JSON.stringify(backup, null, 2);
@@ -2854,7 +2876,7 @@ function renderCalendar() {
   const dow = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
   const sessions = Object.values(backup.sessions || {});
   const runs = Object.values(backup.runs || {});
-  const habitLogs = Object.values(backup.habitLogs || {});
+  const habitLogs = Object.values(backup.habitLogs || {}).filter(l => wHabitVisible(backup.habits[l.habitId]));
 
   let cells = dow.map(d => `<div class="web-cal-dow">${d}</div>`).join('');
   for (let d = 1; d <= daysInMonth; d++) {
@@ -3018,7 +3040,7 @@ function wHabitMeta(h) {
   return bits.join(' · ');
 }
 function wLogDatesByHabit() {
-  const m = new Map(Object.keys(backup.habits || {}).map(id => [id, []]));
+  const m = new Map(wHabits().map(h => [h.id, []]));
   Object.values(backup.habitLogs || {}).forEach(l => { if (m.has(l.habitId)) m.get(l.habitId).push(l.date); });
   m.forEach(v => v.sort());
   return m;
@@ -3068,7 +3090,7 @@ function renderCalendarW() {
   if (!wCalSel) wCalSel = today;
   const first = `${y}-${String(m + 1).padStart(2, '0')}-01`;
   const start = dashMonday(first);
-  const habits = Object.values(backup.habits || {});
+  const habits = wHabits();
   const logDates = wLogDatesByHabit();
   const sessions = Object.values(backup.sessions || {}), runs = Object.values(backup.runs || {});
   const food = Object.values(backup.foodNotes || {}), journal = Object.values(backup.journalEntries || {});
@@ -3494,7 +3516,7 @@ function renderRunsW() {
 
 // ---------------------------------------------------------------- Habits
 function renderHabitsW() {
-  const habits = Object.values(backup.habits || {}).sort((a, b) => a.name.localeCompare(b.name));
+  const habits = wHabits().sort((a, b) => a.name.localeCompare(b.name));
   const toolbar = `<button class="w-btn p" data-action="new-habit">+ New Habit</button>`;
   if (!habits.length) return wLayout({ title: 'Habits', toolbar, pane: '<p class="w-empty">No habits yet.</p>' });
   const today = localToday();

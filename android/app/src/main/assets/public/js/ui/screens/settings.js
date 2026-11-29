@@ -27,6 +27,7 @@ import { todayStr } from '../../data/storage.js';
 import * as AuthRepo from '../../data/authRepository.js';
 import * as SyncRepo from '../../data/syncRepository.js';
 import * as AI from '../../data/macroAI.js';
+import { getHidePrivateHabits, setHidePrivateHabits } from '../../data/uiPreferences.js';
 
 /** Provider, key, model for AI macro estimates. Stored only on this device (see macroAI.js). */
 export function openAISettingsModal() {
@@ -97,6 +98,11 @@ export function renderSettings() {
     <div class="g-card">
       <div class="g-row tap" id="currentProgramRow"><span class="g-grow">Current Program</span><span class="g-val">${esc(currentProgramName())}</span><span class="g-chev">›</span></div>
     </div>
+    <div class="g-label">Habits</div>
+    <div class="g-card">
+      <label class="g-row tap"><span class="g-grow">Hide private habits</span><input type="checkbox" class="g-sw" id="hidePrivateSw" ${getHidePrivateHabits() ? 'checked' : ''} /></label>
+    </div>
+    <div class="g-foot">Habits you marked as private disappear from every screen and the widget on this phone, e.g. while recording or showing the app. Nothing is deleted. Mark a habit private in its edit screen.</div>
     <div class="g-label">Food</div>
     <div class="g-card">
       <div class="g-row tap" id="aiRow"><span class="g-grow">Macros</span><span class="g-val">${{ text: 'Not tracked', manual: 'Entered myself', ai: AI.aiReady() ? `AI (${esc(AI.aiLabel())})` : 'AI (not set up)' }[AI.getFoodMode()]}</span><span class="g-chev">›</span></div>
@@ -114,6 +120,11 @@ export function renderSettings() {
   document.getElementById('exportBtn').onclick = (e) => withLoading(e.currentTarget, 'Exporting…', exportBackup);
   document.getElementById('importBtn').onclick = (e) => triggerImportFilePicker(e.currentTarget);
   document.getElementById('aiRow').onclick = openAISettingsModal;
+  document.getElementById('hidePrivateSw').onchange = (e) => {
+    setHidePrivateHabits(e.target.checked);
+    requestRender(); // widget + other screens pick it up on their next render
+    toast(e.target.checked ? 'Private habits hidden' : 'Private habits shown');
+  };
   document.getElementById('currentProgramRow').onclick = () => {
     const id = PinRepo.getPinnedProgramId();
     if (id) push({ type: 'programDetail', id }); else switchTab('programs');

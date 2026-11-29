@@ -20,6 +20,7 @@ import { setTopbar, esc } from '../helpers.js';
 import { switchTab, push } from '../../state/navigation.js';
 import { getData, todayStr } from '../../data/storage.js';
 import { CHALLENGES } from '../../data/challenges.js';
+import { listHabits } from '../../data/habitRepository.js';
 import { openSettingsModal } from './settings.js';
 
 const ICONS = {
@@ -52,7 +53,7 @@ const GROUPS = [
     { label: 'Challenges', kind: 'tab', target: 'challenges', count: () => CHALLENGES.length },
   ] },
   { label: 'Daily', items: [
-    { label: 'Habits', kind: 'tab', target: 'habits', count: d => { const ids = Object.keys(d.habits || {}); if (!ids.length) return ''; const done = new Set(Object.values(d.habitLogs || {}).filter(l => l.date === todayStr()).map(l => l.habitId)); return `${ids.filter(id => done.has(id)).length} of ${ids.length} today`; } },
+    { label: 'Habits', kind: 'tab', target: 'habits', count: d => { const ids = listHabits().map(h => h.id); if (!ids.length) return ''; const done = new Set(Object.values(d.habitLogs || {}).filter(l => l.date === todayStr()).map(l => l.habitId)); return `${ids.filter(id => done.has(id)).length} of ${ids.length} today`; } },
     { label: 'Food', kind: 'tab', target: 'food', count: d => { const n = Object.values(d.foodNotes || {}).filter(f => f.date === todayStr()).length; return n ? `${n} today` : ''; } },
     { label: 'Journal', kind: 'tab', target: 'journal', count: d => { const n = Object.keys(d.journalEntries || {}).length; return n ? `${n} ${n === 1 ? 'entry' : 'entries'}` : ''; } },
   ] },

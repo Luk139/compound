@@ -293,6 +293,7 @@ export function openHabitFormModal(habit) {
       ${!usageAvailable && !healthAvailable ? `<p style="color:var(--text-faint);font-size:11px;margin-top:6px;">${document.documentElement.classList.contains('ios') ? 'Apple Health is not connected in this build yet, so steps stay manual for now.' : 'App usage and Health Connect need their plugin installed, so those two stay manual.'} Workout, run and journal auto-tracking work regardless.</p>` : ''}
       <div id="autoTrackFields" style="margin-top:10px;"></div>
     </div>
+    <div class="hf-private"><div class="hf-private-txt"><b>Private habit</b><small>Hidden everywhere while "Hide private habits" is on in Settings</small></div><input type="checkbox" class="g-sw" id="habitPrivate" aria-label="Private habit" ${isEdit && habit.private ? 'checked' : ''} /></div>
     <div class="modal-actions">
       <button class="btn secondary" id="cancelBtn">Cancel</button>
       <button class="btn primary" id="saveBtn">${isEdit ? 'Save' : 'Create'}</button>
@@ -414,12 +415,14 @@ export function openHabitFormModal(habit) {
     const weeklyTarget = weeklyVal >= 1 && weeklyVal <= 6 ? weeklyVal : null;
     const intervalDays = intervalVal && !weeklyTarget ? parseInt(intervalVal, 10) : null;
     const autoTrack = readPendingAutoTrackFromFields(sourceSelect.value);
-    const patch = { name, intervalDays: intervalDays && intervalDays > 1 ? intervalDays : null, weeklyTarget, autoTrack };
+    const isPrivate = root.querySelector('#habitPrivate').checked;
+    const patch = { name, intervalDays: intervalDays && intervalDays > 1 ? intervalDays : null, weeklyTarget, autoTrack, private: isPrivate || undefined };
     if (isEdit) HabitRepo.updateHabit(habit.id, patch);
     else {
       const created = HabitRepo.createHabit(name, intervalDays);
       if (autoTrack) HabitRepo.updateHabit(created.id, { autoTrack });
       if (weeklyTarget) HabitRepo.updateHabit(created.id, { weeklyTarget });
+      if (isPrivate) HabitRepo.updateHabit(created.id, { private: true });
     }
     closeModal(); requestRender();
   };

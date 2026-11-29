@@ -281,3 +281,17 @@ html.ios .cal-nav h2{ display:block !important; order:-1; flex:1; font-size:22px
 .tr-pos{ overflow-x:auto; }
 .tr-pos button{ min-width:34px; }
 .tr-add-keep{ display:flex; align-items:center; gap:8px; font-size:14px; color:var(--g-dim); }
+
+/* on/off switch (Settings "Hide private habits", habit form "Private habit") */
+.g-sw{ -webkit-appearance:none; appearance:none; width:51px; height:31px; border-radius:16px; background:var(--g-card-2); position:relative; flex:none; margin:0; cursor:pointer; transition:background .2s; border:0; }
+.g-sw::after{ content:""; position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%; background:#fff; box-shadow:0 2px 4px rgba(0,0,0,.3); transition:transform .2s; }
+.g-sw:checked{ background:#34c759; }
+.g-sw:checked::after{ transform:translateX(20px); }
+:root:not(.ios) .g-sw{ width:44px; height:24px; border-radius:0; }
+:root:not(.ios) .g-sw::after{ width:20px; height:20px; border-radius:0; box-shadow:none; }
+:root:not(.ios) .g-sw:checked{ background:var(--habit); }
+.g-sw:not(:checked){ background:rgba(120,120,128,.36); }
+.hf-private{ display:flex; align-items:center; gap:12px; margin:4px 0 16px; }
+.hf-private-txt{ flex:1; min-width:0; }
+.hf-private-txt b{ display:block; font-weight:500; font-size:15px; }
+.hf-private-txt small{ display:block; color:var(--g-dim); font-size:12.5px; margin-top:2px; }

@@ -18,9 +18,19 @@
  */
 
 import { uid, persist, getData, todayStr } from './storage.js';
+import { getHidePrivateHabits } from './uiPreferences.js';
 
-export function listHabits() {
-  return Object.values(getData().habits).sort((a, b) => a.name.localeCompare(b.name));
+/** Habits to show. Private ones are left out while "Hide private habits" is on, so every screen
+ *  (and the widget) hides them without knowing about it. Pass { includePrivate: true } for logic
+ *  that must see every habit, like auto-tracking. */
+export function listHabits({ includePrivate = false } = {}) {
+  const hide = !includePrivate && getHidePrivateHabits();
+  return Object.values(getData().habits).filter(h => !(hide && h.private)).sort((a, b) => a.name.localeCompare(b.name));
+}
+/** False for a private habit while private habits are hidden on this device. */
+export function isHabitVisible(habitOrId) {
+  const h = typeof habitOrId === 'string' ? getHabit(habitOrId) : habitOrId;
+  return !!h && !(h.private && getHidePrivateHabits());
 }
 
 export function getHabit(id) {
@@ -150,7 +160,7 @@ export function toggleHabitLog(habitId, dateStr) {
 
 /** Whether any habit at all was logged on this date - used for the calendar's habit dot. */
 export function anyHabitLoggedOnDate(dateStr) {
-  return Object.values(getData().habitLogs).some(l => l.date === dateStr);
+  return Object.values(getData().habitLogs).some(l => l.date === dateStr && isHabitVisible(l.habitId));
 }
 
 /** The most recent date (on or before referenceDate) this habit was logged, or null if never. */

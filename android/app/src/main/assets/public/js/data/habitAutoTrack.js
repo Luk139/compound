@@ -60,7 +60,7 @@ async function isConditionMet(autoTrack) {
  *  surface a toast/notification if it wants to - this function itself stays silent. */
 export async function runAutoTrackChecks() {
   const today = todayStr();
-  const habits = HabitRepo.listHabits().filter(h => h.autoTrack);
+  const habits = HabitRepo.listHabits({ includePrivate: true }).filter(h => h.autoTrack);
   const newlyTicked = [];
   for (const habit of habits) {
     if (HabitRepo.isHabitDoneOnDate(habit.id, today)) continue;
