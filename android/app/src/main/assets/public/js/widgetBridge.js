@@ -68,7 +68,7 @@ function weekColorFor(ds) {
   const weeks = Math.round((new Date(mondayOf(ds) + 'T00:00:00') - new Date('2024-01-01T00:00:00')) / 604800000);
   return WEEK_HEX[((weeks % 5) + 5) % 5];
 }
-function isDue(h, ds) { return !h.intervalDays || HabitRepo.habitDueStatus(h.id, ds).dueToday; }
+function isDue(h, ds) { return HabitRepo.habitDueStatus(h.id, ds).dueToday || HabitRepo.isHabitDoneOnDate(h.id, ds); }
 
 /** Share of due habits done on a date (0..1), or null when nothing was due. */
 function dayFraction(habits, ds) {
@@ -119,10 +119,10 @@ export function buildSnapshot() {
 
   // habits for today
   const habitList = habits.map(h => {
-    const status = h.intervalDays ? HabitRepo.habitDueStatus(h.id, today) : null;
-    const due = !status || status.dueToday;
+    const status = HabitRepo.habitDueStatus(h.id, today);
+    const due = status.dueToday;
     const doneH = HabitRepo.isHabitDoneOnDate(h.id, today);
-    const meta = !due && !doneH && status && status.daysUntilDue ? `in ${status.daysUntilDue}d` : (h.autoTrack ? 'auto' : '');
+    const meta = status.rest ? 'rest day' : !due && !doneH && status.daysUntilDue ? `in ${status.daysUntilDue}d` : (h.autoTrack ? 'auto' : '');
     return { id: h.id, name: h.name, done: doneH, due, meta };
   });
 

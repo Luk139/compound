@@ -22,6 +22,7 @@ import * as ExerciseRepo from '../../data/exerciseRepository.js';
 import * as SessionRepo from '../../data/sessionRepository.js';
 import * as DraftRepo from '../../data/draftRepository.js';
 import { todayStr } from '../../data/storage.js';
+import { runAutoTrackChecks } from '../../data/habitAutoTrack.js';
 
 export function emptySetRows(count) {
   const rows = [];
@@ -152,7 +153,7 @@ export function renderTrack() {
       ${showNote ? `<div class="tr-note" data-noterow="${key}"><input type="text" placeholder="Note, e.g. felt easy" data-setrow-note="${key}" value="${esc(s.notes)}" /></div>` : ''}`;
     }).join('');
     return `
-      <div class="tr-ex-head"><b>${esc(entry.exerciseName)}</b>${targetLabel ? `<span>${esc(targetLabel)}</span>` : ''}</div>
+      <div class="tr-ex-head"><b>${esc(entry.exerciseName)}</b>${targetLabel ? `<span>${esc(targetLabel)}</span>` : ''}<button type="button" class="tr-ex-menu" data-exmenu="${exId}" aria-label="Move, change or remove">⋯</button></div>
       <div class="tr-last">${esc(lastLabel)}</div>
       <div class="g-card">${rows}
         <div class="tr-foot"><button type="button" class="g-link" data-addsetrow="${exId}">+ Add Set</button>${entry.sets.length > 1 ? `<button type="button" class="g-link dim" data-rmlast="${exId}">Remove Last</button>` : ''}</div>
@@ -251,58 +252,177 @@ export function renderTrack() {
       renderTrack();
     });
   });
-  document.getElementById('addExTrackBtn').onclick = () => {
-    const avail = ExerciseRepo.listExercises().filter(x => !trackState.entries[x.id]);
-    const root = openModal(`
-      <h2>Add Exercise</h2>
-      <div class="field" style="display:flex;gap:6px;">
-        <input type="text" id="quickName" placeholder="New exercise name" style="flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--text);" />
-        <button type="button" class="btn secondary small" id="quickAdd">Add new</button>
-      </div>
-      <div class="check-list" id="exList">
-        ${avail.length ? avail.map(x => `
-          <label class="check-row" data-row="${x.id}">
-            <input type="checkbox" value="${x.id}" />
-            <span class="cr-name">${esc(x.name)}</span>
-          </label>`).join('') : '<div class="cr-empty">All exercises already added.</div>'}
-      </div>
-      <div class="modal-actions">
-        <button class="btn secondary" id="cancelBtn">Cancel</button>
-        <button class="btn primary" id="saveBtn">Add Selected</button>
-      </div>
-    `);
-    wireCheckRows(root);
-    wireExerciseSearch(root, '#quickName', '#exList');
-    const addToTrack = (id) => {
-      const ex = ExerciseRepo.getExercise(id);
-      WorkoutRepo.addExerciseToWorkout(trackState.workoutId, id);
-      const w = WorkoutRepo.getWorkout(trackState.workoutId);
-      const target = (w.targets && w.targets[id]) || null;
-      trackState.entries[id] = { exerciseName: ex.name, target, sets: emptySetRows(target && target.sets ? target.sets : 3) };
-    };
-    root.querySelector('#quickAdd').onclick = () => {
-      const inp = root.querySelector('#quickName');
-      const name = inp.value.trim();
-      if (!name) return;
-      const existing = findExistingExercise(name);
-      const ex = existing || ExerciseRepo.createExercise(name);
-      if (existing) toast(`"${existing.name}" already exists - added it`);
-      addToTrack(ex.id);
-      saveDraft();
-      closeModal(); renderTrack();
-    };
-    root.querySelector('#cancelBtn').onclick = closeModal;
-    root.querySelector('#saveBtn').onclick = () => {
-      const ids = [...root.querySelectorAll('#exList input:checked')].map(i => i.value);
-      ids.forEach(addToTrack);
-      saveDraft();
-      closeModal(); renderTrack();
-    };
-  };
+  document.getElementById('addExTrackBtn').onclick = () => openAddExerciseSheet(trackState);
+  $app.querySelectorAll('[data-exmenu]').forEach(btn => btn.addEventListener('click', () => openExerciseMenu(trackState, btn.dataset.exmenu)));
   document.getElementById('finishBtn').onclick = finishWorkout;
   document.getElementById('discardBtn').onclick = async () => {
     const ok = await confirmModal('Discard workout?', 'This deletes everything logged in this session. This can\'t be undone.', 'Discard');
     if (ok) { trackStateBox.current = null; DraftRepo.clearDraft(); popToRoot(); toast('Workout discarded'); }
+  };
+}
+
+// ---------------------------------------------------------------- add / move / remove during a workout
+/** The entries object keeps the exercise order (insertion order), so moving = rebuilding it. */
+function moveEntry(trackState, exId, toIndex) {
+  const ids = Object.keys(trackState.entries).filter(id => id !== exId);
+  ids.splice(Math.max(0, Math.min(toIndex, ids.length)), 0, exId);
+  const next = {};
+  ids.forEach(id => { next[id] = trackState.entries[id]; });
+  trackState.entries = next;
+}
+
+/** Sets/reps for an exercise added mid-workout: what you typed, else the workout's own target,
+ *  else what you did last time, else 3 sets. */
+function presetTarget(trackState, exId, typed) {
+  if (typed && (typed.repsMin || typed.repsMax)) return typed;
+  const w = trackState.workoutId ? WorkoutRepo.getWorkout(trackState.workoutId) : null;
+  const fromWorkout = w && w.targets && w.targets[exId];
+  if (fromWorkout && fromWorkout.sets) return typed && typed.sets !== 3 ? { ...fromWorkout, sets: typed.sets } : fromWorkout;
+  const last = SessionRepo.lastLoggedEntryForExercise(exId);
+  if (last && last.sets.length) {
+    const reps = last.sets.map(x => parseInt(x.reps, 10)).filter(n => n > 0);
+    const t = { sets: typed && typed.sets !== 3 ? typed.sets : last.sets.length };
+    if (reps.length) { t.repsMin = Math.min(...reps); t.repsMax = Math.max(...reps); }
+    return t;
+  }
+  return { sets: typed ? typed.sets : 3 };
+}
+
+function openAddExerciseSheet(trackState) {
+  const avail = ExerciseRepo.listExercises().filter(x => !trackState.entries[x.id]);
+  const count = Object.keys(trackState.entries).length;
+  let position = count; // default: at the end
+  const root = openModal(`
+    <h2>Add Exercise</h2>
+    <div class="field"><input type="search" id="quickName" placeholder="Search, e.g. curl" autocomplete="off" /></div>
+    <div class="check-list" id="exList">
+      ${avail.length ? avail.map(x => `
+        <label class="check-row" data-row="${x.id}">
+          <input type="checkbox" value="${x.id}" />
+          <span class="cr-name">${esc(x.name)}</span>
+        </label>`).join('') : '<div class="cr-empty">All exercises already added.</div>'}
+    </div>
+    <button type="button" class="btn ghost small" id="quickAdd" hidden></button>
+    <div class="tr-add-opts">
+      <div class="tr-add-row"><span>Sets</span><div class="hf-stepper"><button type="button" data-sets="-1">−</button><button type="button" data-sets="1">+</button></div><b id="presetSets">3</b></div>
+      <div class="tr-add-row"><span>Reps</span><input type="number" inputmode="numeric" id="presetMin" placeholder="8" /><em>to</em><input type="number" inputmode="numeric" id="presetMax" placeholder="12" /></div>
+      <p class="hf-hint">Leave reps empty to use the workout's target, or what you did last time.</p>
+      ${count ? `<div class="tr-add-row col"><span>Put it at position</span><div class="g-seg tr-pos" id="presetPos">${Array.from({ length: count + 1 }, (_, i) => `<button type="button" data-pos="${i}" class="${i === count ? 'on' : ''}">${i + 1}</button>`).join('')}</div></div>` : ''}
+      ${trackState.workoutId ? '<label class="tr-add-keep"><input type="checkbox" id="keepInWorkout" /> Also add it to this workout for next time</label>' : ''}
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelBtn">Cancel</button>
+      <button class="btn primary" id="saveBtn">Add</button>
+    </div>
+  `);
+  wireCheckRows(root);
+  wireExerciseSearch(root, '#quickName', '#exList');
+  let sets = 3;
+  root.querySelectorAll('[data-sets]').forEach(b => b.onclick = () => { sets = Math.max(1, Math.min(10, sets + Number(b.dataset.sets))); root.querySelector('#presetSets').textContent = sets; });
+  root.querySelectorAll('[data-pos]').forEach(b => b.onclick = () => { position = Number(b.dataset.pos); root.querySelectorAll('[data-pos]').forEach(x => x.classList.toggle('on', x === b)); });
+  // "Create" only appears for a name that doesn't exist yet, and says exactly what it creates
+  const search = root.querySelector('#quickName');
+  const createBtn = root.querySelector('#quickAdd');
+  search.addEventListener('input', () => {
+    const name = search.value.trim();
+    createBtn.hidden = !name || !!findExistingExercise(name);
+    createBtn.textContent = `+ Create new exercise "${name}"`;
+  });
+  const readTyped = () => {
+    const num = sel => { const v = parseInt(root.querySelector(sel).value, 10); return v > 0 ? v : null; };
+    let mn = num('#presetMin'), mx = num('#presetMax');
+    if (mn && mx && mn > mx) [mn, mx] = [mx, mn];
+    return { sets, repsMin: mn || mx, repsMax: mx || mn };
+  };
+  const readKeep = () => !!(root.querySelector('#keepInWorkout') && root.querySelector('#keepInWorkout').checked);
+  // typed/keep are read up front by the caller: a confirm dialog replaces this sheet, after which
+  // its inputs no longer exist
+  const addAll = (ids, typed = readTyped(), keep = readKeep()) => {
+    ids.forEach((id, k) => {
+      const ex = ExerciseRepo.getExercise(id);
+      if (!ex) return;
+      const target = presetTarget(trackState, id, typed);
+      trackState.entries[id] = { exerciseName: ex.name, target, sets: emptySetRows(target.sets || 3) };
+      moveEntry(trackState, id, position + k);
+      if (keep) {
+        WorkoutRepo.addExerciseToWorkout(trackState.workoutId, id);
+        const w = WorkoutRepo.getWorkout(trackState.workoutId);
+        WorkoutRepo.updateWorkout(trackState.workoutId, { targets: { ...(w.targets || {}), [id]: { sets: target.sets || 3, repsMin: target.repsMin || null, repsMax: target.repsMax || null } } });
+      }
+    });
+    saveDraft();
+    closeModal(); renderTrack();
+  };
+  createBtn.onclick = async () => {
+    const name = search.value.trim();
+    if (!name) return;
+    const typed = readTyped(), keep = readKeep();
+    const matches = [...root.querySelectorAll('#exList .check-row')].filter(r => r.style.display !== 'none').map(r => r.querySelector('.cr-name').textContent);
+    if (matches.length) {
+      const ok = await confirmModal('Create a new exercise?', `This creates a brand-new exercise called "${name}". Did you mean ${matches.slice(0, 3).map(m => `"${m}"`).join(', ')}? Then tick it in the list instead.`, `Create "${name}"`);
+      if (!ok) { openAddExerciseSheet(trackState); return; } // back to the list to pick the right one
+    }
+    const ex = ExerciseRepo.createExercise(name);
+    trackState.createdExIds = [...(trackState.createdExIds || []), ex.id];
+    addAll([ex.id], typed, keep);
+  };
+  root.querySelector('#cancelBtn').onclick = closeModal;
+  root.querySelector('#saveBtn').onclick = () => {
+    const ids = [...root.querySelectorAll('#exList input:checked')].map(i => i.value);
+    if (!ids.length) { toast('Tick an exercise first'); return; }
+    addAll(ids);
+  };
+}
+
+function openExerciseMenu(trackState, exId) {
+  const entry = trackState.entries[exId];
+  if (!entry) return;
+  const ids = Object.keys(trackState.entries);
+  const idx = ids.indexOf(exId);
+  const t = entry.target || {};
+  const root = openModal(`
+    <h2>${esc(entry.exerciseName)}</h2>
+    ${ids.length > 1 ? `<div class="field"><label>Position in this workout</label><div class="g-seg tr-pos" id="menuPos">${ids.map((_, i) => `<button type="button" data-pos="${i}" class="${i === idx ? 'on' : ''}">${i + 1}</button>`).join('')}</div></div>` : ''}
+    <div class="field"><label>Target</label>
+      <div class="tr-add-row"><span>Sets</span><div class="hf-stepper"><button type="button" data-sets="-1">−</button><button type="button" data-sets="1">+</button></div><b id="menuSets">${entry.sets.length}</b></div>
+      <div class="tr-add-row"><span>Reps</span><input type="number" inputmode="numeric" id="menuMin" placeholder="8" value="${t.repsMin || ''}" /><em>to</em><input type="number" inputmode="numeric" id="menuMax" placeholder="12" value="${t.repsMax || ''}" /></div>
+    </div>
+    <button type="button" class="btn ghost small block" id="menuRemove" style="color:var(--danger);margin-top:6px">Remove from this workout</button>
+    <div class="modal-actions">
+      <button class="btn secondary" id="menuCancel">Cancel</button>
+      <button class="btn primary" id="menuSave">Done</button>
+    </div>
+  `);
+  let pos = idx, nSets = entry.sets.length;
+  root.querySelectorAll('[data-pos]').forEach(b => b.onclick = () => { pos = Number(b.dataset.pos); root.querySelectorAll('[data-pos]').forEach(x => x.classList.toggle('on', x === b)); });
+  root.querySelectorAll('[data-sets]').forEach(b => b.onclick = () => { nSets = Math.max(1, Math.min(10, nSets + Number(b.dataset.sets))); root.querySelector('#menuSets').textContent = nSets; });
+  root.querySelector('#menuCancel').onclick = closeModal;
+  root.querySelector('#menuSave').onclick = () => {
+    const num = sel => { const v = parseInt(root.querySelector(sel).value, 10); return v > 0 ? v : null; };
+    let mn = num('#menuMin'), mx = num('#menuMax');
+    if (mn && mx && mn > mx) [mn, mx] = [mx, mn];
+    entry.target = { ...(entry.target || {}), sets: nSets, repsMin: mn || mx || null, repsMax: mx || mn || null };
+    // grow with empty rows, shrink only by dropping empty rows from the end (never a logged set)
+    while (entry.sets.length < nSets) entry.sets.push({ reps: '', weight: '', notes: '' });
+    while (entry.sets.length > nSets && entry.sets[entry.sets.length - 1].reps === '' && entry.sets.length > 1) entry.sets.pop();
+    if (pos !== idx) moveEntry(trackState, exId, pos);
+    saveDraft(); closeModal(); renderTrack();
+  };
+  root.querySelector('#menuRemove').onclick = async () => {
+    const logged = entry.sets.filter(x => x.reps !== '').length;
+    if (logged) {
+      const ok = await confirmModal('Remove exercise?', `You already logged ${logged} set${logged === 1 ? '' : 's'} of ${entry.exerciseName}. Remove them from this workout?`, 'Remove');
+      if (!ok) return;
+    }
+    delete trackState.entries[exId];
+    // an exercise created by mistake in this session (e.g. a typo) disappears completely,
+    // as long as nothing else uses it yet
+    if ((trackState.createdExIds || []).includes(exId) && ExerciseRepo.exerciseUsageCount(exId) === 0 && !ExerciseRepo.exerciseHistory(exId).length) {
+      ExerciseRepo.deleteExercise(exId);
+      trackState.createdExIds = trackState.createdExIds.filter(x => x !== exId);
+    }
+    saveDraft(); closeModal(); renderTrack();
+    toast(`${entry.exerciseName} removed`);
   };
 }
 
@@ -328,4 +448,6 @@ async function finishWorkout() {
   DraftRepo.clearDraft();
   popToRoot();
   toast('Workout saved 💪');
+  // habits set to "Auto: workout logged" (e.g. Exercise) tick right away, not only on next app start
+  runAutoTrackChecks().then(names => { if (names.length) { requestRender(); toast(`Auto-ticked: ${names.join(', ')}`); } });
 }

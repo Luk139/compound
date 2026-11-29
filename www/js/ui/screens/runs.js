@@ -17,6 +17,7 @@ import { push, pop, popToRoot } from '../../state/navigation.js';
 import { requestRender } from '../../state/renderBus.js';
 import * as RunRepo from '../../data/runRepository.js';
 import { todayStr } from '../../data/storage.js';
+import { runAutoTrackChecks } from '../../data/habitAutoTrack.js';
 
 export function renderRunsRoot() {
   setTopbar({ title: 'Runs', action: () => openRunFormModal(null) });
@@ -69,6 +70,7 @@ export function openRunFormModal(run) {
     closeModal();
     requestRender();
     toast(isEdit ? 'Run updated' : 'Run logged 🏃');
+    if (!isEdit) runAutoTrackChecks().then(names => { if (names.length) { requestRender(); toast(`Auto-ticked: ${names.join(', ')}`); } });
   };
   setTimeout(() => root.querySelector('#runDistance').focus(), 50);
 }

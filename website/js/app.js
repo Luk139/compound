@@ -622,7 +622,7 @@ function renderTrackingPage() {
     </div>
     ${ProgressBar(pct)}
     <div class="item-sub" style="margin-bottom:20px;">${filled} / ${allSets.length} sets logged</div>
-    ${Object.entries(ts.entries).map(([exId, entry]) => {
+    ${Object.entries(ts.entries).map(([exId, entry], exIdx, allEx) => {
       const last = lastLoggedEntryForExercise(exId);
       const lastLabel = last ? `Last time (${last.date}): ${last.sets.map(s => `${s.weight ? s.weight + 'kg' : ''}${s.weight && s.reps ? '×' : ''}${s.reps || ''}`).filter(Boolean).join(', ')}` : '';
       const targetLabel = entry.target && entry.target.sets ? `${entry.target.sets} sets target` : '';
@@ -632,6 +632,11 @@ function renderTrackingPage() {
           <div style="display:flex;align-items:baseline;gap:8px;">
             <div class="item-name">${esc(entry.exerciseName)}</div>
             ${targetLabel ? `<span class="item-sub">${esc(targetLabel)}</span>` : ''}
+            <span style="margin-left:auto;display:flex;gap:4px;">
+              <button class="btn" title="Move up" ${exIdx === 0 ? 'disabled' : ''} data-track-action="move-ex:${exId}|-1" style="padding:4px 10px;">↑</button>
+              <button class="btn" title="Move down" ${exIdx === allEx.length - 1 ? 'disabled' : ''} data-track-action="move-ex:${exId}|1" style="padding:4px 10px;">↓</button>
+              ${delBtn('Remove exercise', `data-track-action="remove-ex:${exId}"`, { iconOnly: true })}
+            </span>
           </div>
           ${lastLabel ? `<div class="item-sub" style="color:var(--habit);margin-bottom:8px;">${esc(lastLabel)}</div>` : ''}
           <div style="display:flex;gap:8px;margin-top:10px;padding:0 34px 0 24px;font-size:10px;color:var(--text-faint);">
@@ -652,6 +657,13 @@ function renderTrackingPage() {
         `,
       });
     }).join('')}
+    <div class="card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin-top:14px;">
+      <select id="trAddEx" style="flex:1;min-width:180px;"><option value="">Add an exercise…</option>${Object.values(backup.exercises || {}).filter(e => !ts.entries[e.id]).sort((a, b) => a.name.localeCompare(b.name)).map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select>
+      <input type="number" id="trAddSets" min="1" max="10" value="3" style="width:64px;" title="Sets" /><span class="item-sub">sets ×</span>
+      <input type="number" id="trAddMin" placeholder="8" style="width:64px;" title="Reps from" /><span class="item-sub">to</span>
+      <input type="number" id="trAddMax" placeholder="12" style="width:64px;" title="Reps to" /><span class="item-sub">reps</span>
+      <button class="btn" data-track-action="add-ex">Add</button>
+    </div>
     <div style="display:flex;gap:10px;margin-top:20px;">
       ${delBtn('Discard', 'data-track-action="discard" style="margin-right:auto;"')}
       <button class="btn primary" data-track-action="finish">Finish workout</button>
@@ -683,6 +695,33 @@ function wireTrackingPage() {
         trackingSession.entries[rExId].sets.splice(Number(setIndex), 1);
         saveTrackingDraft();
         render();
+      } else if (action === 'move-ex' || action === 'remove-ex') {
+        const [mId, dir] = payload.split('|');
+        const ids = Object.keys(trackingSession.entries);
+        const i = ids.indexOf(mId);
+        if (action === 'remove-ex') {
+          const logged = trackingSession.entries[mId].sets.some(x => x.reps !== '' || x.weight !== '');
+          if (logged && !window.confirm(`Remove ${trackingSession.entries[mId].exerciseName} and its logged sets from this workout?`)) return;
+          ids.splice(i, 1);
+        } else {
+          const j = i + Number(dir);
+          if (j < 0 || j >= ids.length) return;
+          [ids[i], ids[j]] = [ids[j], ids[i]];
+        }
+        const old = trackingSession.entries;
+        trackingSession.entries = Object.fromEntries(ids.map(k => [k, old[k]]));
+        saveTrackingDraft();
+        render();
+      } else if (action === 'add-ex') {
+        const id = document.getElementById('trAddEx').value;
+        const ex = backup.exercises && backup.exercises[id];
+        if (!ex) return;
+        const n = Math.max(1, Math.min(10, parseInt(document.getElementById('trAddSets').value, 10) || 3));
+        const mn = parseInt(document.getElementById('trAddMin').value, 10) || null;
+        const mx = parseInt(document.getElementById('trAddMax').value, 10) || mn;
+        trackingSession.entries[id] = { exerciseName: ex.name, target: { sets: n, repsMin: mn, repsMax: mx }, sets: Array.from({ length: n }, () => ({ reps: '', weight: '', notes: '' })) };
+        saveTrackingDraft();
+        render();
       } else if (action === 'discard') {
         trackingSession = null;
         clearTrackingDraft();
@@ -693,6 +732,22 @@ function wireTrackingPage() {
       }
     });
   });
+}
+
+/** Habits set to auto-track "workout logged" get ticked for a date once a workout or run exists on
+ *  it - the phone does the same on open, this makes it immediate when logging on the website. */
+function wAutoTickWorkoutHabits(dateStr) {
+  if (!backup.habitLogs) backup.habitLogs = {};
+  const logs = Object.values(backup.habitLogs);
+  const ticked = [];
+  Object.values(backup.habits || {}).forEach(h => {
+    if (!h.autoTrack || h.autoTrack.source !== 'workout') return;
+    if (logs.some(l => l.habitId === h.id && l.date === dateStr)) return;
+    const lid = newId();
+    backup.habitLogs[lid] = { id: lid, habitId: h.id, date: dateStr };
+    ticked.push(h.name);
+  });
+  return ticked;
 }
 
 function finishWorkoutTracking() {
@@ -708,6 +763,7 @@ function finishWorkoutTracking() {
   if (!backup.sessions) backup.sessions = {};
   backup.sessions[id] = { id, date: ts.date, workoutId: ts.workoutId, workoutName: ts.workoutName, color: ts.color, entries };
   recordProgramLog(id);
+  wAutoTickWorkoutHabits(ts.date);
   saveAndPush();
   trackingSession = null;
   clearTrackingDraft();
@@ -1458,7 +1514,17 @@ function lineChartSvg(points, { width = 640, height = 220, color = 'var(--habit)
  */
 /** A habit due every N days isn't "missed" on a day it isn't actually due - used everywhere a
  *  percentage would otherwise wrongly count an interval habit as needing to happen daily. */
+/* "N times per week" habits: once the week's target is reached, the remaining unlogged days of that
+ * Monday-Sunday week are rest days - not due, not counted, shown as × (same rule as the phone). */
+function wMondayOf(ds) { const d = new Date(ds + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); }
+function isHabitRestDay(habit, dateStr, sortedLogDates) {
+  if (!habit.weeklyTarget || habit.weeklyTarget >= 7 || !sortedLogDates || sortedLogDates.includes(dateStr)) return false;
+  const mon = wMondayOf(dateStr), e = new Date(mon + 'T00:00:00Z'); e.setUTCDate(e.getUTCDate() + 6);
+  const sun = e.toISOString().slice(0, 10);
+  return new Set(sortedLogDates.filter(d => d >= mon && d <= sun)).size >= habit.weeklyTarget;
+}
 function isHabitDueOn(habit, dateStr, sortedLogDates) {
+  if (habit.weeklyTarget && habit.weeklyTarget < 7) return !isHabitRestDay(habit, dateStr, sortedLogDates);
   if (!habit.intervalDays || habit.intervalDays <= 1) return true;
   if (sortedLogDates.includes(dateStr)) return true;
   const priorLogs = sortedLogDates.filter(d => d < dateStr);
@@ -2059,7 +2125,7 @@ function openRunFormModal(existingId) {
     // keep fields this form doesn't show (runTemplateId, notes) - dropping runTemplateId would
     // un-link the run from its plan item and from program progress
     backup.runs[id] = { ...(r || {}), id, date, distance: Number(distance), pace: pace || null, structure: structure || null };
-    if (!existingId) recordProgramLog(id);
+    if (!existingId) { recordProgramLog(id); wAutoTickWorkoutHabits(date); }
     saveAndPush();
     closeDetailModal();
     render();
@@ -2854,8 +2920,9 @@ function wRing(pct, color = 'var(--habit)', size = 22, w = 3.5) {
   const r = (size - w) / 2, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct || 0));
   return `<svg class="w-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="${w}"/>${p > 0 ? `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>` : ''}</svg>`;
 }
+const W_X = '<svg viewBox="0 0 24 24"><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 function wCirc(state, color = 'var(--habit)', attrs = '') {
-  return `<span class="w-circ ${state}" style="--c:${color}" ${attrs}>${state === 'done' ? W_CHECK : ''}</span>`;
+  return `<span class="w-circ ${state}" style="--c:${color}" ${attrs}${state === 'rest' ? ' title="Rest day: weekly target reached"' : ''}>${state === 'done' ? W_CHECK : state === 'rest' ? W_X : ''}</span>`;
 }
 function wFmt(ds, year = false) {
   if (!ds) return '';
@@ -3048,7 +3115,8 @@ function wDayPanel(ds, habits, logDates) {
     const done = logDates.get(h.id).includes(ds);
     const due = isHabitDueOn(h, ds, logDates.get(h.id));
     const can = ds <= today;
-    return `<div class="w-row ${can ? 'tap' : ''}" ${can ? `data-action="toggle-habit-date:${h.id}|${ds}"` : ''}>${wCirc(done ? 'done' : (due ? '' : 'nd'), dashWeekColor(ds))}<span class="w-grow">${esc(h.name)}</span></div>`;
+    const rest = isHabitRestDay(h, ds, logDates.get(h.id));
+    return `<div class="w-row ${can ? 'tap' : ''}" ${can ? `data-action="toggle-habit-date:${h.id}|${ds}"` : ''}>${wCirc(done ? 'done' : rest ? 'rest' : (due ? '' : 'nd'), dashWeekColor(ds))}<span class="w-grow">${esc(h.name)}${rest ? ' <small class="w-dim">rest day</small>' : ''}</span></div>`;
   }).join('');
   const doneN = habits.filter(h => logDates.get(h.id).includes(ds)).length;
   return `<div><div class="w-h2">${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div>${weight ? `<div class="w-dim">Weight ${weight.weightKg} kg</div>` : ''}</div>
@@ -3442,8 +3510,9 @@ function renderHabitsW() {
       const ds = dateOf(i + 1);
       const done = ld.includes(ds);
       let st;
-      if (ds > today) st = 'fut';
-      else if (done) st = 'done';
+      if (done) st = 'done';
+      else if (isHabitRestDay(h, ds, ld)) st = 'rest';
+      else if (ds > today) st = 'fut';
       else if (isHabitDueOn(h, ds, ld)) st = ds < today ? 'miss' : '';
       else st = 'nd';
       return `<div class="w-hc">${ds <= today ? wCirc(st, dashWeekColor(ds), `data-action="toggle-habit-date:${h.id}|${ds}" title="${wFmt(ds)}"`) : wCirc(st, dashWeekColor(ds))}</div>`;
@@ -3488,7 +3557,7 @@ function renderHabitsW() {
       <div class="w-dim" style="margin-top:10px">Click a circle to tick or untick that day. Click a habit's name to edit it.</div></div>
     <div class="w-two w-two-auto"><div class="w-card"><div class="w-lbl">Every day since you started <span class="w-dim" style="text-transform:none;letter-spacing:0;font-weight:400">darker = more habits done</span></div><div class="w-hm">${hm}</div></div>
       <div class="w-card"><div class="w-lbl">Streaks</div><table class="w-tbl compact"><tr><th></th><th>Current</th><th>Longest</th><th>Total</th></tr>${habits.map(h => { const s = habitAllTime(h, logDates.get(h.id), today); return `<tr><td>${esc(h.name)}</td><td>${s ? `<b class="${s.current && s.current === s.longest ? 'w-acc' : ''}">${unit(s.current, s.interval)}</b>` : '-'}</td><td class="w-dim">${s ? unit(s.longest, s.interval) : '-'}</td><td class="w-dim">${s ? s.total + '×' : '-'}</td></tr>`; }).join('')}</table></div></div>`;
-  const insp = `<div><div class="w-lbl">Today · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</div><div class="w-card w-list-card">${habits.map(h => { const done = logDates.get(h.id).includes(today); const due = isHabitDueOn(h, today, logDates.get(h.id)); return `<div class="w-row tap" data-action="toggle-habit:${h.id}">${wCirc(done ? 'done' : due ? '' : 'nd', dashWeekColor(today))}<span class="w-grow">${esc(h.name)}${!due && !done ? '<small class="w-dim" style="display:block">Not due today</small>' : ''}</span></div>`; }).join('')}</div></div>
+  const insp = `<div><div class="w-lbl">Today · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</div><div class="w-card w-list-card">${habits.map(h => { const done = logDates.get(h.id).includes(today); const due = isHabitDueOn(h, today, logDates.get(h.id)); const rest = isHabitRestDay(h, today, logDates.get(h.id)); return `<div class="w-row tap" data-action="toggle-habit:${h.id}">${wCirc(done ? 'done' : rest ? 'rest' : due ? '' : 'nd', dashWeekColor(today))}<span class="w-grow">${esc(h.name)}${rest ? '<small class="w-dim" style="display:block">Rest day · weekly target reached</small>' : !due && !done ? '<small class="w-dim" style="display:block">Not due today</small>' : ''}</span></div>`; }).join('')}</div></div>
     <div class="w-card"><div class="w-lbl">Forgot a day?</div><div class="w-dim">Use ‹ › above the grid to go to that month, then click the circle.</div></div>`;
   return wLayout({ title: 'Habits', toolbar: `<button class="w-btn" data-action="hab-today">This month</button>${toolbar}`, pane, insp });
 }

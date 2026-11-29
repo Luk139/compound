@@ -114,7 +114,7 @@ function weekColorOf(dateStr) {
   return `var(--${WEEK_COLORS[idx]})`;
 }
 function isDueOn(h, ds) {
-  return !h.intervalDays || HabitRepo.habitDueStatus(h.id, ds).dueToday || HabitRepo.isHabitDoneOnDate(h.id, ds);
+  return HabitRepo.habitDueStatus(h.id, ds).dueToday || HabitRepo.isHabitDoneOnDate(h.id, ds);
 }
 /** Share of the habits due on a day that got done (0..1), or null when nothing was due. */
 function dayFraction(habits, ds) {
@@ -124,16 +124,12 @@ function dayFraction(habits, ds) {
 }
 /** The small grey line under a habit's name: how it's tracked / scheduled. */
 function habitMeta(h) {
-  if (h.autoTrack) {
-    const src = h.autoTrack.source;
-    return src === 'health' ? 'Auto · Health' : src === 'workout' ? 'Auto · workout logged' : src === 'journal' ? 'Auto · journal' : 'Auto';
+  const auto = h.autoTrack ? ({ health: 'Auto · Health', workout: 'Auto · workout', journal: 'Auto · journal' }[h.autoTrack.source] || 'Auto') : '';
+  if (HabitRepo.isWeeklyHabit(h)) {
+    const n = HabitRepo.weekDoneCount(h.id, todayStr());
+    return `${Math.min(n, h.weeklyTarget)}/${h.weeklyTarget} this week${n >= h.weeklyTarget ? ' ✓' : ''}${auto ? ` · ${auto}` : ''}`;
   }
-  if (h.weeklyTarget) {
-    const mon = mondayOf(todayStr());
-    let n = 0;
-    for (let i = 0; i < 7; i++) if (HabitRepo.isHabitDoneOnDate(h.id, addDays(mon, i))) n++;
-    return `${h.weeklyTarget}× per week · ${n} of ${h.weeklyTarget}`;
-  }
+  if (auto) return auto === 'Auto · workout' ? 'Auto · workout logged' : auto;
   if (h.intervalDays && h.intervalDays > 1) {
     const st = HabitRepo.habitDueStatus(h.id, todayStr());
     return st.dueToday ? `Every ${h.intervalDays} days` : `Every ${h.intervalDays} days · in ${st.daysUntilDue}d`;
@@ -143,6 +139,7 @@ function habitMeta(h) {
 /** One habit circle: done (filled + check), due but open (ring), not due (dot), future (faint ring). */
 export function habitCircle(state, extraAttrs = '') {
   if (state === 'done') return `<span class="hb-c on" ${extraAttrs}>${CHECK_SVG}</span>`;
+  if (state === 'rest') return `<span class="hb-c rest" ${extraAttrs} aria-label="Rest day"><svg viewBox="0 0 24 24"><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>`;
   if (state === 'nd') return `<span class="hb-c nd" ${extraAttrs}><i></i></span>`;
   if (state === 'fut') return `<span class="hb-c fut" ${extraAttrs}></span>`;
   return `<span class="hb-c due" ${extraAttrs}></span>`;
@@ -185,7 +182,7 @@ export function renderHabitsRoot() {
   const head = weekDates.map((ds, i) => `<span class="${ds === today ? 'is-today' : ''}"><b>${DAY_LETTERS[i]}</b><em>${Number(ds.slice(8))}</em></span>`).join('');
   const rows = habits.map(h => {
     const cells = weekDates.map(ds => {
-      const state = ds > today ? 'fut' : HabitRepo.isHabitDoneOnDate(h.id, ds) ? 'done' : !isDueOn(h, ds) ? 'nd' : 'due';
+      const state = HabitRepo.isHabitDoneOnDate(h.id, ds) ? 'done' : HabitRepo.isRestDay(h, ds) ? 'rest' : ds > today ? 'fut' : !isDueOn(h, ds) ? 'nd' : 'due';
       return habitCircle(state, ds > today ? '' : `data-habitcell="${h.id}|${ds}"`);
     }).join('');
     const m = habitMeta(h);
@@ -449,9 +446,9 @@ export function openLogForDateModal(initialDate) {
     root.querySelector('#logCount').textContent = `Habits · ${due.filter(h => HabitRepo.isHabitDoneOnDate(h.id, dateStr)).length} of ${due.length}`;
     list.innerHTML = habits.map(h => {
       const done = HabitRepo.isHabitDoneOnDate(h.id, dateStr);
-      const state = done ? 'done' : isDueOn(h, dateStr) ? 'due' : 'nd';
+      const state = done ? 'done' : HabitRepo.isRestDay(h, dateStr) ? 'rest' : isDueOn(h, dateStr) ? 'due' : 'nd';
       const right = h.autoTrack ? 'Auto' : h.weeklyTarget ? `${h.weeklyTarget}× per week` : (h.intervalDays > 1 ? `Every ${h.intervalDays} days` : '');
-      return `<div class="g-row tap" data-habit="${h.id}">${habitCircle(state)}<span class="g-grow${state === 'nd' ? ' dim' : ''}">${esc(h.name)}</span>${right ? `<span class="g-val">${right}</span>` : ''}</div>`;
+      return `<div class="g-row tap" data-habit="${h.id}">${habitCircle(state)}<span class="g-grow${state === 'nd' || state === 'rest' ? ' dim' : ''}">${esc(h.name)}</span>${right ? `<span class="g-val">${right}</span>` : ''}</div>`;
     }).join('');
     list.querySelectorAll('[data-habit]').forEach(row => row.addEventListener('click', () => {
       HabitRepo.toggleHabitLog(row.dataset.habit, dateStr);

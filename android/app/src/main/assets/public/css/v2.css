@@ -261,3 +261,25 @@ html.ios .cal-nav h2{ display:block !important; order:-1; flex:1; font-size:22px
 .td-wk-row{ transition:transform .15s ease; background:var(--g-card); }
 .td-wk-row.dragging{ transition:none; z-index:5; box-shadow:0 8px 24px rgba(0,0,0,.45); background:var(--g-card-2); }
 .td-wk-row.dragging .td-grip{ cursor:grabbing; color:var(--habit); }
+
+/* rest day of an "N times per week" habit: target reached, this day doesn't count */
+.hb-c.rest{ color:var(--g-dim); cursor:pointer; }
+.hb-c.rest svg{ width:15px; height:15px; }
+
+/* tracking: per-exercise menu + add-exercise presets */
+.tr-ex-head{ align-items:center; }
+.tr-ex-head b{ flex:1; min-width:0; }
+.tr-ex-menu{ background:none; border:0; color:var(--g-dim); font-size:20px; line-height:1; padding:2px 6px; margin-right:-6px; cursor:pointer; letter-spacing:1px; }
+.tr-add-opts{ display:flex; flex-direction:column; gap:10px; margin:12px 0 4px; }
+.tr-add-row{ display:flex; align-items:center; gap:10px; }
+.tr-add-row > span{ width:56px; flex:none; color:var(--g-dim); font-size:14px; }
+.tr-add-row > b{ font-size:17px; min-width:22px; text-align:center; font-variant-numeric:tabular-nums; order:2; }
+.tr-add-row .hf-stepper{ order:3; margin-left:0; background:var(--g-card-2); }
+.tr-add-row > b{ margin-left:auto; }
+.modal-sheet .tr-add-row input, .tr-add-row input{ width:64px !important; flex:none; margin:0; background:var(--g-card-2); border:0; border-radius:8px; color:var(--text); font:inherit; font-size:16px; padding:7px 10px; text-align:center; }
+.tr-add-row em{ font-style:normal; color:var(--g-dim); font-size:13px; }
+.tr-add-row.col{ flex-direction:column; align-items:stretch; gap:6px; }
+.tr-add-row.col > span{ width:auto; }
+.tr-pos{ overflow-x:auto; }
+.tr-pos button{ min-width:34px; }
+.tr-add-keep{ display:flex; align-items:center; gap:8px; font-size:14px; color:var(--g-dim); }

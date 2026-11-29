@@ -41,7 +41,7 @@ export function renderTodaysWorkout() {
   const result = computeTodaysWorkout();
   const habits = HabitRepo.listHabits();
   // A habit that isn't due today (an interval habit mid-cycle) doesn't count against the day
-  const dueHabits = habits.filter(h => !h.intervalDays || HabitRepo.habitDueStatus(h.id, today).dueToday);
+  const dueHabits = habits.filter(h => HabitRepo.habitDueStatus(h.id, today).dueToday || HabitRepo.isHabitDoneOnDate(h.id, today));
   const habitsDoneToday = dueHabits.filter(h => HabitRepo.isHabitDoneOnDate(h.id, today)).length;
   const foodNotesToday = FoodNoteRepo.foodNotesByDate(today);
   const workoutDone = workoutLoggedToday();
@@ -249,12 +249,13 @@ function renderHabitsSection(habits, today) {
     <div class="g-card" style="--wk:${wk};">
       ${habits.map(h => {
         const done = HabitRepo.isHabitDoneOnDate(h.id, today);
-        const status = h.intervalDays ? HabitRepo.habitDueStatus(h.id, today) : null;
-        const dueToday = !status || status.dueToday;
-        const meta = !dueToday && !done && status && status.daysUntilDue ? `in ${status.daysUntilDue} day${status.daysUntilDue === 1 ? '' : 's'}`
-          : h.autoTrack ? 'Auto' : h.weeklyTarget ? `${h.weeklyTarget}× / week` : '';
+        const status = HabitRepo.habitDueStatus(h.id, today);
+        const dueToday = status.dueToday;
+        const weekly = HabitRepo.isWeeklyHabit(h) ? `${Math.min(HabitRepo.weekDoneCount(h.id, today), h.weeklyTarget)}/${h.weeklyTarget} this week` : '';
+        const meta = status.rest ? `Rest · ${weekly}` : !dueToday && !done && status.daysUntilDue ? `in ${status.daysUntilDue} day${status.daysUntilDue === 1 ? '' : 's'}`
+          : [weekly, h.autoTrack ? 'Auto' : ''].filter(Boolean).join(' · ');
         return `<div class="habit-today-row g-row tap" data-habit="${h.id}" data-due="${dueToday}">
-          ${habitCircle(done ? 'done' : dueToday ? 'due' : 'nd')}
+          ${habitCircle(done ? 'done' : status.rest ? 'rest' : dueToday ? 'due' : 'nd')}
           <span class="g-grow${dueToday || done ? '' : ' dim'}">${esc(h.name)}</span>
           ${meta ? `<span class="g-val">${meta}</span>` : ''}
         </div>`;

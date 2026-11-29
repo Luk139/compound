@@ -112,6 +112,29 @@ export function isHabitDoneOnDate(habitId, dateStr) {
   return Object.values(getData().habitLogs).some(l => l.habitId === habitId && l.date === dateStr);
 }
 
+/* ---- "N times per week" habits ---- */
+export function isWeeklyHabit(habit) { return !!(habit && habit.weeklyTarget && habit.weeklyTarget < 7); }
+function mondayOfStr(ds) {
+  const d = new Date(ds + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+function plusDays(ds, n) { const d = new Date(ds + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+/** How many different days of the Monday-Sunday week around `dateStr` the habit was logged. */
+export function weekDoneCount(habitId, dateStr) {
+  const mon = mondayOfStr(dateStr), sun = plusDays(mon, 6);
+  const days = new Set();
+  for (const l of Object.values(getData().habitLogs)) if (l.habitId === habitId && l.date >= mon && l.date <= sun) days.add(l.date);
+  return days.size;
+}
+/** A weekly habit's day that wasn't logged, in a week where the target was already reached:
+ *  a planned rest day, not a skipped one. Works for past weeks too, so old weeks show it. */
+export function isRestDay(habit, dateStr) {
+  if (typeof habit === 'string') habit = getHabit(habit);
+  if (!isWeeklyHabit(habit) || isHabitDoneOnDate(habit.id, dateStr)) return false;
+  return weekDoneCount(habit.id, dateStr) >= habit.weeklyTarget;
+}
+
 /** Toggles a habit's done-state for a date - logs it if not already, un-logs it if it was. */
 export function toggleHabitLog(habitId, dateStr) {
   const data = getData();
@@ -152,6 +175,11 @@ function daysBetween(a, b) {
  */
 export function habitDueStatus(habitId, referenceDate) {
   const habit = getHabit(habitId);
+  if (habit && isWeeklyHabit(habit)) {
+    // "N times per week": open every day until the week's target is reached, after that the
+    // remaining days of that week are rest days (shown as ×, not counted against the habit)
+    return isRestDay(habit, referenceDate) ? { dueToday: false, daysUntilDue: null, rest: true } : { dueToday: true, daysUntilDue: null };
+  }
   if (!habit || !habit.intervalDays || habit.intervalDays <= 1) return { dueToday: true, daysUntilDue: null };
   if (isHabitDoneOnDate(habitId, referenceDate)) return { dueToday: true, daysUntilDue: null }; // already logged today - "due" and "done" agree
   const last = lastLoggedOnOrBefore(habitId, referenceDate);

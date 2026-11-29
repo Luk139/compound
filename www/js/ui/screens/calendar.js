@@ -108,10 +108,11 @@ function dayPanelHtml(date) {
 
   const habitRows = habits.map(h => {
     const done = HabitRepo.isHabitDoneOnDate(h.id, date);
-    const due = !h.intervalDays || HabitRepo.habitDueStatus(h.id, date).dueToday || done;
-    return `<div class="g-row${isFuture ? '' : ' tap'}" data-h="${h.id}">${habitCircle(isFuture ? 'fut' : done ? 'done' : due ? 'due' : 'nd')}<span class="g-grow${due ? '' : ' dim'}">${esc(h.name)}</span>${!due ? '<span class="g-val">not due</span>' : ''}</div>`;
+    const rest = !done && HabitRepo.isRestDay(h, date);
+    const due = HabitRepo.habitDueStatus(h.id, date).dueToday || done;
+    return `<div class="g-row${isFuture ? '' : ' tap'}" data-h="${h.id}">${habitCircle(rest ? 'rest' : isFuture ? 'fut' : done ? 'done' : due ? 'due' : 'nd')}<span class="g-grow${due ? '' : ' dim'}">${esc(h.name)}</span>${rest ? '<span class="g-val">rest day</span>' : !due ? '<span class="g-val">not due</span>' : ''}</div>`;
   }).join('');
-  const dueHabits = habits.filter(h => !h.intervalDays || HabitRepo.habitDueStatus(h.id, date).dueToday || HabitRepo.isHabitDoneOnDate(h.id, date));
+  const dueHabits = habits.filter(h => HabitRepo.habitDueStatus(h.id, date).dueToday || HabitRepo.isHabitDoneOnDate(h.id, date));
   const doneHabits = dueHabits.filter(h => HabitRepo.isHabitDoneOnDate(h.id, date)).length;
   const nothing = !sessions.length && !runs.length;
   return `
