@@ -27,6 +27,20 @@ function renderTextWithLinks(text) {
     `<span class="journal-link" data-journal-link="${esc(title)}" style="color:var(--habit);text-decoration:underline;cursor:pointer;">[${esc(title)}]</span>`);
 }
 
+/** One entry in a list: date + the first few lines only, so every card has the same height and
+ *  scrolling back to an older day stays quick. Tapping it opens the full entry. */
+function entryCard(e) {
+  return `
+    <div class="card card-tap jr-card" data-open="${e.id}">
+      <div class="card-sub">${formatDateLong(e.date)}</div>
+      <div class="jr-preview">${renderTextWithLinks(e.text)}</div>
+    </div>`;
+}
+function wireEntryCards(root) {
+  root.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => push({ type: 'journalEntryDetail', id: el.dataset.open })));
+}
+const monthLabel = (ds) => new Date(ds + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
 function wireJournalLinks(root) {
   root.querySelectorAll('[data-journal-link]').forEach(el => {
     el.addEventListener('click', (e) => {
@@ -54,14 +68,15 @@ export function renderJournalRoot() {
     wireJournalRootHandlers();
     return;
   }
-  $app.innerHTML = notesLink + entries.map(e => `
-    <div class="card card-tap" data-open="${e.id}" style="margin-bottom:8px;">
-      <div class="card-row" style="align-items:flex-start;">
-        <div class="card-sub">${formatDateLong(e.date)}</div>
-      </div>
-      <div style="margin-top:4px;white-space:pre-wrap;">${renderTextWithLinks(e.text)}</div>
-    </div>`).join('');
-  $app.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => openJournalEntryModal(JournalRepo.getJournalEntry(el.dataset.open))));
+  // grouped by month, so finding e.g. "6 September" means scrolling past a few headers, not walls of text
+  let lastMonth = '';
+  $app.innerHTML = notesLink + entries.map(e => {
+    const m = monthLabel(e.date);
+    const head = m !== lastMonth ? `<div class="section-label jr-month">${esc(m)}</div>` : '';
+    lastMonth = m;
+    return head + entryCard(e);
+  }).join('');
+  wireEntryCards($app);
   wireJournalLinks($app);
   wireJournalRootHandlers();
 }
@@ -102,6 +117,20 @@ export function renderJournalTrash() {
     const ok = await confirmModal('Empty Recently Deleted', `Delete all ${items.length} entr${items.length === 1 ? 'y' : 'ies'} for good?`, 'Delete');
     if (ok) { JournalRepo.emptyJournalTrash(); requestRender(); }
   };
+}
+
+/** The full entry, read-only, with [links] working. Edit from here. */
+export function renderJournalEntryDetail(id) {
+  const e = JournalRepo.getJournalEntry(id);
+  if (!e) { pop(); return; }
+  setTopbar({ title: formatDateLong(e.date), back: pop });
+  $app.innerHTML = `
+    <div class="card jr-full">${renderTextWithLinks(e.text)}</div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn secondary small" id="jrEditBtn">${icon('edit')} Edit</button>
+    </div>`;
+  document.getElementById('jrEditBtn').onclick = () => openJournalEntryModal(JournalRepo.getJournalEntry(id));
+  wireJournalLinks($app);
 }
 
 export function openJournalEntryModal(entry) {
@@ -162,11 +191,7 @@ export function renderJournalNoteDetail(id) {
       ${delBtn('Delete', 'id="delNoteBtn" style="margin-left:auto;"')}
     </div>
     <div class="section-label">Mentioned in</div>
-    ${backlinks.length ? backlinks.map(e => `
-      <div class="card card-tap" data-open="${e.id}" style="margin-bottom:8px;">
-        <div class="card-sub">${formatDateLong(e.date)}</div>
-        <div style="margin-top:4px;white-space:pre-wrap;">${renderTextWithLinks(e.text)}</div>
-      </div>`).join('') : emptyState('No entries yet', 'Nothing currently mentions this note.')}
+    ${backlinks.length ? backlinks.map(entryCard).join('') : emptyState('No entries yet', 'Nothing currently mentions this note.')}
   `;
   document.getElementById('delNoteBtn').onclick = async () => {
     const ok = await confirmModal('Delete note', `Delete "${note.title}"? Entries that mention it keep their text. If you save one of those entries again, the note is created again.`, 'Delete');
@@ -176,9 +201,6 @@ export function renderJournalNoteDetail(id) {
     JournalRepo.updateJournalNoteText(note.id, document.getElementById('noteText').value);
     toast('Note saved');
   };
-  $app.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => {
-    pop(); // leave the note detail view before opening an entry for editing, so back navigation stays sensible
-    openJournalEntryModal(JournalRepo.getJournalEntry(el.dataset.open));
-  }));
+  wireEntryCards($app);
   wireJournalLinks($app);
 }

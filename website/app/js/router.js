@@ -33,7 +33,7 @@ import { renderHabitsRoot } from './ui/screens/habits.js';
 import { renderFoodRoot } from './ui/screens/food.js';
 import { renderWeightRoot } from './ui/screens/weight.js';
 import { renderTodaysWorkout } from './ui/screens/todaysWorkout.js';
-import { renderJournalRoot, renderJournalNotesList, renderJournalNoteDetail, renderJournalTrash } from './ui/screens/journal.js';
+import { renderJournalRoot, renderJournalNotesList, renderJournalNoteDetail, renderJournalTrash, renderJournalEntryDetail } from './ui/screens/journal.js';
 import { renderChallengesRoot, renderChallengeDetail } from './ui/screens/challenges.js';
 import { renderSettings } from './ui/screens/settings.js';
 
@@ -75,6 +75,7 @@ export function render() {
       case 'journalNotesList': return renderJournalNotesList();
       case 'journalTrash': return renderJournalTrash();
       case 'journalNoteDetail': return renderJournalNoteDetail(top.id);
+      case 'journalEntryDetail': return renderJournalEntryDetail(top.id);
       case 'challengeDetail': return renderChallengeDetail(top.id);
       case 'settings': return renderSettings();
     }
