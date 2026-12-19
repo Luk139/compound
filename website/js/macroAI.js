@@ -21,7 +21,7 @@ const KEY = 'compound_ai_settings';
 const TIMEOUT_MS = 15000;
 
 export const PROVIDERS = {
-  gemini: { label: 'Gemini (Google)', needsKey: true, defaultModel: 'gemini-3.8-flash', keyHelp: 'Free key at aistudio.google.com → Get API key' },
+  gemini: { label: 'Gemini (Google)', needsKey: true, defaultModel: 'gemini-3.5-flash-lite', keyHelp: 'Free key at aistudio.google.com → Get API key' },
   openai: { label: 'GPT (OpenAI)', needsKey: true, defaultModel: 'gpt-5-mini', keyHelp: 'Key at platform.openai.com → API keys (paid, a few cents per hundred estimates)' },
   ollama: { label: 'Ollama (runs on your own PC)', needsKey: false, defaultModel: 'llama3.2', keyHelp: 'No key. Ollama must be running, started with OLLAMA_ORIGINS=* so the app may talk to it.' },
 };
@@ -81,6 +81,7 @@ async function postJSON(url, body, headers, timeoutMs = 45000) {
       if (res.status === 401 || res.status === 403) throw new Error('The API key was rejected. Check it in Settings.');
       if (res.status === 404) throw new Error(`Model not found. Check the model name in Settings. (${typeof msg === 'string' ? msg : ''})`);
       if (res.status === 429) throw new Error('Rate limit or quota reached. Wait a bit, or check your plan.');
+      if (res.status === 503) throw new Error('The model is overloaded right now (too many requests at Google). Try again, or switch to gemini-3.5-flash-lite in Settings.');
       throw new Error(`AI error ${res.status}: ${typeof msg === 'string' ? msg : JSON.stringify(msg)}`);
     }
     return data;
