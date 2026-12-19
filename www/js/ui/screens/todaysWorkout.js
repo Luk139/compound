@@ -28,7 +28,9 @@ import * as PlanRepo from '../../data/planRepository.js';
 import { startWorkout, workoutProgress } from './track.js';
 import { trackStateBox } from '../../state/trackState.js';
 import { startRunTemplate } from './runs.js';
-import { openFoodNoteModal } from './food.js';
+import { openFoodNoteModal, autoEstimate } from './food.js';
+import * as FoodAI from '../../data/foodAI.js';
+import * as AI from '../../data/macroAI.js';
 
 function workoutLoggedToday() {
   const today = todayStr();
@@ -275,17 +277,40 @@ function wireHabitsSection(today) {
 }
 
 function renderFoodSection(notesToday) {
+  const mode = AI.getFoodMode();
+  const n = notesToday[0];
+  const lines = n ? FoodAI.linesOf(n.text) : [];
+  const cache = (n && n.aiLines) || {};
+  const pending = n && mode === 'ai' && FoodAI.aiOn() && FoodAI.needsEstimate(n);
+  const goal = Number(AI.getAISettings().kcalGoal) || 0;
+  const kcal = n && n.calories != null ? n.calories : null;
+  const total = mode === 'text' ? '' : kcal == null ? (pending ? '<div class="g-row fd-total"><span class="g-grow g-sub">Estimating kcal…</span></div>' : '') : `<div class="g-row fd-total"><span class="g-grow"><b>${kcal} kcal</b>${n.protein != null ? ` · ${n.protein} g protein` : ''}${pending ? ' <span class="g-sub">· estimating…</span>' : ''}</span>${goal ? `<span class="g-val ${kcal > goal ? 'fd-over' : 'accent'}">${kcal <= goal ? `${goal - kcal} left` : `${kcal - goal} over`}</span>` : ''}</div>`;
   return `
     <div class="g-card">
-      ${notesToday.map(n => `<div class="g-row"><span class="g-grow g-multiline">${esc(n.text)}</span></div>`).join('')}
-      <button type="button" class="g-action" id="addFoodNoteBtn">${notesToday.length ? 'Edit Note' : 'Add Note'}</button>
+      ${lines.map(l => `<div class="g-row"><span class="g-grow g-multiline">${esc(l)}</span>${mode === 'ai' && cache[l] && !n.macrosManual ? `<span class="g-val">${cache[l].calories} kcal</span>` : ''}</div>`).join('')}
+      ${total}
+      <form class="g-row fd-add" id="fdAddForm"><input type="text" id="fdAddText" placeholder="Add food, e.g. Skyr with banana" autocomplete="off" enterkeyhint="done" /><button type="submit" class="fd-add-btn">Add</button></form>
+      ${n ? '<button type="button" class="g-action" id="addFoodNoteBtn">Edit Note</button>' : ''}
     </div>`;
 }
 
 function wireFoodSection() {
-  document.getElementById('addFoodNoteBtn').onclick = () => {
-    const existing = FoodNoteRepo.foodNotesByDate(todayStr())[0];
-    openFoodNoteModal(existing || null);
-  };
+  const edit = document.getElementById('addFoodNoteBtn');
+  if (edit) edit.onclick = () => openFoodNoteModal(FoodNoteRepo.foodNotesByDate(todayStr())[0] || null);
   document.getElementById('seeFoodLink').onclick = () => switchTab('food');
+  // quick add: one line onto today's note; in AI mode it's estimated right away
+  document.getElementById('fdAddForm').onsubmit = (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('fdAddText');
+    const line = inp.value.trim();
+    if (!line) { inp.focus(); return; }
+    const ex = FoodNoteRepo.foodNotesByDate(todayStr())[0];
+    const saved = ex
+      ? FoodNoteRepo.saveFoodNote({ ...ex, text: [String(ex.text || '').trim(), line].filter(Boolean).join('\n') })
+      : FoodNoteRepo.saveFoodNote({ date: todayStr(), text: line });
+    inp.value = '';
+    requestRender();
+    if (saved && AI.getFoodMode() === 'ai' && FoodAI.aiOn() && FoodAI.needsEstimate(saved)) autoEstimate(saved.id);
+    else toast('Added');
+  };
 }

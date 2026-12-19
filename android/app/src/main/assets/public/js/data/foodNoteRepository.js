@@ -28,6 +28,9 @@ export function saveFoodNote(note) {
   const data = getData();
   const id = note.id || uid();
   data.foodNotes[id] = { id, date: note.date, text: note.text, calories: note.calories ?? null, protein: note.protein ?? null, carbs: note.carbs ?? null, fat: note.fat ?? null };
+  // AI mode: per-line estimates (so only new lines get estimated), and whether the totals were typed by hand
+  if (note.aiLines && Object.keys(note.aiLines).length) data.foodNotes[id].aiLines = note.aiLines;
+  if (note.macrosManual) data.foodNotes[id].macrosManual = true;
   // one note per day: if that day already had a note (e.g. the date was changed, or the website
   // added one meanwhile), the two are combined
   normalizeFoodNotes(data);

@@ -19,6 +19,7 @@ import { requestRender } from '../../state/renderBus.js';
 import * as FoodRepo from '../../data/foodNoteRepository.js';
 import { todayStr } from '../../data/storage.js';
 import * as AI from '../../data/macroAI.js';
+import * as FoodAI from '../../data/foodAI.js';
 import { mergeFoodNote } from '../../data/syncMerge.js';
 import { push } from '../../state/navigation.js';
 
@@ -61,7 +62,7 @@ export function openFoodNoteModal(note) {
     <div class="field"><label>Date</label><input type="date" id="fnDate" value="${isEdit ? note.date : todayStr()}" /></div>
     <div class="field"><label>What did you eat?</label><textarea id="fnText" rows="8" placeholder="e.g. eggs and toast for breakfast, chicken and rice for lunch...">${isEdit ? esc(note.text) : ''}</textarea></div>
     ${mode === 'ai' ? `<div class="ai-est">${AI.aiReady()
-      ? `<button type="button" class="btn ghost small" id="aiEstBtn">✦ Estimate with ${esc(AI.aiLabel())}</button><span class="hf-hint" id="aiEstOut"></span>`
+      ? `<span class="hf-hint" id="aiEstOut">${isEdit && note.macrosManual ? 'You typed these numbers yourself, so the AI leaves them alone. <a id="aiRedo">Let AI estimate again</a>' : `Kcal and macros are estimated by ${esc(AI.aiLabel())} when you save, a few seconds later. Only new lines are estimated. Type numbers yourself to override.`}</span>`
       : `<span class="hf-hint">AI estimates aren't set up on this phone yet. <a id="aiSetup">Set up</a></span>`}</div>` : ''}
     <div class="field" ${mode === 'text' ? 'hidden' : ''}><label>Macros (optional)</label>
       <div style="display:flex;gap:8px;">
@@ -82,34 +83,33 @@ export function openFoodNoteModal(note) {
   root.querySelector('#cancelBtn').onclick = closeModal;
   const setup = root.querySelector('#aiSetup');
   if (setup) setup.onclick = () => { closeModal(); push({ type: 'settings' }); };
-  const est = root.querySelector('#aiEstBtn');
-  if (est) est.onclick = async () => {
-    const out = root.querySelector('#aiEstOut');
-    const label = est.textContent;
-    est.disabled = true; est.textContent = 'Estimating…'; out.textContent = '';
-    try {
-      const r = await AI.estimateMacros(root.querySelector('#fnText').value);
-      [['#fnCal', r.calories], ['#fnProtein', r.protein], ['#fnCarbs', r.carbs], ['#fnFat', r.fat]].forEach(([sel, v]) => { if (v != null) root.querySelector(sel).value = v; });
-      out.textContent = `Estimate${r.note ? ': ' + r.note : ''}. Check and adjust before saving.`;
-    } catch (err) { out.textContent = err.message; }
-    est.disabled = false; est.textContent = label;
-  };
+  // AI mode: numbers the user types count as their own (the AI stops touching this note);
+  // "Let AI estimate again" undoes that.
+  const fields = ['#fnCal', '#fnProtein', '#fnCarbs', '#fnFat'];
+  const openedVals = fields.map(f => root.querySelector(f).value);
+  let redo = false;
+  const redoLink = root.querySelector('#aiRedo');
+  if (redoLink) redoLink.onclick = () => { redo = true; fields.forEach(f => { root.querySelector(f).value = ''; }); root.querySelector('#aiEstOut').textContent = 'The AI estimates all lines again when you save.'; };
   const opened = isEdit ? JSON.parse(JSON.stringify(note)) : null;
   root.querySelector('#saveBtn').onclick = () => {
     const text = root.querySelector('#fnText').value.trim();
     if (!text) { toast('Write something first'); return; }
     const date = root.querySelector('#fnDate').value || todayStr();
     const num = (sel) => { const v = root.querySelector(sel).value; return v === '' ? null : Number(v); };
+    const typed = fields.some((f, k) => root.querySelector(f).value !== openedVals[k]) && fields.some(f => root.querySelector(f).value !== '');
     let edited = {
       id: isEdit ? note.id : undefined, date, text,
       calories: num('#fnCal'), protein: num('#fnProtein'), carbs: num('#fnCarbs'), fat: num('#fnFat'),
+      aiLines: isEdit && !redo ? note.aiLines : undefined,
+      macrosManual: redo ? false : (mode === 'ai' ? (typed || (isEdit && !!note.macrosManual)) : (isEdit && !!note.macrosManual)),
     };
     // the website added to this note while it was open here: keep both sets of changes
     const now = isEdit ? FoodRepo.getFoodNote(note.id) : null;
-    if (opened && now && JSON.stringify(now) !== JSON.stringify(opened)) edited = mergeFoodNote(opened, edited, now);
-    FoodRepo.saveFoodNote(edited);
+    if (opened && now && JSON.stringify(now) !== JSON.stringify(opened)) edited = { ...mergeFoodNote(opened, edited, now), aiLines: edited.aiLines, macrosManual: edited.macrosManual };
+    const saved = FoodRepo.saveFoodNote(edited);
     closeModal(); requestRender();
-    toast(isEdit ? 'Note updated' : 'Note added');
+    if (saved && mode === 'ai' && FoodAI.needsEstimate(saved)) autoEstimate(saved.id);
+    else toast(isEdit ? 'Note updated' : 'Note added');
   };
   if (isEdit) {
     root.querySelector('#delBtn').onclick = async () => {
@@ -117,4 +117,13 @@ export function openFoodNoteModal(note) {
       if (ok) { FoodRepo.deleteFoodNote(note.id); closeModal(); requestRender(); toast('Note deleted'); }
     };
   }
+}
+
+/** Runs the AI for a note's new lines in the background and reports the running total. */
+export function autoEstimate(noteId) {
+  toast('Saved · estimating…');
+  FoodAI.estimateNote(noteId).then(res => {
+    requestRender();
+    if (res) { const n = FoodRepo.getFoodNote(noteId); toast(FoodAI.resultLine(res, n && n.date === todayStr())); }
+  }).catch(err => toast(`AI estimate failed: ${err.message} It's tried again later.`));
 }

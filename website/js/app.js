@@ -14,6 +14,7 @@ import { CHALLENGES, getChallenge, challengeContents } from './challenges.js';
 import * as PP from './programProgress.js';
 import * as AI from './macroAI.js';
 import { normalizeFoodNotes, mergeFoodNote } from './syncMerge.js';
+import * as ExportSections from './exportSections.js';
 
 // Registering this is one of the things Chrome/Edge check for before offering to install the
 // site as a PWA - see sw.js for why it deliberately doesn't cache anything yet.
@@ -2708,8 +2709,12 @@ function renderSettings() {
       accent: 'habit',
       content: `
         <div class="modal-sub-title" style="margin-top:0;">Backup</div> ${infoToggle("Export saves everything to one JSON file, the same format the phone app uses. Restore replaces everything here with what's in the file. To add a single workout, plan or program, use Import on its own page instead.")}
+        <div class="w-dim" style="margin-top:12px;font-size:13px;">Export everything (full backup) or only parts. ${wHidePrivate() ? 'Private habits are left out ("Hide private habits" is on).' : 'Private habits are included.'}</div>
+        <div id="exportSections" style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;">
+          ${ExportSections.SECTIONS.map(sec => `<label style="display:flex;align-items:center;gap:6px;cursor:pointer;" title="${esc(sec.hint)}"><input type="checkbox" value="${sec.id}" style="width:auto;" ${wExportChoice().includes(sec.id) ? 'checked' : ''} /> ${esc(sec.label)}</label>`).join('')}
+        </div>
         <div style="display:flex;gap:10px;max-width:320px;margin-top:12px;">
-          <button class="add-btn" style="margin-bottom:0;flex:1;" id="exportBackupBtn">Export backup (.json)</button>
+          <button class="add-btn" style="margin-bottom:0;flex:1;" id="exportBackupBtn">Export (.json)</button>
         </div>
         <div style="display:flex;gap:10px;max-width:320px;margin-top:10px;">
           <button class="add-btn" style="margin-bottom:0;flex:1;" id="importBackupBtn">Restore full backup (.json)</button>
@@ -2737,18 +2742,27 @@ function renderSettings() {
   `;
 }
 
+const W_EXPORT_CHOICE_KEY = 'compound_export_sections';
+function wExportChoice() {
+  try { const v = JSON.parse(localStorage.getItem(W_EXPORT_CHOICE_KEY) || 'null'); if (Array.isArray(v) && v.length) return v; } catch (e) { /* ignore */ }
+  return ExportSections.ALL_SECTION_IDS;
+}
+
 function wireSettings() {
   wireAISettings();
   const hp = document.getElementById('hidePrivateCb');
-  if (hp) hp.onchange = () => { try { localStorage.setItem(W_HIDE_PRIVATE_KEY, hp.checked ? 'true' : 'false'); } catch (e) { /* ignore */ } };
+  if (hp) hp.onchange = () => { try { localStorage.setItem(W_HIDE_PRIVATE_KEY, hp.checked ? 'true' : 'false'); } catch (e) { /* ignore */ } render(); };
   const exportBtn = document.getElementById('exportBackupBtn');
   if (exportBtn) exportBtn.onclick = () => {
-    const json = JSON.stringify(backup, null, 2);
+    const ids = [...document.querySelectorAll('#exportSections input:checked')].map(i => i.value);
+    if (!ids.length) { alert('Tick at least one thing to export.'); return; }
+    try { localStorage.setItem(W_EXPORT_CHOICE_KEY, JSON.stringify(ids)); } catch (e) { /* ignore */ }
+    const json = JSON.stringify(ExportSections.buildExport(backup, ids, { hidePrivate: wHidePrivate() }), null, 2);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `compound-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `compound-${ExportSections.exportFileTag(ids)}-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -2764,7 +2778,7 @@ function wireSettings() {
       if (!file) return;
       try {
         const text = await file.text();
-        const parsed = JSON.parse(text);
+        let parsed = JSON.parse(text);
         if (!parsed || typeof parsed !== 'object') throw new Error('Not a valid backup file');
 
         // shared workout/plan/program - adds to the library, never touches or replaces anything already here
@@ -2774,10 +2788,15 @@ function wireSettings() {
           return;
         }
 
-        // full backup - replaces everything
-        const ok = await confirmDelete(`Import "${file.name}"? This replaces everything currently shown here - programs, plans, workouts, habits, everything - with what's in the file. This can't be undone.`);
+        // full backup replaces everything; a partial export only replaces what's in it
+        if (!ExportSections.isImportable(parsed)) throw new Error('Not a Compound backup');
+        const parts = ExportSections.importLabels(parsed);
+        const ok = await confirmDelete(parts
+          ? `Import "${file.name}"? It only has: ${parts.join(', ')}. Those get replaced with what's in the file, everything else stays. This can't be undone.`
+          : `Import "${file.name}"? This replaces everything currently shown here - programs, plans, workouts, habits, everything - with what's in the file. This can't be undone.`);
         importFile.value = '';
         if (!ok) return;
+        parsed = ExportSections.applyImport(backup, parsed);
         backup = parsed;
         migrateIntervalHistory(backup);
         saveAndPush();

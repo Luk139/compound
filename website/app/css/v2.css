@@ -301,3 +301,14 @@ html.ios .cal-nav h2{ display:block !important; order:-1; flex:1; font-size:22px
 .jr-preview{ margin-top:4px; white-space:pre-wrap; line-height:1.4; height:calc(1.4em * 3); overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; word-break:break-word; }
 .jr-month{ margin-top:18px; }
 .jr-full{ white-space:pre-wrap; line-height:1.5; word-break:break-word; }
+
+/* export picker: show all sections, no inner scrolling */
+.check-list.exp-list{ max-height:none; overflow:visible; margin:10px 0 6px; }
+
+/* Today: quick add food + running total */
+.fd-add{ gap:8px; }
+.fd-add input{ flex:1; min-width:0; background:var(--g-card-2); border:0; border-radius:9px; color:var(--text); font:inherit; font-size:16px; padding:9px 12px; }
+:root:not(.ios) .fd-add input{ border-radius:0; }
+.fd-add-btn{ flex:none; background:none; border:0; color:var(--g-accent, var(--habit)); font:inherit; font-size:16px; font-weight:600; padding:8px 4px; cursor:pointer; }
+.fd-total b{ font-weight:600; }
+.fd-over{ color:#ff6b5a !important; }

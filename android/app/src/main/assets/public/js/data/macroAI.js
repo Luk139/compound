@@ -16,6 +16,9 @@
  */
 
 const KEY = 'compound_ai_settings';
+// One request may take this long, then it's tried once more. A food guess without "thinking"
+// usually answers in 1-4 seconds.
+const TIMEOUT_MS = 15000;
 
 export const PROVIDERS = {
   gemini: { label: 'Gemini (Google)', needsKey: true, defaultModel: 'gemini-3.8-flash', keyHelp: 'Free key at aistudio.google.com → Get API key' },
@@ -53,33 +56,37 @@ Answer with JSON only, no other text, exactly this shape:
 {"calories": number, "protein": number, "carbs": number, "fat": number, "note": "one short sentence on the main assumptions, in the user's language"}
 calories in kcal, the rest in grams, all whole numbers.`;
 
-function withTimeout(ms) {
-  const c = new AbortController();
-  const t = setTimeout(() => c.abort(), ms);
-  return { signal: c.signal, done: () => clearTimeout(t) };
+/** Rejects after ms no matter what the request does. Some WebViews ignore an aborted fetch or
+ *  stall while reading the body; this makes sure the app always gets an answer or an error. */
+function deadline(promise, ms, msg) {
+  let t;
+  return Promise.race([promise, new Promise((_, rej) => { t = setTimeout(() => rej(new Error(msg)), ms); })]).finally(() => clearTimeout(t));
 }
 
 async function postJSON(url, body, headers, timeoutMs = 45000) {
-  const to = withTimeout(timeoutMs);
-  let res;
-  try {
-    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal: to.signal });
-  } catch (e) {
-    to.done();
-    if (e.name === 'AbortError') throw new Error('No answer within 90 seconds. Try again, or try another model (e.g. one ending in -lite).');
-    throw new Error('Could not reach the AI service. Check your internet' + (url.includes('11434') || url.startsWith('http://') ? ', that Ollama is running and that OLLAMA_ORIGINS is set.' : '.'));
-  }
-  to.done();
-  const text = await res.text();
-  let data = null; try { data = JSON.parse(text); } catch (e) { /* not JSON */ }
-  if (!res.ok) {
-    const msg = (data && (data.error && (data.error.message || data.error))) || text.slice(0, 200);
-    if (res.status === 401 || res.status === 403) throw new Error('The API key was rejected. Check it in Settings.');
-    if (res.status === 404) throw new Error(`Model not found. Check the model name in Settings. (${typeof msg === 'string' ? msg : ''})`);
-    if (res.status === 429) throw new Error('Rate limit or quota reached. Wait a bit, or check your plan.');
-    throw new Error(`AI error ${res.status}: ${typeof msg === 'string' ? msg : JSON.stringify(msg)}`);
-  }
-  return data;
+  const c = new AbortController();
+  const tooSlow = `No answer within ${Math.round(timeoutMs / 1000)} seconds. Try again, or pick a faster model in Settings (e.g. one ending in -lite).`;
+  const run = async () => {
+    let res;
+    try {
+      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal: c.signal });
+    } catch (e) {
+      if (e.name === 'AbortError') throw new Error(tooSlow);
+      throw new Error('Could not reach the AI service. Check your internet' + (url.includes('11434') || url.startsWith('http://') ? ', that Ollama is running and that OLLAMA_ORIGINS is set.' : '.'));
+    }
+    const text = await res.text();
+    let data = null; try { data = JSON.parse(text); } catch (e) { /* not JSON */ }
+    if (!res.ok) {
+      const msg = (data && (data.error && (data.error.message || data.error))) || text.slice(0, 200);
+      if (res.status === 401 || res.status === 403) throw new Error('The API key was rejected. Check it in Settings.');
+      if (res.status === 404) throw new Error(`Model not found. Check the model name in Settings. (${typeof msg === 'string' ? msg : ''})`);
+      if (res.status === 429) throw new Error('Rate limit or quota reached. Wait a bit, or check your plan.');
+      throw new Error(`AI error ${res.status}: ${typeof msg === 'string' ? msg : JSON.stringify(msg)}`);
+    }
+    return data;
+  };
+  try { return await deadline(run(), timeoutMs, tooSlow); }
+  finally { c.abort(); }
 }
 
 /** Pulls the first {...} block out of a reply and turns it into clean numbers. */
@@ -106,14 +113,14 @@ async function ask(s, system, user, json = true) {
       generationConfig: { ...(json ? { responseMimeType: 'application/json' } : {}), ...(thinking ? { thinkingConfig: thinking } : {}) },
     });
     const headers = { 'x-goog-api-key': s.apiKey.trim() };
-    let d;
-    try { d = await postJSON(url, body({ thinkingLevel: 'low' }), headers, 90000); }
-    catch (e) {
-      // a model that doesn't know thinkingLevel: try the older thinkingBudget, then nothing
-      if (!/thinking/i.test(e.message)) throw e;
-      try { d = await postJSON(url, body({ thinkingBudget: 0 }), headers, 90000); }
-      catch (e2) { if (!/thinking/i.test(e2.message)) throw e2; d = await postJSON(url, body(null), headers, 90000); }
+    // A calorie guess needs no "thinking": ask for the least the model supports. Models that don't
+    // know a setting answer 400 with "thinking" in the message, then the next one is tried.
+    let d, lastErr;
+    for (const t of [{ thinkingLevel: 'minimal' }, { thinkingLevel: 'low' }, { thinkingBudget: 0 }, null]) {
+      try { d = await postJSON(url, body(t), headers, TIMEOUT_MS); break; }
+      catch (e) { lastErr = e; if (!/thinking/i.test(e.message)) throw e; }
     }
+    if (!d) throw lastErr;
     const parts = (((d.candidates || [])[0] || {}).content || {}).parts || [];
     return parts.map(p => p.text || '').join('');
   }
@@ -122,7 +129,7 @@ async function ask(s, system, user, json = true) {
       model,
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
       ...(json ? { response_format: { type: 'json_object' } } : {}),
-    }, { Authorization: `Bearer ${s.apiKey.trim()}` }, 90000);
+    }, { Authorization: `Bearer ${s.apiKey.trim()}` }, TIMEOUT_MS);
     return (((d.choices || [])[0] || {}).message || {}).content || '';
   }
   if (s.provider === 'ollama') {
@@ -137,7 +144,10 @@ async function ask(s, system, user, json = true) {
 }
 
 /** { calories, protein, carbs, fat, note } for a free-text food description. */
-export async function estimateMacros(text, s = getAISettings()) {
+export function estimateMacros(text, s = getAISettings()) {
+  return deadline(estimateInner(text, s), 40000, 'The AI did not answer in time. Try again, or pick a faster model in Settings.');
+}
+async function estimateInner(text, s) {
   if (!aiReady(s)) throw new Error('Set up AI estimates in Settings first.');
   const t = (text || '').trim();
   if (!t) throw new Error('Write what you ate first.');
@@ -159,4 +169,28 @@ export async function estimateMacros(text, s = getAISettings()) {
 export async function testAI(s = getAISettings()) {
   const r = await estimateMacros('2 eggs and a slice of toast with butter', s);
   return `Works. "2 eggs and toast" ≈ ${r.calories} kcal, ${r.protein} g protein.`;
+}
+
+const PROMPT_ITEMS = `You estimate nutrition for a food diary. Every line of the user's message is one separate food entry, in any language, possibly with brand names or vague amounts.
+Estimate each line on its own. Assume typical portion sizes when amounts are missing. Be realistic, not optimistic.
+Answer with JSON only, no other text, exactly this shape, one item per input line in the same order:
+{"items": [{"calories": number, "protein": number, "carbs": number, "fat": number}]}
+calories in kcal, the rest in grams, all whole numbers.`;
+
+/** Per-line estimates for several food lines in one request: [{calories, protein, carbs, fat}, ...]
+ *  in the same order. Tried twice if the first attempt is too slow or garbled. */
+export async function estimateItems(lines, s = getAISettings()) {
+  if (!aiReady(s)) throw new Error('Set up AI estimates in Settings first.');
+  const n = v => { const x = Math.round(Number(String(v ?? '').replace(',', '.').replace(/[^\d.]/g, ''))); return Number.isFinite(x) ? x : 0; };
+  const once = async () => {
+    const raw = await ask(s, PROMPT_ITEMS, lines.map((l, i) => `${i + 1}. ${l}`).join('\n').slice(0, 4000));
+    const m = String(raw || '').match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('The AI answered, but not with numbers.');
+    const o = JSON.parse(m[0]);
+    const items = Array.isArray(o) ? o : o.items;
+    if (!Array.isArray(items) || items.length !== lines.length) throw new Error('The AI answered with the wrong number of items.');
+    return items.map(it => ({ calories: n(it.calories ?? it.kcal), protein: n(it.protein), carbs: n(it.carbs ?? it.carbohydrates), fat: n(it.fat) }));
+  };
+  try { return await once(); }
+  catch (e) { if (/API key|rejected|Rate limit|quota|reach the AI|not found/i.test(e.message)) throw e; return await once(); }
 }

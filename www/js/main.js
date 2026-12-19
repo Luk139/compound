@@ -75,6 +75,7 @@ if (appPlugin) {
   // cause data to stay missing beyond the next time the app is actually opened.
   appPlugin.addListener('resume', () => {
     SyncRepo.catchUpFromCloud().then(() => requestRender());
+    setTimeout(() => window.dispatchEvent(new Event('compound:ai-settings-saved')), 5000);
     AutoTrackEngine.runAutoTrackChecks().then(newlyTicked => {
       if (newlyTicked.length) { requestRender(); toast(`Auto-ticked: ${newlyTicked.join(', ')}`); }
     });
@@ -102,6 +103,20 @@ AuthRepo.getCurrentUser().then(user => {
 AutoTrackEngine.runAutoTrackChecks().then(newlyTicked => {
   if (newlyTicked.length) { requestRender(); toast(`Auto-ticked: ${newlyTicked.join(', ')}`); }
 });
+
+// AI food mode: older food notes without numbers get estimated in the background (see foodBackfill.js).
+// Waits a bit so the sync catch-up has brought in notes from other devices first.
+function backfillFood() {
+  import('./data/foodBackfill.js').then(m => m.runFoodBackfill({
+    onUpdate: () => requestRender(),
+    onDone: (added, stop) => {
+      if (added) toast(`AI added macros to ${added} older food note${added === 1 ? '' : 's'}`);
+      else if (stop) toast(`AI macros paused: ${stop}`);
+    },
+  })).catch(() => {});
+}
+setTimeout(backfillFood, 8000);
+window.addEventListener('compound:ai-settings-saved', backfillFood);
 
 render();
 

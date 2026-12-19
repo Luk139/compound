@@ -14,7 +14,8 @@
  * ------------------------------------------------------------------
  */
 
-import { icon, esc, toast, openModal, closeModal, confirmModal, withLoading, setTopbar, largeTitle } from '../helpers.js';
+import { icon, esc, toast, openModal, closeModal, confirmModal, withLoading, setTopbar, largeTitle, wireCheckRows } from '../helpers.js';
+import * as ExportSections from '../../data/exportSections.js';
 import { $app } from '../dom.js';
 import { popToRoot, push, pop, switchTab } from '../../state/navigation.js';
 import * as PinRepo from '../../data/pinRepository.js';
@@ -27,6 +28,7 @@ import { todayStr } from '../../data/storage.js';
 import * as AuthRepo from '../../data/authRepository.js';
 import * as SyncRepo from '../../data/syncRepository.js';
 import * as AI from '../../data/macroAI.js';
+import { notesWithoutMacros, backfillProgress } from '../../data/foodBackfill.js';
 import { getHidePrivateHabits, setHidePrivateHabits } from '../../data/uiPreferences.js';
 
 /** Provider, key, model for AI macro estimates. Stored only on this device (see macroAI.js). */
@@ -38,7 +40,8 @@ export function openAISettingsModal() {
     <h2>Food Macros</h2>
     <div class="field"><label>How do you track food?</label><div class="g-seg" id="foodMode">
       ${[['text', 'Just food'], ['manual', 'Manual'], ['ai', 'AI']].map(([k, l]) => `<button type="button" data-m="${k}">${l}</button>`).join('')}
-    </div><p class="hf-hint" id="modeHelp"></p></div>
+    </div><p class="hf-hint" id="modeHelp"></p><p class="hf-hint" id="bfInfo"></p></div>
+    <div class="field" id="goalField"><label>Daily kcal goal (optional)</label><input type="number" inputmode="numeric" id="kcalGoal" placeholder="e.g. 2400" value="${esc(s.kcalGoal || '')}" /><p class="hf-hint">Today then shows how much is left after each meal.</p></div>
     <div id="aiBlock">
     <div class="field"><label>AI provider</label><div class="g-seg" id="aiProv">
       ${[['gemini', 'Gemini'], ['openai', 'GPT'], ['ollama', 'Ollama']].map(([k, l]) => `<button type="button" data-p="${k}" class="${provider === k ? 'on' : ''}">${l}</button>`).join('')}
@@ -57,15 +60,18 @@ export function openAISettingsModal() {
   const sync = () => {
     const p = AI.PROVIDERS[provider];
     root.querySelectorAll('#foodMode button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
-    root.querySelector('#modeHelp').textContent = { text: 'Only write what you ate. No kcal or macro fields.', manual: 'Write what you ate, and type kcal and macros yourself if you want.', ai: 'Write what you ate, tap Estimate and the AI fills in kcal and macros. You can still change them.' }[mode];
+    root.querySelector('#modeHelp').textContent = { text: 'Only write what you ate. No kcal or macro fields.', manual: 'Write what you ate, and type kcal and macros yourself if you want.', ai: 'Write what you ate and save. The AI fills in kcal and macros a few seconds later, only for what you added. You can still change them.' }[mode];
     root.querySelector('#aiBlock').hidden = mode !== 'ai';
+    root.querySelector('#goalField').hidden = mode === 'text';
+    const bp = backfillProgress(), left = notesWithoutMacros().length;
+    root.querySelector('#bfInfo').textContent = mode !== 'ai' ? '' : bp.running ? `Filling in older notes: ${bp.done} of ${bp.total} done.` : left ? `${left} older food note${left === 1 ? ' has' : 's have'} no numbers yet. They get estimated in the background after you save.` : '';
     root.querySelectorAll('#aiProv button').forEach(b => b.classList.toggle('on', b.dataset.p === provider));
     root.querySelector('#aiKeyField').hidden = !p.needsKey;
     root.querySelector('#aiUrlField').hidden = provider !== 'ollama';
     root.querySelector('#aiModel').placeholder = p.defaultModel;
     root.querySelector('#aiHelp').textContent = p.keyHelp;
   };
-  const read = () => ({ foodMode: mode, provider, apiKey: root.querySelector('#aiKey').value.trim(), model: root.querySelector('#aiModel').value.trim(), ollamaUrl: root.querySelector('#aiUrl').value.trim() || 'http://localhost:11434' });
+  const read = () => ({ foodMode: mode, provider, apiKey: root.querySelector('#aiKey').value.trim(), model: root.querySelector('#aiModel').value.trim(), ollamaUrl: root.querySelector('#aiUrl').value.trim() || 'http://localhost:11434', kcalGoal: parseInt(root.querySelector('#kcalGoal').value, 10) || '' });
   root.querySelector('#aiCancel').onclick = closeModal;
   root.querySelectorAll('#aiProv button').forEach(b => b.onclick = () => { provider = b.dataset.p; sync(); });
   root.querySelectorAll('#foodMode button').forEach(b => b.onclick = () => { mode = b.dataset.m; sync(); });
@@ -79,6 +85,8 @@ export function openAISettingsModal() {
     const v = read();
     if (mode === 'ai' && !AI.aiReady(v)) { root.querySelector('#aiTestOut').textContent = 'Paste an API key first (or pick Ollama).'; return; }
     AI.saveAISettings(v); closeModal(); requestRender(); toast('Saved');
+    // AI turned on: fill in older food notes that have no numbers yet (runs in the background)
+    if (mode === 'ai') window.dispatchEvent(new Event('compound:ai-settings-saved'));
   };
   sync();
 }
@@ -110,14 +118,14 @@ export function renderSettings() {
     <div class="g-foot">Write what you ate and nothing else, add kcal and macros yourself, or let Gemini, GPT or Ollama estimate them. An AI key stays on this phone.</div>
     <div class="g-label">Backup</div>
     <div class="g-card g-actions">
-      <button type="button" class="g-action" id="exportBtn">Export Backup</button>
-      <button type="button" class="g-action" id="importBtn">Restore from Backup…</button>
+      <button type="button" class="g-action" id="exportBtn">Export…</button>
+      <button type="button" class="g-action" id="importBtn">Import / Restore…</button>
     </div>
-    <div class="g-foot">Export saves everything to a file, e.g. for a new phone. Restore replaces everything in the app. To add a single workout, plan or program, use Import on its own screen.</div>
+    <div class="g-foot">Export everything (a full backup, e.g. for a new phone) or only parts, like just workouts and runs. Importing a full backup replaces everything; a partial file only replaces what it contains. To add a single workout, plan or program, use Import on its own screen.</div>
     <div class="g-card" style="margin-top:28px"><div class="g-row"><span class="g-grow">Version</span><span class="g-val">2026.11 ${document.documentElement.classList.contains('ios') ? '(iPhone)' : '(Android)'}</span></div></div>
     <div id="signOutSection"></div>
   `;
-  document.getElementById('exportBtn').onclick = (e) => withLoading(e.currentTarget, 'Exporting…', exportBackup);
+  document.getElementById('exportBtn').onclick = openExportSheet;
   document.getElementById('importBtn').onclick = (e) => triggerImportFilePicker(e.currentTarget);
   document.getElementById('aiRow').onclick = openAISettingsModal;
   document.getElementById('hidePrivateSw').onchange = (e) => {
@@ -203,15 +211,53 @@ async function renderAccountSection() {
   }
 }
 
-async function exportBackup() {
+const EXPORT_CHOICE_KEY = 'compound_export_sections';
+function lastExportChoice() {
+  try { const v = JSON.parse(localStorage.getItem(EXPORT_CHOICE_KEY) || 'null'); if (Array.isArray(v) && v.length) return v; } catch (e) { /* ignore */ }
+  return ExportSections.ALL_SECTION_IDS;
+}
+
+/** Pick what goes into the file: everything (a full backup), or e.g. only workouts and runs. */
+function openExportSheet() {
+  const chosen = lastExportChoice();
+  const hidePrivate = getHidePrivateHabits();
+  const root = openModal(`
+    <h2>Export</h2>
+    <p class="hf-hint" style="margin-top:-4px">Choose what goes into the file. Everything ticked is a full backup.</p>
+    <div class="check-list exp-list" id="expList">
+      ${ExportSections.SECTIONS.map(sec => `
+        <label class="check-row" data-row="${sec.id}">
+          <input type="checkbox" value="${sec.id}" ${chosen.includes(sec.id) ? 'checked' : ''} />
+          <span class="cr-name">${esc(sec.label)}<small class="g-sub">${esc(sec.hint)}</small></span>
+        </label>`).join('')}
+    </div>
+    <p class="hf-hint">${hidePrivate ? 'Private habits are left out, because "Hide private habits" is on.' : 'Private habits are included. Turn on "Hide private habits" to leave them out.'}</p>
+    <div class="modal-actions">
+      <button class="btn secondary" id="expCancel">Cancel</button>
+      <button class="btn primary" id="expGo">Export</button>
+    </div>
+  `);
+  wireCheckRows(root);
+  root.querySelector('#expCancel').onclick = closeModal;
+  root.querySelector('#expGo').onclick = async (e) => {
+    const ids = [...root.querySelectorAll('#expList input:checked')].map(i => i.value);
+    if (!ids.length) { toast('Tick at least one thing to export'); return; }
+    try { localStorage.setItem(EXPORT_CHOICE_KEY, JSON.stringify(ids)); } catch (err) { /* ignore */ }
+    await withLoading(e.currentTarget, 'Exporting…', () => exportBackup(ids));
+    closeModal();
+  };
+}
+
+async function exportBackup(sectionIds = ExportSections.ALL_SECTION_IDS) {
   const plugins = window.Capacitor && window.Capacitor.Plugins;
   if (!plugins || !plugins.Filesystem) {
     toast('Export needs the installed app - this only works on your phone, not a browser preview');
     return;
   }
   try {
-    const json = JSON.stringify(BackupRepo.all(), null, 2);
-    const filename = `compound-backup-${todayStr()}.json`;
+    const pkg = ExportSections.buildExport(BackupRepo.all(), sectionIds, { hidePrivate: getHidePrivateHabits() });
+    const json = JSON.stringify(pkg, null, 2);
+    const filename = `compound-${ExportSections.exportFileTag(sectionIds)}-${todayStr()}.json`;
     await plugins.Filesystem.writeFile({ path: filename, data: json, directory: 'CACHE', encoding: 'utf8' });
     const { uri } = await plugins.Filesystem.getUri({ path: filename, directory: 'CACHE' });
     if (plugins.Share) {
@@ -348,14 +394,17 @@ export function triggerImportFilePicker(button) {
         return;
       }
 
-      // full backup - replaces everything
-      if (!parsed.exercises || !parsed.workouts || !parsed.plans) {
-        toast('That doesn\'t look like an Compound backup file');
+      // full backup replaces everything; a partial export only replaces what's in it
+      if (!ExportSections.isImportable(parsed)) {
+        toast('That doesn\'t look like a Compound backup file');
         return;
       }
-      const ok = await confirmModal('Import backup', 'This replaces everything currently in the app with the contents of this backup file. This can\'t be undone. Continue?', 'Import & Replace');
+      const parts = ExportSections.importLabels(parsed);
+      const ok = parts
+        ? await confirmModal('Import', `This file only has: ${parts.join(', ')}. Those get replaced with the file's contents, everything else stays as it is. This can't be undone. Continue?`, 'Import & Replace')
+        : await confirmModal('Import backup', 'This replaces everything currently in the app with the contents of this backup file. This can\'t be undone. Continue?', 'Import & Replace');
       if (ok) {
-        BackupRepo.restore(parsed);
+        BackupRepo.restore(ExportSections.applyImport(BackupRepo.all(), parsed));
         popToRoot();
         requestRender();
         toast('Backup imported');
