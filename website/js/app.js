@@ -204,6 +204,7 @@ watchAuthState(async (user) => {
     if (firstBackupLoad) {
       firstBackupLoad = false;
       checkForTrackingDraft();
+      setTimeout(wFoodBackfill, 6000);
     }
     render();
   }, () => backup);
@@ -1472,6 +1473,7 @@ function saveFoodFromForm() {
   const num = (v) => (v === '' ? null : Number(v));
   const id = detailView.id || newId();
   if (!backup.foodNotes) backup.foodNotes = {};
+  const prev = backup.foodNotes[id];
   let edited = {
     id, date, text,
     calories: num(document.getElementById('fnCal').value),
@@ -1479,6 +1481,10 @@ function saveFoodFromForm() {
     carbs: num(document.getElementById('fnCarbs').value),
     fat: num(document.getElementById('fnFat').value),
   };
+  // AI on: numbers changed by hand make them yours (AI stops touching this day); otherwise keep the per-line cache
+  const handTyped = prev ? W_MAC.some(k => (edited[k] ?? null) !== (prev[k] ?? null)) : W_MAC.some(k => edited[k] != null);
+  if (prev && prev.aiLines) edited.aiLines = prev.aiLines;
+  if ((prev && prev.macrosManual) || (wFoodAIOn() && handTyped)) edited.macrosManual = true;
   const now = backup.foodNotes[id];
   if (wFoodOpened && wFoodOpened.id === id && now && JSON.stringify(now) !== JSON.stringify(wFoodOpened)) edited = mergeFoodNote(wFoodOpened, edited, now);
   wFoodOpened = null;
@@ -1487,6 +1493,7 @@ function saveFoodFromForm() {
   saveAndPush();
   detailView = null;
   render();
+  if (wFoodAIOn() && backup.foodNotes[id] && wFoodNeedsEstimate(backup.foodNotes[id])) wFoodAuto(id);
 }
 
 /** A minimal, dependency-free SVG line chart. points = [{x: label, y: number}], sorted ascending by x. */
@@ -3655,8 +3662,8 @@ function renderFoodW() {
   };
   const weeks = [0, -1, -2, -3].map(k => week(dashAddDays(top, k * 7))).join('');
   const mode = AI.getFoodMode();
-  const quick = `<div class="w-qbar"><input id="fqText" class="w-grow" placeholder="What did you eat? e.g. Skyr with oats and banana" /><input type="date" id="fqDate" value="${today}" />${mode === 'ai' ? `<button class="w-btn" data-action="food-ai" title="Estimate kcal and macros">✦ Estimate</button>` : ''}${mode !== 'text' ? '<label class="w-unit"><input type="number" id="fqKcal" placeholder="kcal" /><span>kcal</span></label><label class="w-unit"><input type="number" id="fqProt" placeholder="protein" /><span>g protein</span></label>' : ''}<input type="hidden" id="fqCarbs" /><input type="hidden" id="fqFat" /><button class="w-btn p" data-action="food-quick">Add</button></div>
-    <div class="w-dim w-ai-line" id="fqAiOut">${mode === 'ai' && !AI.aiReady() ? 'AI estimates aren\'t set up in this browser yet. <a class="w-link" data-open="tab:settings">Set up</a>' : ''}</div>`;
+  const quick = `<div class="w-qbar"><input id="fqText" class="w-grow" placeholder="What did you eat? e.g. Skyr with oats and banana" /><input type="date" id="fqDate" value="${today}" />${mode !== 'text' ? '<label class="w-unit"><input type="number" id="fqKcal" placeholder="kcal" /><span>kcal</span></label><label class="w-unit"><input type="number" id="fqProt" placeholder="protein" /><span>g protein</span></label>' : ''}<input type="hidden" id="fqCarbs" /><input type="hidden" id="fqFat" /><button class="w-btn p" data-action="food-quick">Add</button></div>
+    <div class="w-dim w-ai-line" id="fqAiOut">${wFoodAIOn() ? `kcal and macros are estimated automatically when you add food. Leave the numbers empty.` : `Want kcal guessed automatically? Turn on AI estimates for this browser: <a class="w-link" data-open="tab:settings">Settings → Food macros</a>`}</div>`;
   const target = wLS(W_KCAL_KEY, null);
   const lw = wLatestWeight();
   const todays = byDate[today] || [];
@@ -3681,15 +3688,80 @@ function wQuickFood(dateOverride) {
   const add = { calories: num('fqKcal'), protein: num('fqProt'), carbs: num('fqCarbs'), fat: num('fqFat') };
   // one note per day, same as the phone: append a line to that day's note and add the numbers up
   const ex = Object.values(backup.foodNotes).find(n => n.date === date);
+  const typed = Object.values(add).some(v => v != null);
+  let note;
   if (ex) {
     ex.text = [String(ex.text || '').trim(), text].filter(Boolean).join('\n');
     Object.keys(add).forEach(k => { if (add[k] != null) ex[k] = (Number(ex[k]) || 0) + add[k]; });
+    note = ex;
   } else {
     const id = newId();
-    backup.foodNotes[id] = { id, date, text, ...add };
+    note = backup.foodNotes[id] = { id, date, text, ...add };
+  }
+  // AI on and the numbers were typed: they count as this line's estimate
+  if (typed && wFoodAIOn() && !note.macrosManual) {
+    note.aiLines = { ...(note.aiLines || {}), [text]: { calories: add.calories || 0, protein: add.protein || 0, carbs: add.carbs || 0, fat: add.fat || 0 } };
   }
   saveAndPush(); render();
-  wToast(ex ? 'Added to that day\'s note' : 'Added');
+  if (wFoodAIOn() && wFoodNeedsEstimate(note)) wFoodAuto(note.id);
+  else wToast(ex ? 'Added to that day\'s note' : 'Added');
+}
+
+/* ---- Automatic AI macros, same rules as the phone (www/js/data/foodAI.js): each line of a day's
+ * note is estimated once and cached in note.aiLines; the day's numbers are the sum of its lines.
+ * Numbers typed in the note's edit form set macrosManual and the AI leaves that day alone. */
+const wFoodLines = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
+const W_MAC = ['calories', 'protein', 'carbs', 'fat'];
+function wFoodAIOn() { return AI.getFoodMode() === 'ai' && AI.aiReady(); }
+function wFoodNeedsEstimate(n) {
+  if (!n || n.macrosManual) return false;
+  if (!n.aiLines && W_MAC.some(k => n[k] != null)) return false;
+  return wFoodLines(n.text).some(l => !(n.aiLines || {})[l]);
+}
+function wFoodGoal() { return Number(wLS(W_KCAL_KEY, null)) || Number(AI.getAISettings().kcalGoal) || 0; }
+const wFoodInflight = new Map();
+function wFoodAuto(id, quiet = false) {
+  if (wFoodInflight.has(id)) return wFoodInflight.get(id);
+  const p = (async () => {
+    const n = (backup.foodNotes || {})[id];
+    if (!wFoodAIOn() || !wFoodNeedsEstimate(n)) return null;
+    if (!quiet) wToast('Estimating…');
+    const cache = { ...(n.aiLines || {}) };
+    const missing = [...new Set(wFoodLines(n.text).filter(l => !cache[l]))];
+    const items = await AI.estimateItems(missing);
+    const added = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+    missing.forEach((l, i) => { cache[l] = items[i]; W_MAC.forEach(k => { added[k] += items[i][k] || 0; }); });
+    const now = (backup.foodNotes || {})[id];
+    if (!now || now.macrosManual) return null;
+    const keep = {}; const tot = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+    wFoodLines(now.text).forEach(l => { if (cache[l]) { keep[l] = cache[l]; W_MAC.forEach(k => { tot[k] += cache[l][k] || 0; }); } });
+    backup.foodNotes[id] = { ...now, aiLines: keep, ...tot };
+    saveAndPush(); render();
+    if (!quiet) {
+      const goal = wFoodGoal(), isToday = now.date === localToday();
+      let msg = `+${added.calories} kcal · ${tot.calories} kcal ${isToday ? 'today' : 'that day'}`;
+      if (goal && isToday) msg += tot.calories <= goal ? ` · ${goal - tot.calories} left` : ` · ${tot.calories - goal} over`;
+      wToast(msg);
+    }
+    return { added, tot };
+  })().catch(e => { if (!quiet) wToast(`AI estimate failed: ${e.message}`); throw e; }).finally(() => wFoodInflight.delete(id));
+  wFoodInflight.set(id, p);
+  return p;
+}
+/** Older notes without numbers: one at a time, a few seconds apart (free API limits). */
+let wFoodBackfilling = false;
+async function wFoodBackfill() {
+  if (wFoodBackfilling || !backup || !wFoodAIOn()) return;
+  const todo = Object.values(backup.foodNotes || {}).filter(wFoodNeedsEstimate).sort((a, b) => b.date.localeCompare(a.date));
+  if (!todo.length) return;
+  wFoodBackfilling = true; let n = 0;
+  for (const note of todo) {
+    try { if (await wFoodAuto(note.id, true)) n++; }
+    catch (e) { if (/rate limit|quota|api key|rejected|reach the AI/i.test(e.message || '')) break; }
+    await new Promise(r => setTimeout(r, 5000));
+  }
+  wFoodBackfilling = false;
+  if (n) wToast(`AI added macros to ${n} food note${n === 1 ? '' : 's'}`);
 }
 
 // ---------------------------------------------------------------- Journal (bin)
@@ -3952,7 +4024,7 @@ function wireAISettings() {
   document.getElementById('aiSave').onclick = () => {
     const v = read();
     if (v.foodMode === 'ai' && !AI.aiReady(v)) { out.textContent = 'Paste an API key first (or pick Ollama).'; return; }
-    AI.saveAISettings(v); out.textContent = 'Saved.';
+    AI.saveAISettings(v); out.textContent = 'Saved.'; setTimeout(wFoodBackfill, 500);
   };
   sync();
 }
