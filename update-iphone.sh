@@ -34,6 +34,15 @@ main() {
     cp -R "$REPO/ios-native/AppIcon.appiconset" "$APP/ios/App/App/Assets.xcassets/AppIcon.appiconset"
   fi
 
+  # Health purpose strings: Apple rejects the upload without them (the app links HealthKit)
+  PLIST="$APP/ios/App/App/Info.plist"
+  setplist() {
+    /usr/libexec/PlistBuddy -c "Set :$1 \"$2\"" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :$1 string \"$2\"" "$PLIST"
+  }
+  setplist NSHealthShareUsageDescription "Compound reads your workouts and runs from Apple Health so you do not have to log them by hand."
+  setplist NSHealthUpdateUsageDescription "Compound saves the workouts and runs you log to Apple Health."
+  /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST"
+
   if [ "$1" = "testflight" ]; then
     # build number = date and time, so it always goes up and never needs typing
     BUILDNR="$(date +%Y%m%d%H%M)"
