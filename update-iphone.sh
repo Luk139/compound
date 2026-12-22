@@ -7,6 +7,7 @@
 #    otherwise packs Compound.ipa on the Desktop as before
 # Free Apple ID: the app runs 7 days, then just run this again.
 # Usage (Terminal):  bash ~/Documents/compound-repo/update-iphone.sh
+#   ... testflight   builds a new version and uploads it to TestFlight instead of installing
 # Everything runs inside main(), so bash has read the whole script before git pull can change it.
 main() {
   set -e
@@ -27,6 +28,36 @@ main() {
   if [ "$APP" != "$REPO" ]; then rsync -a --delete "$REPO/www/" "$APP/www/"; fi
   cd "$APP"
   npx cap copy ios
+  # app icon (light, dark and tinted) from ios-native/ into the Xcode project
+  if [ -d "$REPO/ios-native/AppIcon.appiconset" ]; then
+    rm -rf "$APP/ios/App/App/Assets.xcassets/AppIcon.appiconset"
+    cp -R "$REPO/ios-native/AppIcon.appiconset" "$APP/ios/App/App/Assets.xcassets/AppIcon.appiconset"
+  fi
+
+  if [ "$1" = "testflight" ]; then
+    # build number = date and time, so it always goes up and never needs typing
+    BUILDNR="$(date +%Y%m%d%H%M)"
+    echo "== 3/4 Building version for TestFlight (build $BUILDNR, takes a few minutes)"
+    cd ios/App
+    rm -rf build/Compound.xcarchive build/export
+    xcodebuild archive -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/Compound.xcarchive -derivedDataPath build -allowProvisioningUpdates CURRENT_PROJECT_VERSION="$BUILDNR" -quiet
+    echo "== 4/4 Uploading to App Store Connect"
+    cat > build/ExportOptions.plist <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>method</key><string>app-store-connect</string>
+  <key>destination</key><string>upload</string>
+  <key>signingStyle</key><string>automatic</string>
+  <key>uploadSymbols</key><false/>
+</dict></plist>
+PLIST
+    xcodebuild -exportArchive -archivePath build/Compound.xcarchive -exportOptionsPlist build/ExportOptions.plist -exportPath build/export -allowProvisioningUpdates
+    echo ""
+    echo "Done: build $BUILDNR is uploaded. Apple emails you when it's processed (5 to 30 min),"
+    echo "then it shows up in the TestFlight app on the iPhone."
+    exit 0
+  fi
 
   echo "== 3/4 Building (takes a few minutes)"
   cd ios/App
