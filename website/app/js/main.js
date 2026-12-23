@@ -25,6 +25,7 @@ import { setRenderFn, requestRender } from './state/renderBus.js';
 import { render } from './router.js';
 import { withIosNav } from './ui/iosNav.js';
 import { withWidgets, initWidgets } from './widgetBridge.js';
+import { withFx, initLookFx } from './ui/lookFx.js';
 import { openSettingsModal } from './ui/screens/settings.js';
 import { toast } from './ui/helpers.js';
 import * as WorkoutRepo from './data/workoutRepository.js';
@@ -33,7 +34,8 @@ import * as AuthRepo from './data/authRepository.js';
 import * as SyncRepo from './data/syncRepository.js';
 import * as AutoTrackEngine from './data/habitAutoTrack.js';
 
-setRenderFn(withWidgets(withIosNav(render)));
+initLookFx();
+setRenderFn(withFx(withWidgets(withIosNav(render))));
 
 document.querySelectorAll('.tab').forEach(btn => {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -118,7 +120,7 @@ function backfillFood() {
 setTimeout(backfillFood, 8000);
 window.addEventListener('compound:ai-settings-saved', backfillFood);
 
-render();
+requestRender();
 
 // Home-screen widgets: apply habit ticks made on a widget, handle widget buttons, keep widgets fresh.
 initWidgets();

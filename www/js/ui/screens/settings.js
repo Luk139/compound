@@ -30,6 +30,7 @@ import * as SyncRepo from '../../data/syncRepository.js';
 import * as AI from '../../data/macroAI.js';
 import { notesWithoutMacros, backfillProgress } from '../../data/foodBackfill.js';
 import { getHidePrivateHabits, setHidePrivateHabits } from '../../data/uiPreferences.js';
+import { getAppearance, setAppearance, PRESETS, seasonFor } from '../../data/appearance.js';
 
 /** Provider, key, model for AI macro estimates. Stored only on this device (see macroAI.js). */
 export function openAISettingsModal() {
@@ -102,6 +103,9 @@ export function renderSettings() {
     ${largeTitle('Settings')}
     <div class="g-card" id="accountSection"><div class="g-row"><span class="g-grow dim">Checking sign-in…</span></div></div>
     <div id="syncSection"></div>
+    <div class="g-label">Appearance</div>
+    <div class="g-card" id="appearanceCard"></div>
+    <div class="g-foot">Only on this device. Seasonal themes: Christmas from Dec 20 to 26 and New Year on Dec 31 and Jan 1. Animations also stay off when "Reduce motion" is on in your phone's settings.</div>
     <div class="g-label">Training</div>
     <div class="g-card">
       <div class="g-row tap" id="currentProgramRow"><span class="g-grow">Current Program</span><span class="g-val">${esc(currentProgramName())}</span><span class="g-chev">›</span></div>
@@ -122,7 +126,7 @@ export function renderSettings() {
       <button type="button" class="g-action" id="importBtn">Import / Restore…</button>
     </div>
     <div class="g-foot">Export everything (a full backup, e.g. for a new phone) or only parts, like just workouts and runs. Importing a full backup replaces everything; a partial file only replaces what it contains. To add a single workout, plan or program, use Import on its own screen.</div>
-    <div class="g-card" style="margin-top:28px"><div class="g-row"><span class="g-grow">Version</span><span class="g-val">2026.11 ${document.documentElement.classList.contains('ios') ? '(iPhone)' : '(Android)'}</span></div></div>
+    <div class="g-card" style="margin-top:28px"><div class="g-row"><span class="g-grow">Version</span><span class="g-val">2026.12 ${document.documentElement.classList.contains('ios') ? '(iPhone)' : '(Android)'}</span></div></div>
     <div id="signOutSection"></div>
   `;
   document.getElementById('exportBtn').onclick = openExportSheet;
@@ -137,7 +141,31 @@ export function renderSettings() {
     const id = PinRepo.getPinnedProgramId();
     if (id) push({ type: 'programDetail', id }); else switchTab('programs');
   };
+  renderAppearanceCard();
   renderAccountSection();
+}
+
+/** Home look, accent color, animations and seasonal themes (data/appearance.js). */
+function renderAppearanceCard() {
+  const box = document.getElementById('appearanceCard');
+  if (!box) return;
+  const a = getAppearance();
+  const isPreset = PRESETS.some(p => p[1].toLowerCase() === a.accent.toLowerCase());
+  const mini = look => `<span class="ap-mini ap-${look}">${look === 'clean' ? '<i></i><i></i><i></i><i></i><i></i>' : '<i class="h"></i><i></i><i></i><i></i><i></i><i></i><i></i>'}</span>`;
+  box.innerHTML = `
+    <div class="ap-looks">${['clean', 'classic'].map(l => `<button type="button" class="ap-look ${a.look === l ? 'on' : ''}" data-look="${l}">${mini(l)}<span>${l === 'clean' ? 'Clean' : 'Classic'}</span></button>`).join('')}</div>
+    <div class="ap-sw">${PRESETS.map(([n, c]) => `<button type="button" class="ap-dot ${a.accent.toLowerCase() === c.toLowerCase() ? 'on' : ''}" data-c="${c}" style="--dot:${c}" aria-label="${n}"><i></i><span>${n}</span></button>`).join('')}
+      <label class="ap-dot ap-custom ${isPreset ? '' : 'on'}" style="--dot:${isPreset ? '#888' : a.accent}" aria-label="Custom color"><i></i><span>Custom</span><input type="color" id="apColor" value="${a.accent}" /></label></div>
+    ${a.recent.length ? `<div class="ap-recent"><small>Recent</small>${a.recent.map(c => `<button type="button" class="ap-dot sm" data-c="${c}" style="--dot:${c}"><i></i></button>`).join('')}</div>` : ''}
+    <label class="g-row tap"><span class="g-grow">Animations</span><input type="checkbox" class="g-sw" id="apAnim" ${a.animations ? 'checked' : ''} /></label>
+    <label class="g-row tap"><span class="g-grow">Seasonal themes${seasonFor() ? ' <small class="g-sub">On right now</small>' : ''}</span><input type="checkbox" class="g-sw" id="apSeason" ${a.seasonal ? 'checked' : ''} /></label>`;
+  box.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { setAppearance({ look: b.dataset.look }); renderAppearanceCard(); toast(b.dataset.look === 'classic' ? 'Classic look on' : 'Clean look on'); });
+  box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { setAppearance({ accent: b.dataset.c }); renderAppearanceCard(); });
+  const col = box.querySelector('#apColor');
+  col.oninput = () => { document.documentElement.style.setProperty('--accent-text', col.value); document.documentElement.style.setProperty('--habit', col.value); };
+  col.onchange = () => { setAppearance({ accent: col.value.toLowerCase() }); renderAppearanceCard(); };
+  box.querySelector('#apAnim').onchange = e => setAppearance({ animations: e.target.checked });
+  box.querySelector('#apSeason').onchange = e => { setAppearance({ seasonal: e.target.checked }); requestRender(); };
 }
 
 function currentProgramName() {

@@ -15,6 +15,7 @@ import * as PP from './programProgress.js';
 import * as AI from './macroAI.js';
 import { normalizeFoodNotes, mergeFoodNote } from './syncMerge.js';
 import * as ExportSections from './exportSections.js';
+import { initWebLook, afterWebRender, renderHomeW, appearanceSettingsHtml, wireAppearanceSettings, seasonCardW, triIconW } from './webLook.js';
 
 // Registering this is one of the things Chrome/Edge check for before offering to install the
 // site as a PWA - see sw.js for why it deliberately doesn't cache anything yet.
@@ -38,11 +39,12 @@ const $modalContent = document.getElementById('modalContent');
 const $modalCloseBtn = document.getElementById('modalCloseBtn');
 
 let backup = null;
+initWebLook({ getBackup: () => backup, today: () => localToday(), programState: p => programState(p), currentProgramId: () => getCurrentProgramId() });
 let activeSection = 'dashboard';
 let inPreviewMode = false;
 let currentUid = null;
 
-const VALID_SECTIONS = ['dashboard', 'programs', 'plans', 'workouts', 'exercises', 'runs', 'calendar', 'weight', 'habits', 'food', 'calculator', 'settings', 'challenges', 'journal'];
+const VALID_SECTIONS = ['dashboard', 'home', 'programs', 'plans', 'workouts', 'exercises', 'runs', 'calendar', 'weight', 'habits', 'food', 'calculator', 'settings', 'challenges', 'journal'];
 
 /** The one place a section switch happens - keeps activeSection, the sidebar's active-item
  *  styling, any lingering detail view, and the browser's own URL bar all in sync, instead of
@@ -359,7 +361,7 @@ function render() {
   const renderers = {
     programs: () => renderProgramsW(null), plans: () => renderPlansW(null), workouts: () => renderWorkoutsW(null), exercises: renderExercisesW,
     runs: renderRunsW, calendar: renderCalendarW, weight: renderWeightW, habits: renderHabitsW, food: renderFoodW,
-    dashboard: renderDashboard, calculator: renderCalculatorW, settings: renderSettings, challenges: renderChallenges, journal: renderJournal,
+    dashboard: renderDashboard, home: renderHomeW, calculator: renderCalculatorW, settings: renderSettings, challenges: renderChallenges, journal: renderJournal,
   };
   wEnsureSelection();
   const bannerHtml = (showDraftBanner && trackingSession && !(detailView && detailView.type === 'tracking') && !(activeSection === 'dashboard' && !detailView)) ? `
@@ -384,6 +386,7 @@ function render() {
       if (activeSection === 'journal') wireJournal();
     }
     wDrawCharts();
+    try { afterWebRender(activeSection, detailView); } catch (e) { console.error(e); }
     if (bannerHtml) {
       document.querySelector('[data-action="resume-draft"]').onclick = () => {
         showDraftBanner = false;
@@ -1907,14 +1910,15 @@ function renderDashboard() {
       <button class="mbtn" data-action="add-weight">${dashIcon('scale')}Log weight</button>
       <button class="mbtn" data-action="add-food">${dashIcon('food')}Add food</button>
     </div>
+    ${seasonCardW()}
     <div class="dash-grid">
       <section class="dash-card d-today">
         ${dashRing(pct)}
         <div class="dash-pct"><div class="big">${pct}%</div><div class="dash-sub">${done} of ${total} done today</div></div>
         <div class="dash-tiles">
-          <div class="dash-tile"><div class="dash-sub">Workout</div>${workoutDone ? '<div class="v ok">Done</div>' : workoutActive ? '<div class="v warn">In progress</div>' : '<div class="v m">Not yet</div>'}</div>
-          <div class="dash-tile"><div class="dash-sub">Habits</div><div class="v">${habitsDone} of ${dueHabits.length}</div></div>
-          <div class="dash-tile"><div class="dash-sub">Food</div>${foodTile}</div>
+          <div class="dash-tile">${triIconW('workouts')}<div class="dash-sub">Workout</div>${workoutDone ? '<div class="v ok">Done</div>' : workoutActive ? '<div class="v warn">In progress</div>' : '<div class="v m">Not yet</div>'}</div>
+          <div class="dash-tile">${triIconW('habits')}<div class="dash-sub">Habits</div><div class="v">${habitsDone} of ${dueHabits.length}</div></div>
+          <div class="dash-tile">${triIconW('food')}<div class="dash-sub">Food</div>${foodTile}</div>
         </div>
       </section>
       <section class="dash-card d-next">${dashUpNext(today)}</section>
@@ -2712,6 +2716,7 @@ function renderFood() {
 function renderSettings() {
   return `
     <h2 class="section-title">Settings</h2>
+    ${appearanceSettingsHtml()}
     ${Card({
       accent: 'habit',
       content: `
@@ -2757,6 +2762,7 @@ function wExportChoice() {
 
 function wireSettings() {
   wireAISettings();
+  wireAppearanceSettings(render);
   const hp = document.getElementById('hidePrivateCb');
   if (hp) hp.onchange = () => { try { localStorage.setItem(W_HIDE_PRIVATE_KEY, hp.checked ? 'true' : 'false'); } catch (e) { /* ignore */ } render(); };
   const exportBtn = document.getElementById('exportBackupBtn');

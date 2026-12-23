@@ -21,7 +21,8 @@ import * as WorkoutRepo from '../../data/workoutRepository.js';
 import * as ExerciseRepo from '../../data/exerciseRepository.js';
 import * as SessionRepo from '../../data/sessionRepository.js';
 import * as DraftRepo from '../../data/draftRepository.js';
-import { todayStr } from '../../data/storage.js';
+import { todayStr, getData } from '../../data/storage.js';
+import * as FX from '../fx.js';
 import { runAutoTrackChecks } from '../../data/habitAutoTrack.js';
 
 export function emptySetRows(count) {
@@ -121,6 +122,24 @@ function fmtElapsed(ms) {
 }
 function shortDate(ds) {
   return new Date(ds + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+
+/** Best estimated 1RM (Epley) for an exercise across all logged sessions, or 0. */
+function bestE1RM(exId) {
+  let best = 0;
+  Object.values(getData().sessions || {}).forEach(ses => (ses.entries || []).forEach(en => {
+    if (en.exerciseId !== exId) return;
+    en.sets.forEach(st => { const w = parseFloat(st.weight), r = parseInt(st.reps, 10); if (w > 0 && r > 0) best = Math.max(best, w * (1 + r / 30)); });
+  }));
+  return best;
+}
+/** A gold "New PR" banner when a just-finished set beats every earlier set of that exercise. */
+function checkPR(exId, set, name) {
+  const w = parseFloat(set.weight), r = parseInt(set.reps, 10);
+  if (!(w > 0 && r > 0)) return;
+  const best = bestE1RM(exId);
+  if (!best || w * (1 + r / 30) <= best + 0.01) return;
+  FX.banner(`<span class="fx-pr">★ New PR</span><div><b>${esc(name)}</b><small>${w} kg × ${r} · est. 1RM ${Math.round(w * (1 + r / 30))} kg</small></div>`, 2800);
 }
 
 export function renderTrack() {
@@ -236,6 +255,7 @@ export function renderTrack() {
     if (!set.weight) set.weight = prev ? prev.weight : '';
     saveDraft();
     renderTrack();
+    checkPR(exId, set, entry.exerciseName);
   }));
   $app.querySelectorAll('[data-addsetrow]').forEach(btn => {
     btn.addEventListener('click', () => {

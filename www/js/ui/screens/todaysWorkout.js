@@ -11,6 +11,7 @@
  * ------------------------------------------------------------------
  */
 
+import { seasonCard, wireSeasonCard } from '../seasonal.js';
 import { $app } from '../dom.js';
 import { icon, esc, setTopbar, emptyState, confirmModal, toast, largeTitle } from '../helpers.js';
 import { habitCircle, currentWeekColorVar } from './habits.js';
@@ -53,6 +54,7 @@ export function renderTodaysWorkout() {
 
   $app.innerHTML = `
     ${largeTitle('Today', dateLabel)}
+    ${seasonCard()}
     ${renderCompletionCard(doneCount, totalCount, dateLabel, {
       workout: workoutDone, habitsDone: habitsDoneToday, habitsDue: dueHabits.length, food: foodNotesToday.length,
     })}
@@ -68,6 +70,18 @@ export function renderTodaysWorkout() {
   wireWeekReorder(result);
   wireHabitsSection(today);
   wireFoodSection();
+  wireSeasonCard();
+}
+
+const TRI_ICONS = {
+  workouts: ['var(--sec-workouts)', '<path d="M2.5 12h2M19.5 12h2M6 12h12M6 8v8M18 8v8"/>'],
+  habits: ['var(--sec-habits)', '<path d="M4 6l1.5 1.5L8 5"/><path d="M11 6h9"/><path d="M4 12l1.5 1.5L8 11"/><path d="M11 12h9"/><path d="M4 18l1.5 1.5L8 16"/><path d="M11 18h9"/>'],
+  food: ['var(--sec-food)', '<path d="M4 12h16a8 6 0 0 1-16 0z"/><path d="M9 12V8M12 12V6M15 12V8"/>'],
+};
+/** Colored icon tile, only visible in the Classic look (see css/look.css). */
+function triIcon(k) {
+  const [c, p] = TRI_ICONS[k];
+  return `<span class="sec-ic tri-ic" style="--c:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
 }
 
 function renderCompletionCard(done, total, dateLabel, st) {
@@ -84,9 +98,9 @@ function renderCompletionCard(done, total, dateLabel, st) {
         <div><b>${pct}%</b><small>${done} of ${total} done${ios ? '' : ` · ${esc(dateLabel)}`}</small></div>
       </div>
       <div class="td-tri">
-        <div><small>Workout</small><b class="${st.workout ? 'ok' : 'dim'}">${st.workout ? 'Done' : 'Not yet'}</b></div>
-        <div><small>Habits</small><b>${st.habitsDone} of ${st.habitsDue}</b></div>
-        <div><small>Food</small><b class="${st.food ? 'ok' : 'dim'}">${st.food ? 'Logged' : 'Nothing yet'}</b></div>
+        <div>${triIcon('workouts')}<small>Workout</small><b class="${st.workout ? 'ok' : 'dim'}">${st.workout ? 'Done' : 'Not yet'}</b></div>
+        <div>${triIcon('habits')}<small>Habits</small><b>${st.habitsDone} of ${st.habitsDue}</b></div>
+        <div>${triIcon('food')}<small>Food</small><b class="${st.food ? 'ok' : 'dim'}">${st.food ? 'Logged' : 'Nothing yet'}</b></div>
       </div>
     </div>`;
 }
