@@ -18,7 +18,6 @@ export const PRESETS = [
   ['Violet', '#b98bff'], ['Blue', '#0a84ff'], ['Teal', '#30b0c7'], ['Green', '#30d158'],
   ['Orange', '#ff9f0a'], ['Pink', '#ff375f'], ['Red', '#ff453a'],
 ];
-const SEASON_ACCENT = { xmas: '#ff5a52', nye: '#f7c948' };
 
 export function getAppearance() {
   let v = {};
@@ -68,12 +67,10 @@ export function motionOK() {
 
 function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 
-/** The accent that is used right now: a season only recolors the app if the user kept the default violet. */
+/** The accent that is used right now. Always the one picked in Settings: seasons only add their
+ *  own decorations (snow, cards, bursts) and never recolor the app, so "Violet" always means violet. */
 export function effectiveAccent() {
-  const a = getAppearance();
-  const s = activeSeason();
-  if (s && a.accent.toLowerCase() === DEFAULT_ACCENT) return SEASON_ACCENT[s];
-  return a.accent;
+  return getAppearance().accent;
 }
 
 /** Writes look / accent / season onto <html>: data-look, data-season and the accent CSS variables. */

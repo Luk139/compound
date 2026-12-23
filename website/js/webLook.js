@@ -165,7 +165,7 @@ export function afterWebRender(section, detail) {
   const onDash = section === 'dashboard' && !detail;
   wireSeason(onDash);
   const inner = document.querySelector('#content .content-inner');
-  if (entered && inner) {
+  if (entered && inner && !detail && (section === 'dashboard' || section === 'home')) {
     const kids = inner.querySelector('.dash-grid, .lk-tiles') ? [...inner.querySelectorAll('.dash-head, .se-card, .dash-card, .lk-hero, .lk-tile')] : [...inner.children];
     FX.stagger(kids, 35);
   }

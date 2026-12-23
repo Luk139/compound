@@ -43,7 +43,9 @@ function afterRender(entered) {
   const app = document.getElementById('app');
   const onToday = nav.tab === 'today' && nav.stack.length === 0;
   if (!onToday) FX.snow(false);
-  if (entered && app) FX.stagger(app.children);
+  // entry animation only on Today and Home; long lists (Workouts, Runs, ...) just appear
+  const onHome = nav.tab === 'home' && nav.stack.length === 0;
+  if (entered && app && (onToday || onHome)) FX.stagger((app.querySelector('.home-wrap') || app).children);
   if (onToday) {
     if (entered) {
       const b = document.querySelector('.td-ring b');

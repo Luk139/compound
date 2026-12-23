@@ -21,13 +21,13 @@ html.ios .card .btn.primary.small{ background:var(--accent-soft); color:var(--ac
 :root:not(.ios) .sec-ic{ border-radius:0; }
 
 /* ---------- Classic Home ---------- */
-.cl-hero{ display:flex; align-items:center; gap:14px; padding:16px !important; margin:12px 16px 4px;
+.cl-hero{ display:flex; align-items:center; gap:14px; padding:16px !important; margin:8px 0 4px;
   background:linear-gradient(135deg, color-mix(in srgb, var(--accent-text) 30%, var(--g-card,#1c1c1e)), var(--g-card,#1c1c1e) 75%) !important; border-radius:18px; }
 .cl-hero small{ display:block; color:var(--g-dim,#8e8e93); font-size:12px; }
 .cl-hero b{ display:block; font-size:18px; margin:2px 0; }
 .cl-bar{ height:5px; border-radius:3px; background:rgba(255,255,255,.12); margin-top:8px; overflow:hidden; }
 .cl-bar i{ display:block; height:100%; background:var(--accent-text); border-radius:3px; }
-.cl-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px 16px; }
+.cl-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:6px 0 10px; }
 .cl-tile{ background:var(--g-card,#1c1c1e); border-radius:16px; padding:14px; min-height:104px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; cursor:pointer; }
 .cl-tile:active, .cl-hero:active{ transform:scale(.97); transition:transform .1s; }
 .cl-tl{ display:flex; align-items:baseline; justify-content:space-between; gap:6px; }
@@ -110,3 +110,9 @@ html.no-motion #fxSnow{ display:none; }
   background:linear-gradient(100deg,#f7c948 20%,#fff3c4 40%,#f7c948 60%); background-size:250% 100%; animation:fxShine 1.6s linear infinite; }
 @keyframes fxShine{ from{ background-position:120% 0; } to{ background-position:-120% 0; } }
 html.no-motion .fx-pr{ animation:none; }
+
+/* Home uses more of the width: 10px side margins instead of 16 (iPhone) / 20 (Android) */
+html.ios .home-wrap{ margin:0 -6px; }
+:root:not(.ios) .home-wrap{ margin:0 -10px; }
+.home-wrap > .section-label:first-child{ margin-top:14px; }
+:root:not(.ios) .home-wrap > .section-label:first-child{ margin-top:4px; }

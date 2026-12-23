@@ -100,11 +100,11 @@ function renderClassicHome(d) {
       <div class="g-grow"><small>Current program</small><b>${esc(prog.name)}</b><small>${st && st.finished ? 'Finished' : `Week ${cur} of ${n}`}</small>
       <div class="cl-bar"><i style="width:${pct}%"></i></div></div><span class="g-chev">›</span></div>`;
   }
-  $app.innerHTML = `${hero}<div class="cl-grid">${tiles.map(([k, l, kind, target, c]) => `
+  $app.innerHTML = `<div class="home-wrap">${hero}<div class="cl-grid">${tiles.map(([k, l, kind, target, c]) => `
     <div class="cl-tile tap" data-kind="${kind}" data-target="${target}">
       <span class="sec-ic" style="--c:var(--sec-${k})">${svgIcon(k)}</span>
       <div class="cl-tl"><b>${l}</b><span>${c}</span></div>
-    </div>`).join('')}</div>`;
+    </div>`).join('')}</div></div>`;
 }
 
 export function renderHomeRoot() {
@@ -121,7 +121,7 @@ export function renderHomeRoot() {
     }));
     return;
   }
-  $app.innerHTML = GROUPS.map(g => `
+  $app.innerHTML = '<div class="home-wrap">' + GROUPS.map(g => `
     <div class="section-label">${g.label}</div>
     ${g.items.map(it => {
       const c = it.count(d);
@@ -130,7 +130,7 @@ export function renderHomeRoot() {
         <span class="list-row-meta">${c === 0 ? '' : c}<span class="list-row-chev">›</span></span>
       </div>`;
     }).join('')}
-  `).join('');
+  `).join('') + '</div>';
   $app.querySelectorAll('[data-target]').forEach(el => {
     el.addEventListener('click', () => {
       if (el.dataset.kind === 'tab') switchTab(el.dataset.target);
